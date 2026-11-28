@@ -6,11 +6,11 @@
     const ns='http://www.w3.org/2000/svg',completionKey='3b-meetbasis-fasen-v1';let step=0,legacy=null,fanTrack='ZES',parallelTrack='VIJF+1',baseTable=options.setup?.()?.table||'klein';
     const guided=options.owner==='user';
     const phases=[
-      {title:'Meten is weten',text:'Kruin speelde de sporen aan de biljarttafel en mat de lijnen. Eerst VIJF, ook de parallellen + en −, en andere sporen zoals ZES. Die metingen vormen de basis van deze cursus. Het onderste acquit noemen we 0. Gemeten en berekende waarden blijven onderscheiden; een berekende waarde is geen nieuwe meting.',lines:[]},
-      {title:'De waaier: VIJF',text:'Dit is de Neus van spoor VIJF. De lijn vertrekt bij 0 en eindigt bij A op de stiplijn; het raakpunt R op de band volgt daaruit.',lines:[['VIJF','VIJF']]},
-      {title:'De waaier: VIJF en ZES',text:'Het vertrekpunt blijft 0, de richting verandert. Het volgende hoofdspoor heet ZES.',lines:[['VIJF','VIJF'],['ZES','ZES']]},
-      {title:'De parallel van VIJF',text:'Bij een parallel blijft de richting gelijk. We nemen VIJF als basis. P staat voor parallel.',lines:[['VIJF','VIJF']]},
-      {title:'VIJF en VIJF+1',text:'VIJF+1 is de parallel +1 van VIJF: het vertrek verschuift, de richting blijft gelijk. +1 hoort altijd bij P, de parallel.',lines:[['VIJF','VIJF'],['VIJF+1','VIJF+1']]},
+      {title:'Meten is weten',text:'Het onderste acquit is vertrekpunt 0. Kies jouw tafel. Eerst bekijk je Kruins meetresultaten; daarna meet je zelf.',lines:[]},
+      {title:'De waaier: VIJF',text:'Volg de Neus van VIJF en zijn verlenging naar A = 50.',lines:[['VIJF','VIJF']]},
+      {title:'De waaier: VIJF en ZES',text:'W betekent Waaier: het vertrekpunt blijft 0, de richting verandert. VIJF, ZES en ZEVEN zijn hoofdsporen.',lines:[['VIJF','VIJF'],['ZES','ZES']]},
+      {title:'De parallel van VIJF',text:'P betekent Parallel: het vertrek verschuift; de richting blijft gelijk. We nemen VIJF als basis.',lines:[['VIJF','VIJF']]},
+      {title:'VIJF en VIJF+1',text:'De +/−-notatie hoort bij P. VIJF+1 is de eerste parallel boven VIJF; VIJF−1 is de eerste eronder.',lines:[['VIJF','VIJF'],['VIJF+1','VIJF+1']]},
       {title:'Later: dezelfde parallel op Groot',text:'De opbouw blijft gelijk. De lijnen komen nu uit de eigen meetbasis voor deze andere tafel.',lines:[['VIJF','VIJF'],['VIJF+1','VIJF+1']]}
     ];
     const dialog=document.createElement('dialog');dialog.id='meetbasisIntro';dialog.classList.toggle('guided-intro',guided);dialog.setAttribute('aria-labelledby','foundationTitle');
@@ -48,16 +48,16 @@
     const triedFan=new Set(),triedParallel=new Set();
     const practiceReady=()=>!guided||(step!==2&&step!==4)||(step===2?['ZES','ZEVEN'].every(t=>triedFan.has(t)):['VIJF-1','VIJF+1'].every(t=>triedParallel.has(t)));
     const prompts=[
-      'Kruin begon aan de biljarttafel: VIJF, de parallellen + en −, daarna ZES. Je bekijkt zijn meetbasis. Eerst W, daarna P.',
-      'VIJF komt uit Kruins meetbasis. W is de waaier vanuit 0.',
-      'Probeer ZES en ZEVEN: dezelfde 0, een andere richting.',
-      'Kruin onderzocht aan tafel ook de parallellen. P: de lijn verschuift, de richting blijft gelijk.',
+      'Kruin begon aan de biljarttafel: VIJF, + en −, daarna ZES. Eerst W, daarna P.',
+      'Volg de Neus van VIJF.',
+      'Probeer ZES en ZEVEN.',
+      'Bekijk VIJF als basis voor de parallellen.',
       'Probeer −1 en +1: parallellen van VIJF.'
     ];
     const shownLines=()=>guided&&step===2?(fanTrack==='VIJF'?[['VIJF','VIJF']]:[['VIJF','VIJF'],[fanTrack,fanTrack]]):guided&&step===4?(parallelTrack==='VIJF'?[['VIJF','VIJF']]:[['VIJF','VIJF'],[parallelTrack,parallelTrack]]):phases[step].lines;
     function playControls(){
       const fan=step===2,visible=guided&&(fan||step===4);$('foundationPlay').hidden=!visible;$('foundationPlayChoices').replaceChildren();$('foundationNext').hidden=!practiceReady();if(!visible)return;
-      const selected=fan?fanTrack:parallelTrack,title=(fan?'W · ':'P · ')+(selected==='VIJF'?'VIJF':'VIJF en '+selected);$('foundationTitle').textContent='Les 1 · '+title;$('foundationHeading').textContent=title;$('foundationText').textContent=fan?'W staat voor waaier: hetzelfde vertrekpunt 0, een andere richting. VIJF, ZES en ZEVEN zijn hoofdsporen.':'P staat voor parallel: het vertrek verschuift, de richting blijft gelijk. +1 hoort altijd bij P, de parallel. VIJF+2 is de volgende parallel.';$('foundationPlayName').textContent=fan?'W · waaier':'P · parallel';const offset=fan?{VIJF:0,ZES:1,ZEVEN:2}[selected]:selected==='VIJF'?0:Number(selected.slice(4));const notation='P'+(offset>0?'+'+offset:offset<0?'−'+Math.abs(offset):'');$('foundationNotation').textContent=fan?selected:notation+' → '+selected.replace('-','−');const remaining=(fan?['ZES','ZEVEN']:['VIJF-1','VIJF+1']).filter(t=>!(fan?triedFan:triedParallel).has(t));$('foundationPrompt').textContent=remaining.length?'Probeer '+remaining.map(t=>t.replace('-','−')).join(' en ')+'. Daarna Volgende.':'Geprobeerd. Vergelijk gerust verder, of kies Volgende.';$('foundationPlayChoices').setAttribute('aria-label',fan?'Waaier vanuit 0':'Parallellen van VIJF');
+      const selected=fan?fanTrack:parallelTrack,title=(fan?'W · ':'P · ')+(selected==='VIJF'?'VIJF':'VIJF en '+selected);$('foundationTitle').textContent='Les 1 · '+title;$('foundationHeading').textContent=title;$('foundationText').textContent=phases[step].text;$('foundationPlayName').textContent=fan?'W · waaier':'P · parallel';const offset=fan?{VIJF:0,ZES:1,ZEVEN:2}[selected]:selected==='VIJF'?0:Number(selected.slice(4));const notation='P'+(offset>0?'+'+offset:offset<0?'−'+Math.abs(offset):'');$('foundationNotation').textContent=fan?selected:notation+' → '+selected.replace('-','−');const remaining=(fan?['ZES','ZEVEN']:['VIJF-1','VIJF+1']).filter(t=>!(fan?triedFan:triedParallel).has(t));$('foundationPrompt').textContent=remaining.length?'Probeer '+remaining.map(t=>t.replace('-','−')).join(' en ')+'. Daarna Volgende.':'Geprobeerd. Vergelijk gerust verder, of kies Volgende.';$('foundationPlayChoices').setAttribute('aria-label',fan?'Waaier vanuit 0':'Parallellen van VIJF');
       for(const track of fan?['VIJF','ZES','ZEVEN']:['VIJF-1','VIJF','VIJF+1','VIJF+2']){const button=document.createElement('button');button.type='button';button.textContent=track.replace('-','−');button.dataset.foundationChoiceTrack=track;button.setAttribute('aria-pressed',String(track===(fan?fanTrack:parallelTrack)));button.onclick=()=>{if(fan){fanTrack=track;triedFan.add(track);}else{parallelTrack=track;triedParallel.add(track);}playControls();draw();dialog.querySelector('.foundation-info').scrollTop=0;};$('foundationPlayChoices').append(button);}
     }
     function draw(){
@@ -77,7 +77,7 @@
       window.ThreeBTableMarks.draw(svg,g);
     }
     function render(){const phase=phases[step];dialog.dataset.phase=String(step);$('foundationTableName').textContent=((step===5?otherTable():baseTable)==='groot'?'Groot':'Klein')+' · Kruins meetbasis';$('foundationHeading').textContent=step===5?'Later: parallel op '+(otherTable()==='groot'?'Groot':'Klein'):phase.title;if(guided){$('foundationPrompt').hidden=step>4;$('foundationPrompt').textContent=prompts[step]||'';$('foundationTitle').textContent='Les 1 · '+phase.title;$('foundationExplanation').open=false;}$('foundationText').textContent=step===0&&options.owner==='kruin'?'Het onderste acquit is vertrekpunt 0. Voor Kruin staat dit uitgangspunt in Config.':phase.text;$('foundationChoice').hidden=step!==0||options.owner==='kruin';$('foundationOwnTable').value=baseTable;$('foundationPrevious').disabled=step===0;$('foundationNext').textContent=guided?(step>=4?'Volgende: VIJF →':'Volgende →'):step>=4?'Begin met VIJF →':step===0&&options.owner!=='kruin'?'Gebruik 0 voor mijn tafel →':'Volgende →';$('foundationLarge').textContent='Later: '+(otherTable()==='groot'?'Groot':'Klein')+' bekijken →';$('foundationLarge').hidden=guided||step!==4;$('foundationMore').hidden=guided||step===0;
-      $('foundationProvenance').textContent=phase.lines.map(([track])=>{const row=read(track),p=row.route.neus.to;return track+' · Neus A '+p.value+' · '+(p.measurement?'gemeten':p.status==='calculated'?'berekend':'Kruinreferentie');}).join('. ');playControls();$('foundationValues').textContent='';$('foundationMore').open=false;dialog.querySelector('.foundation-info').scrollTop=0;draw();
+      $('foundationProvenance').textContent=phase.lines.map(([track])=>{const row=read(track),p=row.route.neus.to;return track+' · Neus A '+p.value+' · '+(p.measurement?'gemeten':p.status==='calculated'?'berekend':'Kruinreferentie');}).join('. ');playControls();$('foundationValues').replaceChildren();if(step>0){const link=document.createElement('a');const target=new URL(location.href);target.searchParams.set('cursus','les');target.searchParams.set('les','13');target.searchParams.set('stap','0');link.href=target.href;link.dataset.explanationLesson='13';link.textContent='Lijnen · V, R en A';$('foundationValues').append(link);}$('foundationMore').open=false;dialog.querySelector('.foundation-info').scrollTop=0;draw();
     }
     function finish(){try{localStorage.setItem(completionKey,'1');}catch(_){}dialog.close();options.onContinue({foundation:true,table:step===5?otherTable():baseTable});}
     $('foundationOwnTable').onchange=()=>{baseTable=$('foundationOwnTable').value;triedFan.clear();triedParallel.clear();render();};

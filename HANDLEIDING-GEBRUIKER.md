@@ -1,4 +1,4 @@
-# 3B v208-r133 — User-werkwijze
+# 3B v208-r134 — User-werkwijze
 
 # De Waaier — Van Top tot Teen
 
@@ -387,3 +387,7 @@ Inventaris VIER–NEGEN bevat per tafel de reeks −2 t/m +3. Bestaande Rompwaar
 ## Zuidband met context · v208-r133
 
 De vergelijking toont de werkelijke tafelhoek, Zuid-stiplijn, stippen en waarden. De ballen behouden hun bronposities en fysieke schaal. De uitleg verwijst naar de bestaande onderdelen Lijnen · V, R en A en Parallel. Meetgegevens en tafelbestanden wijzigen niet.
+
+## Eén uitlegplek per onderwerp · v208-r134
+
+Meetsysteem en Namen verwijzen naar de eigen uitleg van een onderwerp. De gefaseerde W/P-start en de lessen houden opdrachten en concrete spoorwaarden. Het vergrote lijnplaatje en de editor linken naar de bestaande uitleg. Vanuit de introductie kun je V/R/A openen en terugkeren naar dezelfde stap. Meetgegevens en tafelbestanden veranderen niet.

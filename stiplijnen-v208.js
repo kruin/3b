@@ -41,7 +41,7 @@
   const dimensionY=height-22;scene.append(node('line',{x1:diamond,y1:dimensionY,x2:edge,y2:dimensionY,stroke:'#fff0c6','stroke-width':1.5}));for(const x of [diamond,edge])scene.append(node('line',{x1:x,y1:dimensionY-5,x2:x,y2:dimensionY+5,stroke:'#fff0c6','stroke-width':1.5}));label((diamond+edge)/2,dimensionY-10,'9,5 cm','#fff0c6',12,{'text-anchor':'middle'});
   document.getElementById('diagram').replaceChildren(svg);
   document.getElementById('arrival-value').textContent=number(d.incoming.arrival.value,0);
-  for(const id of ['departure-value','departure-sentence'])document.getElementById(id).textContent=number(d.outgoing.departure.value);
+  document.getElementById('departure-value').textContent=number(d.outgoing.departure.value);
   document.getElementById('full-line-example').textContent=`De volledige Kop loopt van V = ${number(d.outgoing.departure.value)} op West naar A = ${number(d.outgoing.arrival.value,0)} op Noord.`;
   document.getElementById('load-status').textContent=`VIJF · ${d.label} · bestaande appgeometrie. Kop V = ${number(d.outgoing.departure.value,2)} is berekend.`;
   for(const button of document.querySelectorAll('[data-table]'))if(button.tagName==='BUTTON')button.setAttribute('aria-pressed',String(button.dataset.table===table));
