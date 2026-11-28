@@ -1,4 +1,4 @@
-# 3B v208-r136 — User-werkwijze
+# 3B v208-r137 — User-werkwijze
 
 # De Waaier — Van Top tot Teen
 
@@ -395,3 +395,7 @@ Meetsysteem en Namen verwijzen naar de eigen uitleg van een onderwerp. De gefase
 ## Eigen spoor direct bewerken · v208-r135
 
 Mijn spoor bewerken staat direct op de hoofdtafel, ook voor U. Eigen spoor in de introductie en cursus opent dezelfde editor bij het getoonde spoor en de gekozen tafel. In de editor kun je tafel en spoor kiezen. Bewaren gebruikt de bestaande opslag: eigen invoer voor U, werkdatabase voor Kruin. Niet-bewaarde wijzigingen blijven beschermd.
+
+## Editor: bewerken eerst · v208-r137
+
+Na Tafel en Spoor volgen direct de V/R/A-velden. De actuele speelrichting blijft zichtbaar; Spiegelen is uit de editor verwijderd. Meetbasis, meetuitleg, herkomstuitleg en instellingen staan onder Meer. Bewaar spoor en Herlaad blijven onderaan bereikbaar. De invoer, opslag en afzonderlijke West/Oost-gegevens blijven behouden.
