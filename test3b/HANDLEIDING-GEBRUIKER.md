@@ -1,4 +1,4 @@
-# 3B v208-r134 — User-werkwijze
+# 3B v208-r135 — User-werkwijze
 
 # De Waaier — Van Top tot Teen
 
@@ -392,3 +392,7 @@ De vergelijking toont de werkelijke tafelhoek, Zuid-stiplijn, stippen en waarden
 ## Eén uitlegplek per onderwerp · v208-r134
 
 Meetsysteem en Namen verwijzen naar de eigen uitleg van een onderwerp. De gefaseerde W/P-start en de lessen houden opdrachten en concrete spoorwaarden. Het vergrote lijnplaatje en de editor linken naar de bestaande uitleg. Vanuit de introductie kun je V/R/A openen en terugkeren naar dezelfde stap. Meetgegevens en tafelbestanden veranderen niet.
+
+## Eigen spoor direct bewerken · v208-r135
+
+Mijn spoor bewerken staat direct op de hoofdtafel, ook voor U. Eigen spoor in de introductie en cursus opent dezelfde editor bij het getoonde spoor en de gekozen tafel. In de editor kun je tafel en spoor kiezen. Bewaren gebruikt de bestaande opslag: eigen invoer voor U, werkdatabase voor Kruin. Niet-bewaarde wijzigingen blijven beschermd.
