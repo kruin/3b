@@ -299,7 +299,7 @@ Bij de uitgevoerde afstoot is er één werkelijk contactpunt. Je neemt de gespee
 
 Neus, Kop en Romp hebben elk een ingevoerd meetgegeven nodig, met voldoende bekende referentiepunten om de lijn te bepalen. Voor Kop is dat R of A; V wordt afgeleid uit de voorafgaande balpositie. Voor Romp kan de meting van V vanaf bekend kijkpunt A volstaan. Je hoeft dus niet ieder berekend getal opnieuw te meten.
 
-Het meetbasisscherm toont daarom Neus, Kop en Romp samen en vermeldt welke meetlijn nog ontbreekt. Berekeningen mogen als voorvertoning zichtbaar zijn; pas bij alle drie ingevoerde meetlijnen is de eigen meetbasis compleet. Tussentijds bewaren blijft mogelijk. Handmatig ingevoerde waarden zijn vet; berekende waarden normaal. Nieuwe invoer moet je met **Bewaar Spoor** vastleggen.
+Het meetbasisscherm toont daarom Neus, Kop en Romp samen en vermeldt welke meetlijn nog ontbreekt. Berekeningen mogen als voorvertoning zichtbaar zijn; pas bij alle drie ingevoerde meetlijnen is de eigen meetbasis compleet. Tussentijds bewaren blijft mogelijk. De afspraak voor herkomstlabels staat bij [Herkomst van waarden](doc/waardeherkomst.html). App v208-r135 gebruikt hiervoor nog de eerdere vetdruk; de nieuwe weergave is nog niet ingevoerd. Nieuwe invoer moet je met **Bewaar Spoor** vastleggen.
 
 De status is een controle op aanwezige meetinvoer en berekenbaarheid, geen onafhankelijk bewijs dat een afstoot in de praktijk is gecontroleerd. Andere patronen, waaronder 6–7 banden, houden voorlopig hun bestaande werking.
 

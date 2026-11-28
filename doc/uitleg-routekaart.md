@@ -6,6 +6,7 @@ Geef basisuitleg één vaste bestemming. Cursusvoorbeelden tonen een concrete op
 | --- | --- |
 | Waaier | Gefaseerde introductie, stap 2 |
 | Parallel | Gefaseerde introductie, stap 3; +/−-notatie in stap 4 |
+| Herkomst van waarden en db/JSON | [Herkomst van waarden](waardeherkomst.html) · weergaveafspraak |
 | V en A; overgang via R | Lijnen · V, R en A, stappen 0 en 1 |
 | Een lijn meten | Lijnen · V, R en A, stap 2; de editor geeft alleen de concrete invoerwerkwijze per lijn |
 | Karkas | Eigen uitlegscherm Karkas |
