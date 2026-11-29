@@ -1,4 +1,4 @@
-# 3B v208-r137 — User-werkwijze
+# 3B v208-r140 — User-werkwijze
 
 # De Waaier — Van Top tot Teen
 
@@ -317,7 +317,7 @@ De gemeten verschillen worden toegepast op de overeenkomstige karkaswaarden. De 
 
 Overgenomen sporen zijn afgeleid uit je eigen basis en Kruins meetserie. Ze worden niet als nieuwe eigen metingen gemarkeerd; berekende waarden blijven normaal weergegeven. Bestaande eigen metingen en eigen concepten worden niet overschreven. Bij onvolledige referenties, een bandwissel of onberekenbare geometrie wordt dat Spoor niet overgenomen; daar kun je zelf meten. Er wordt niets kunstmatig afgeknipt op de bandgrenzen.
 
-Verander je later je eigen basis, dan vervalt de geldigheid van de eerdere overdracht. Tot een nieuw beoordeeld voorstel blijft voor die varianten Kruin actief. Je eerdere gegevens blijven als concept behouden. **Bewaar mijn tafel** en **Terugladen** nemen de eigen basis, eigen concepten en geaccepteerde overdracht mee in je JSON-tafelbestand.
+Verander je later je eigen basis, dan vervalt de geldigheid van de eerdere overdracht. Tot een nieuw beoordeeld voorstel blijft voor die varianten Kruin actief. Je eerdere gegevens blijven als concept behouden. **Download reservekopie (.json)** en **Terugladen** nemen de eigen basis, eigen concepten en geaccepteerde overdracht mee in je JSON-tafelbestand.
 
 ## Taal
 
@@ -337,10 +337,10 @@ Je afstoot, effectuitvoering en de tafel kunnen linksom en rechtsom verschillend
 
 ## Dezelfde tafel, andere speelrichting
 
-Onder Mijn tafel kun je de naam gebruiken om spelen vanaf het noordelijke of zuidelijke acquit te onderscheiden. Bijvoorbeeld Tafel 7 · vanaf de bar en Tafel 7 · naar de bar. Bewaar eerst je huidige tafel met Bewaar mijn tafel. Geef de andere speelrichting daarna een eigen naam, pas de metingen aan en bewaar opnieuw. Dat levert twee afzonderlijke JSON-tafelbestanden op. Alleen hernoemen is geen kopie. Terugladen kiest het bestand dat bij je huidige speelrichting hoort. West/Oost blijft binnen elk bestand afzonderlijk bewaard.
+Onder Mijn tafel kun je de naam gebruiken om spelen vanaf het noordelijke of zuidelijke acquit te onderscheiden. Bijvoorbeeld Tafel 7 · vanaf de bar en Tafel 7 · naar de bar. Bewaar eerst je huidige tafel met Download reservekopie (.json). Geef de andere speelrichting daarna een eigen naam, pas de metingen aan en bewaar opnieuw. Dat levert twee afzonderlijke JSON-tafelbestanden op. Alleen hernoemen is geen kopie. Terugladen kiest het bestand dat bij je huidige speelrichting hoort. West/Oost blijft binnen elk bestand afzonderlijk bewaard.
 
 
-Bewaar mijn tafel en Terugladen gebruiken het volledige JSON-tafelbestand. De officiële private Kruin-database wordt hiermee niet gewijzigd.
+Download reservekopie (.json) en Terugladen gebruiken het volledige JSON-tafelbestand. De officiële private Kruin-database wordt hiermee niet gewijzigd.
 
 ## Editor: herkenbaar tijdens scrollen
 
@@ -348,7 +348,7 @@ Kruin opent **Editor · V/R/A** op het hoofdscherm. Kies tafel en spoor in de ed
 
 ## User-JSON, versies en reservekopieën
 
-U werkt op productie. Mijn tafel bewaart JSON met de volledige appversie, datum/tijd, tafel, richting, spoor en een controlecode. Bij terugladen verschijnt eerst een overzicht en waarschuwing bij oudere bestanden of een andere meetbasis. JSON uit een nieuwere app wordt geweigerd. Vóór terugladen, basiswissel of reset komt een lokale reservekopie in Mijn tafel → Reservekopieën. Download belangrijke kopieën ook zelf: browseropslag blijft op dit apparaat. Bestandsnamen bevatten datum, tijd (NL), tafel, spoor en versie.
+U werkt op productie. Download reservekopie (.json) bewaart de tafel met de volledige appversie, datum/tijd, tafel, richting, spoor en een controlecode. Bij terugladen van JSON of een online tafel verschijnt eerst een overzicht en waarschuwing bij oudere bestanden of een andere meetbasis. JSON uit een nieuwere app wordt geweigerd. Vóór terugladen, basiswissel of reset komt een lokale reservekopie in Mijn tafel → Reservekopieën. Download belangrijke kopieën ook zelf: browseropslag blijft op dit apparaat. Bestandsnamen bevatten datum, tijd (NL), tafel, spoor en versie.
 
 ## Cursus, uitleg en meten
 
@@ -399,3 +399,25 @@ Mijn spoor bewerken staat direct op de hoofdtafel, ook voor U. Eigen spoor in de
 ## Editor: bewerken eerst · v208-r137
 
 Na Tafel en Spoor volgen direct de V/R/A-velden. De actuele speelrichting blijft zichtbaar; Spiegelen is uit de editor verwijderd. Meetbasis, meetuitleg, herkomstuitleg en instellingen staan onder Meer. Bewaar spoor en Herlaad blijven onderaan bereikbaar. De invoer, opslag en afzonderlijke West/Oost-gegevens blijven behouden.
+
+## Mijn tafels online (U)
+
+Via **Mijn tafels** op de hoofdtafel kun je je optioneel met een e-mailcode aanmelden.
+Bij het bewerken staat dezelfde knop in de kop van **Mijn spoor**.
+Aanmelden vervangt of uploadt niets. Geef je tafel een naam en kies **Bewaar online**.
+Kies **Open mijn tafel** om een eigen online tafel terug te laden. Voor lokale
+reservekopieën en bestandsversies geldt [User-JSON, versies en reservekopieën](#user-json-versies-en-reservekopieën).
+Een nieuwere online revisie kan niet stilzwijgend worden overschreven.
+Iedere bewaaractie bewaart de vorige online revisie. Onder **Meer opties** kun je
+een nieuwe online tafel aanmaken of afmelden. Download belangrijke tafels ook als
+JSON via **Download reservekopie (.json)**.
+
+Je browsertafel blijft op dit apparaat staan, ook na afmelden. Op een gedeeld
+apparaat is die dus nog beschikbaar. Accounts en tafels worden beheerd door Kruin
+in Supabase; aanmeldmails lopen via Resend met afzender
+`aanmelden@waaier.constructen.nl`. Andere U zien uitsluitend hun eigen online tafels.
+Eén e-mailadres kan meerdere tafels bewaren. Afmelden is geen verwijdering van je
+account of gegevens; neem voor verwijdering contact op met Kruin.
+
+De tabelopslag bevat nog geen automatische synchronisatie. Gebruik expliciet
+bewaren en openen wanneer je op een ander apparaat verdergaat.

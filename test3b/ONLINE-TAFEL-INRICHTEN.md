@@ -1,9 +1,13 @@
 # De Waaier — optionele e-mailaanmelding en eigen online tafel
 
-Status: voorbereid, **niet geactiveerd**. De productie-app is nog v208-r137.
-Een publiek projectadres en een publishable key zijn ingesteld in
-`account-config-v208.js`; `enabled:false` voorkomt een onvoltooide aanmelding.
-Een secret key of service_role-key hoort nooit in deze bestanden.
+Status v208-r140: koppeling gereed voor de eerste persoonlijke bewaarproef op
+productie. Kruin bevestigde de echte e-mailaanmelding en bereikbare online opslag.
+De codeflow en bewaar-/teruglaadacties zijn op desktop en mobiel getest met een
+nagebootste dienst. De PostgreSQL-toegangsregels zijn afzonderlijk met twee
+identiteiten getest. Een echte bewaar-/openproef door Kruin als U volgt nu.
+Publieke verbindingsgegevens staan in `account-config-v208.js`. Productie is
+`enabled:true`; de Kruin-testversie blijft `enabled:false`. De test-mailpagina
+is afzonderlijk en wijzigt geen tafels. Een secret key hoort nooit in deze bestanden.
 
 ## Voor Kruin: eerst de database
 
@@ -22,15 +26,15 @@ Een secret key of service_role-key hoort nooit in deze bestanden.
 
 De SQL-controle gebruikt echte PostgreSQL-regels (PGlite), met twee verschillende
 identiteiten en een anonieme rol: `node account-sql-controle-v208.cjs`.
-Vóór activering moet ook op dit echte Supabase-project met twee testaccounts
-worden gecontroleerd dat de ene gebruiker geen tafels van de andere ziet.
+Controleer bij de praktijkproef ook met een tweede e-mailadres dat de ene gebruiker
+geen tafels van de andere ziet. Deel hiervoor geen sessiesleutels of e-mailcodes.
 
 ## Daarna: verificatie-e-mail
 
 Supabase → Authentication → Sign In / Providers → Email: inschakelen.
 Gebruik de e-mailsjabloon voor Magic Link met **`{{ .Token }}`** als zichtbare
 code. De app gebruikt een ingevoerde e-mailcode en geen terugkeerlink.
-Stel een code van 6 cijfers in. Een verlopen of foutieve code meldt niet aan.
+De app accepteert codes van 6 tot en met 10 cijfers. Een verlopen of foutieve code meldt niet aan.
 
 De standaard-maildienst is alleen voor testadressen van projectteamleden
 en heeft momenteel een limiet van twee mails per uur. Voor U is een eigen
@@ -82,8 +86,8 @@ verwijdert diens online tafels en revisies via de foreign keys. Controleer het
 juiste account en bied eerst een export aan. Browserkopieën en eerder gedownloade
 JSON-bestanden blijven op de eigen apparaten bestaan.
 
-Activering vereist nog een passende privacyverklaring met de echte contactgegevens
-van de beheerder, bewaarbeleid, verwerkersafspraken en de gekozen maildienst.
+De gebruikershandleiding vermeldt de beheerder, opslag en verwijderroute. Controleer
+vóór een bredere uitrol ook contactgegevens, bewaarbeleid en verwerkersafspraken.
 Bij aanmelden wordt het e-mailadres gebruikt voor toegang tot de eigen tafels;
 een eventuele nieuwsbrief vereist een afzonderlijke vrijwillige keuze.
 
@@ -103,4 +107,17 @@ Bronnen:
 4. Pas dan `enabled:true` in de productieconfig, release controleren en publiceren.
    De Kruinversie biedt geen persoonlijke cloudacties; de eigen bron blijft SQLite.
 
-Zonder deze controle mag de functie niet als werkende online opslag worden aangeboden.
+Maak bij een praktijkproef onderscheid tussen reeds gecontroleerde mail/toegang en
+het nog te bevestigen echte bewaren en terugladen. Beloof geen automatische synchronisatie.
+
+### Vastgelegde mailopzet
+
+DNS bij Yourhosting: `resend._domainkey.waaier.constructen.nl` (TXT),
+`rsend.waaier.constructen.nl` en `send.waaier.constructen.nl` (CNAME).
+Resend-sleutel staat uitsluitend in Supabase SMTP. Host `smtp.resend.com`, poort
+465, gebruiker `resend`, afzender `aanmelden@waaier.constructen.nl`. Zowel Confirm
+signup als de sign-in-mail moeten `{{ .Token }}` tonen. Gebruik het Templates-menu
+in Supabase: dashboardroute-namen kunnen afwijken van de zichtbare sjabloonnaam.
+Gratis Resend: 3.000 mails per maand, maximaal 100 per dag (gecontroleerd 29-11-2026).
+Een eerdere fout 535 betekende ongeldige SMTP-inloggegevens; na vervanging van de
+sleutel kwamen mails aan. De gebruiker bevestigde daarna een geslaagde codeaanmelding.

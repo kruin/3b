@@ -23,7 +23,7 @@ const api={settings,families,offsets,project,describe,inventory};if(typeof modul
 })(typeof window==='undefined'?globalThis:window);
 /* ThreeBArrivalPolicy bundled source: END */
 window.THREEB_SYSTEM_GUIDE_HTML="<nav aria-label=\"Uitleg bij het meten\"><p><a data-system-lesson=\"13\" data-system-step=\"0\" href=\"?cursus=les&amp;les=13\">Lijnen · V, R en A</a></p><p><a data-system-lesson=\"13\" data-system-step=\"2\" href=\"?cursus=les&amp;les=13&amp;stap=2\">Hoe meet je een lijn?</a></p><p><a data-system-lesson=\"6\" href=\"?cursus=les&amp;les=6\">Aankomsten op ZUID</a></p><p><a data-system-lesson=\"8\" href=\"?cursus=les&amp;les=8\">Karkas</a></p><p><a data-system-lesson=\"2\" href=\"?cursus=les&amp;les=2\">Parallel · voorbeelden</a></p><p><a data-system-home href=\"?cursus=inhoud\">Jouw patrooncursus</a></p></nav><p>Kopmeting en profielmal · later.</p>";
-window.THREEB_RELEASE=Object.freeze({"version": "v208-r139", "date": "2026-11-29", "channel": "test", "compatibilityBase": "v208-r15"});
+window.THREEB_RELEASE=Object.freeze({"version": "v208-r140", "date": "2026-11-29", "channel": "test", "compatibilityBase": "v208-r15"});
 window.THREEB_DB_SOURCE=Object.freeze({"fingerprint": "d5d6ae4d05f9e7fe32d327af82b7199ca034381d9b3cb3b350984c2d62cbe2ca", "version": "v208-r107", "date": "2026-11-07"});
 /* Shared display provenance. Approval and technical pinning are not manual entry. */
 const ThreeBValueOrigin=(()=>{

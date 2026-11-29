@@ -104,23 +104,24 @@
     let client;
     try { client = createClient(config()); } catch (_) { return; }
     const entry = document.createElement('button');entry.id = 'openPersonalAccount';
-    entry.type = 'button';entry.textContent = 'Mijn tafel online bewaren';host.append(entry);
+    entry.type = 'button';entry.textContent = 'Mijn tafels · online';host.append(entry);
     const dialog = document.createElement('dialog');dialog.id = 'personalAccount';
     dialog.setAttribute('aria-labelledby','personalAccountTitle');
     dialog.innerHTML = '<header><h2 id="personalAccountTitle">Mijn tafel online</h2><button type="button" data-close aria-label="Sluiten">×</button></header>' +
-      '<div data-login><p>Optioneel. Zonder account kun je blijven spelen en je tafel in deze browser bewaren of als JSON downloaden.</p>' +
+      '<div data-login><p>Meld je aan met een code uit je e-mail.</p>' +
       '<form data-email-form><label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" required></label>' +
-      '<p>Je e-mailadres dient voor toegang tot je eigen online tafels. Kruin kan het als beheerder zien; andere gebruikers niet. Geen nieuwsbrief.</p>' +
+      '<small>Je e-mailadres dient voor toegang tot je eigen tafels. Kruin beheert de dienst; andere gebruikers zien je tafels niet.</small>' +
       '<button type="submit">Stuur aanmeldcode</button></form>' +
       '<form data-code-form hidden><label>Code uit je e-mail<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required></label><button type="submit">Aanmelden</button></form>' +
-      '<p>Je aanmelding blijft in dit tabblad bewaard. Je tafel blijft daarnaast in deze browser staan.</p></div>' +
+      '<details><summary>Over bewaren</summary><p>Aanmelden is optioneel. Je tafel blijft in deze browser staan en kan als JSON worden gedownload. Je aanmelding blijft alleen in dit tabblad bewaard. Aanmelden uploadt of vervangt niets. Geen nieuwsbrief.</p><button type="button" data-download>Download reservekopie (.json)</button></details></div>' +
       '<div data-signed-in hidden><p data-identity></p><p data-binding>Je lokale tafel is nog niet aan een online tafel gekoppeld.</p>' +
       '<label>Tafelnaam<input data-table-name maxlength="120" required></label><button type="button" data-save>Bewaar online</button>' +
-      '<button type="button" data-new>Bewaar als nieuwe online tafel</button><button type="button" data-refresh>Mijn online tafels</button>' +
-      '<div data-tables></div><button type="button" data-logout>Afmelden</button></div>' +
+      '<button type="button" data-refresh>Open mijn tafel</button><div data-tables></div>' +
+      '<details data-more><summary>Meer opties</summary><button type="button" data-new>Bewaar als nieuwe online tafel</button><button type="button" data-logout>Afmelden</button><button type="button" data-download>Download reservekopie (.json)</button><p>Afmelden wist je tafel niet uit deze browser. Iedere bewaaractie houdt de vorige online revisie vast. Download belangrijke tafels ook als JSON.</p></details></div>' +
       '<p role="status" aria-live="polite" data-status></p>';
     const style = document.createElement('style');style.textContent = '#personalAccount{box-sizing:border-box;width:min(600px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;background:#faf8ef;color:#173b30;border:2px solid #176f4f;border-radius:12px;padding:16px;font:16px system-ui}#personalAccount::backdrop{background:#0008}#personalAccount header{display:flex;justify-content:space-between;align-items:center}#personalAccount h2{font-size:22px}#personalAccount label{display:grid;gap:4px;margin:12px 0}#personalAccount input{box-sizing:border-box;max-width:100%;min-height:44px;font:inherit}#personalAccount button{min-height:44px;font:inherit;margin:4px;padding:8px 12px}#personalAccount section{border-top:1px solid #aab;padding:10px 0}#personalAccount [data-status]{overflow-wrap:anywhere}#personalAccount [hidden]{display:none!important}';
     document.head.append(style);document.body.append(dialog);
+    const dockStyle=document.createElement('style');dockStyle.textContent='#ownTableDock{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2300;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 24px)}#ownTableDock>#openSpoorEditorMain{position:static;flex-shrink:0;margin:0}#openPersonalAccountMain{min-height:48px;padding:10px 14px;border:1px solid #faf8ef;border-radius:8px;background:#faf8ef;color:#173b30;font:700 16px system-ui;box-shadow:0 2px 8px #0003}body:has(dialog[open])>#ownTableDock{display:none!important}#personalAccount summary{min-height:44px;display:flex;align-items:center;cursor:pointer}#personalAccount [data-more]{margin-top:12px}#personalAccount [data-tables]:empty{display:none}[data-personal-account-entry]{min-height:44px;white-space:nowrap}';document.head.append(dockStyle);
     const $ = s => dialog.querySelector(s), status = text => $('[data-status]').textContent = text;
     const bindingKey = '3b-account-document-v1:' + config().url + ':' + location.pathname;
     let binding = null, userId = null, email = '', busy = false, cooldownUntil = 0, cooldownTimer;
@@ -130,6 +131,15 @@
     const unchanged = () => {
       if (window.hasThreeBSpoorChanges?.()) throw Error('Bewaar of sluit eerst de wijzigingen in Mijn spoor.');
     };
+    function mountEntries(){
+      let dock=document.getElementById('ownTableDock');
+      if(!dock){dock=document.createElement('div');dock.id='ownTableDock';document.body.append(dock);}
+      const editor=document.getElementById('openSpoorEditorMain');if(editor&&editor.parentNode!==dock)dock.prepend(editor);
+      if(!document.getElementById('openPersonalAccountMain')){const b=document.createElement('button');b.id='openPersonalAccountMain';b.type='button';b.textContent='Mijn tafels';b.setAttribute('aria-controls','personalAccount');b.setAttribute('aria-haspopup','dialog');b.onclick=()=>entry.click();dock.append(b);}
+      const header=document.querySelector('#spoorScreen>header');
+      if(header&&!header.querySelector('[data-personal-account-entry]')){const b=document.createElement('button');b.type='button';b.dataset.personalAccountEntry='';b.textContent='Mijn tafels';b.setAttribute('aria-controls','personalAccount');b.onclick=()=>entry.click();header.insertBefore(b,header.lastElementChild);}
+      return !!editor&&!!header;
+    }
     function showUser(user) {
       $('[data-login]').hidden = !!user;$('[data-signed-in]').hidden = !user;
       $('[data-identity]').textContent = user ? 'Aangemeld: ' + user.email : '';
@@ -216,13 +226,26 @@
     });};
     $('[data-save]').onclick=()=>run(()=>save(false));$('[data-new]').onclick=()=>run(()=>save(true));
     $('[data-refresh]').onclick=()=>run(list);
+    for(const button of dialog.querySelectorAll('[data-download]'))button.onclick=()=>run(async()=>{unchanged();const result=await adapter.download();if(!result?.ok)throw Error(result?.error||'Download niet gelukt.');status('Download aangeboden: '+result.name);});
     $('[data-logout]').onclick=()=>run(async()=>{unbind();try{await client.logout();status('Afgemeld. Je lokale tafel blijft behouden.');}
       finally{showUser(null);}});
     $('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
-    entry.onclick=()=>run(async()=>{unchanged();
+    entry.onclick=()=>{
+      if(window.hasThreeBSpoorChanges?.()){window.ThreeBVersionSafety?.notify('Bewaar of sluit eerst de wijzigingen in Mijn spoor.');return;}
+      return run(async()=>{
       dialog.showModal();status('');showUser(null);if(client.hasSession()){showUser(await client.identity());await list();}
-      $('[data-table-name]').value=adapter.payload().tableName || binding?.name || '';});
+      $('[data-table-name]').value=adapter.payload().tableName || binding?.name || '';
+      if(!binding)$('[data-table-name]').focus();
+    });};
     window.openThreeBPersonalAccount=()=>entry.click();
+    const ready=()=>{
+      if(!mountEntries()){const observer=new MutationObserver(()=>{if(mountEntries())observer.disconnect();});observer.observe(document.body,{childList:true,subtree:true});}
+      if(new URLSearchParams(location.search).get('online')==='1')requestAnimationFrame(()=>{
+        for(const [id,close]of [['meetbasisIntro','closeFoundation'],['meetsysteemIntro','closeMeetIntro'],['lklLesson1','closeLklLesson']])if(document.getElementById(id)?.open)document.getElementById(close)?.click();
+        entry.click();
+      });
+    };
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();
   }
   window.ThreeBAccount=Object.freeze({createClient,install});
 })();
