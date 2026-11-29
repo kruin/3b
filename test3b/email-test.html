@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>De Waaier · E-mail testen · v208-r139</title>
+  <style>
+    body{margin:0;background:#faf8ef;color:#173b30;font:18px/1.5 system-ui}
+    main{max-width:540px;margin:auto;padding:20px;box-sizing:border-box}
+    h1{font-size:28px;margin:16px 0}label{display:grid;gap:6px;margin:20px 0 10px}
+    input,button{font:inherit;min-height:48px;box-sizing:border-box;border:1px solid #176f4f;border-radius:8px;padding:10px;max-width:100%}
+    input{width:100%;background:white}button{background:#176f4f;color:white;cursor:pointer;margin:4px 0}
+    button:disabled{opacity:.6;cursor:wait}small{display:block;font-size:14px}
+    #status{padding:12px;border-left:4px solid #176f4f;overflow-wrap:anywhere;min-height:1.5em}
+    #status[data-error=true]{border-color:#b3261e;color:#8a1c15}#success{padding:12px;background:#e1f2df;border-radius:8px}
+    [hidden]{display:none!important}a{color:inherit}
+  </style>
+  <script defer src="account-config-v208.js?v=v208-r139"></script>
+  <script defer src="account-v208.js?v=v208-r139"></script>
+  <script defer src="email-test-v208.js?v=v208-r139"></script>
+</head>
+<body><main>
+  <small>Kruin · TEST · v208-r139</small>
+  <h1>Test de aanmeldmail</h1>
+  <form id="emailForm">
+    <label for="email">Je e-mailadres<input id="email" type="email" autocomplete="email" maxlength="254" required></label>
+    <button id="sendCode" type="submit">Stuur mij een code</button>
+  </form>
+  <form id="codeForm" hidden>
+    <label for="code">Code uit de mail<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required></label>
+    <button id="verifyCode" type="submit">Controleer code</button>
+  </form>
+  <p id="status" role="status" aria-live="polite">Vul je e-mailadres in. Pas na je klik wordt een mail aangevraagd.</p>
+  <section id="success" hidden><strong>Aanmelden gelukt.</strong><p id="storageStatus"></p><button id="logout" type="button">Afmelden</button></section>
+  <small>Vul de code alleen hier in; deel hem niet in de chat. Je e-mailadres wordt voor de aanmelding in Supabase geregistreerd. Deze proef wijzigt geen tafelmetingen.</small>
+  <p><a href="online-tafel-inrichten.html?v=v208-r139#owner=kruin">Terug naar inrichting</a></p>
+</main></body>
+</html>
