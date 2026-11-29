@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>De Waaier · Online tafel inrichten · v208-r138</title><style>body{font:18px system-ui;line-height:1.5;color:#173b30;background:#faf8ef;margin:0}main{max-width:760px;margin:auto;padding:20px}h1{font-size:28px}button,a.action{display:inline-block;box-sizing:border-box;min-height:48px;padding:12px;margin:6px 0;border:1px solid #176f4f;border-radius:8px;font:inherit;color:inherit;background:white}textarea{box-sizing:border-box;width:100%;height:40vh;font:14px monospace}#status{min-height:2em}small{display:block}li{margin:14px 0}a{overflow-wrap:anywhere}</style></head><body><main>
+<small>Kruin · TEST · v208-r138 · nog niet geactiveerd</small><h1>Eigen tafel online</h1>
+<p>Eerst richten we de database in. De bestaande metingen en productie veranderen hierdoor niet.</p>
+<ol><li><button id="copy" type="button">Kopieer databasescript</button></li>
+<li><a class="action" href="https://supabase.com/dashboard/project/kxeifjlsvzhseddfhucd/sql/new" target="_blank" rel="noopener noreferrer">Open SQL Editor van De Waaier ↗</a><br>Plak het script in het lege invoervak en klik <strong>Run</strong>.</li>
+<li>Verschijnt <strong>Success</strong>? Meld dat in de chat. Daarna stellen we de verificatiemail in.</li></ol>
+<p id="status" role="status"></p><details><summary>Script bekijken / zelf selecteren</summary>
+<textarea readonly aria-label="Databasescript" id="sql">-- De Waaier: personal JSON documents. Independent of Kruin&#x27;s source database.
+-- Run once in the project&#x27;s SQL Editor. No email addresses or secret API keys here.
+begin;
+
+create table if not exists public.waaier_tables (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 120),
+  revision bigint not null check (revision &gt; 0),
+  payload jsonb not null,
+  updated_at timestamptz not null default now(),
+  check (octet_length(payload::text) &lt;= 5242880)
+);
+create index if not exists waaier_tables_owner on public.waaier_tables(owner_id);
+
+create table if not exists public.waaier_table_versions (
+  table_id uuid not null references public.waaier_tables(id) on delete cascade,
+  revision bigint not null,
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  name text not null,
+  payload jsonb not null,
+  saved_at timestamptz not null default now(),
+  primary key (table_id, revision)
+);
+create index if not exists waaier_versions_owner on public.waaier_table_versions(owner_id);
+
+alter table public.waaier_tables enable row level security;
+alter table public.waaier_table_versions enable row level security;
+revoke all on public.waaier_tables, public.waaier_table_versions from public, anon, authenticated;
+grant usage on schema public to authenticated;
+grant select on public.waaier_tables, public.waaier_table_versions to authenticated;
+drop policy if exists waaier_read_own on public.waaier_tables;
+create policy waaier_read_own on public.waaier_tables for select to authenticated
+  using (owner_id = (select auth.uid()));
+drop policy if exists waaier_read_own_versions on public.waaier_table_versions;
+create policy waaier_read_own_versions on public.waaier_table_versions for select to authenticated
+  using (owner_id = (select auth.uid()));
+
+-- Only this atomic operation may write. RLS alone would not enforce revision matching.
+create or replace function public.save_waaier_table(
+  p_id uuid, p_expected_revision bigint, p_payload jsonb
+) returns jsonb
+language plpgsql security definer set search_path = &#x27;&#x27; as $$
+declare
+  who uuid := auth.uid();
+  doc public.waaier_tables%rowtype;
+  label text;
+begin
+  if who is null then raise exception &#x27;Aanmelden vereist&#x27; using errcode=&#x27;42501&#x27;; end if;
+  if p_payload is null or jsonb_typeof(p_payload) &lt;&gt; &#x27;object&#x27;
+     or p_payload-&gt;&gt;&#x27;format&#x27; is distinct from &#x27;3B-tafel&#x27;
+     or p_payload-&gt;&gt;&#x27;version&#x27; is distinct from &#x27;1&#x27;
+     or jsonb_typeof(p_payload-&gt;&#x27;state&#x27;) is distinct from &#x27;object&#x27;
+     or jsonb_typeof(p_payload-&gt;&#x27;basis&#x27;) is distinct from &#x27;object&#x27;
+     or p_payload#&gt;&gt;&#x27;{integrity,algorithm}&#x27; is distinct from &#x27;SHA-256&#x27;
+     or coalesce(p_payload#&gt;&gt;&#x27;{integrity,payloadHash}&#x27;, &#x27;&#x27;) !~ &#x27;^[0-9a-f]{64}$&#x27;
+     or octet_length(p_payload::text) &gt; 5242880 then
+    raise exception &#x27;Ongeldig tafelbestand&#x27; using errcode=&#x27;22023&#x27;;
+  end if;
+  label := trim(coalesce(p_payload-&gt;&gt;&#x27;tableName&#x27;,&#x27;&#x27;));
+  if char_length(label) not between 1 and 120 then
+    raise exception &#x27;Geef de tafel een naam (maximaal 120 tekens)&#x27; using errcode=&#x27;22023&#x27;;
+  end if;
+  if p_id is null then
+    if p_expected_revision is distinct from 0 then
+      raise exception &#x27;Nieuwe tafel vereist revisie 0&#x27; using errcode=&#x27;22023&#x27;;
+    end if;
+    insert into public.waaier_tables(owner_id,name,revision,payload)
+      values(who,label,1,p_payload) returning * into doc;
+  else
+    select * into doc from public.waaier_tables
+      where id=p_id and owner_id=who for update;
+    if not found then raise exception &#x27;Tafel niet beschikbaar&#x27; using errcode=&#x27;42501&#x27;; end if;
+    if doc.revision is distinct from p_expected_revision then
+      raise exception &#x27;Nieuwere online versie; niets overschreven&#x27; using errcode=&#x27;40001&#x27;;
+    end if;
+    update public.waaier_tables set name=label,revision=doc.revision+1,
+      payload=p_payload,updated_at=now() where id=doc.id and owner_id=who
+      returning * into doc;
+  end if;
+  insert into public.waaier_table_versions(table_id,revision,owner_id,name,payload)
+    values(doc.id,doc.revision,who,doc.name,doc.payload);
+  return jsonb_build_object(&#x27;id&#x27;,doc.id,&#x27;revision&#x27;,doc.revision,&#x27;name&#x27;,doc.name,&#x27;updated_at&#x27;,doc.updated_at);
+end;
+$$;
+revoke all on function public.save_waaier_table(uuid,bigint,jsonb) from public, anon;
+grant execute on function public.save_waaier_table(uuid,bigint,jsonb) to authenticated;
+comment on table public.waaier_tables is &#x27;De Waaier personal JSON v1; owner-only; writes via save_waaier_table with expected revision.&#x27;;
+commit;
+</textarea>
+<a href="online-tafel-schema.sql" download>Download databasescript (.sql)</a></details>
+<p>Het script maakt twee aparte tabellen met toegang per gebruiker. Het vervangt geen Kruin-meetdatabase. Aanmelden en online bewaren zijn nog niet ingeschakeld.</p>
+<details><summary>Meer over opslag en inrichting</summary><a href="ONLINE-TAFEL-INRICHTEN.md">Beheer- en opslaguitleg</a></details>
+<script>document.getElementById('copy').onclick=async()=>{const field=document.getElementById('sql'),status=document.getElementById('status');try{await navigator.clipboard.writeText(field.value);status.textContent='Script gekopieerd. Open nu SQL Editor, plak en klik Run.';}catch(_){field.closest('details').open=true;field.focus();field.select();status.textContent='Kopiëren niet toegestaan. De tekst is geselecteerd; kopieer hem zelf.';}};</script>
+</main></body></html>

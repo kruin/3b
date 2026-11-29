@@ -234,12 +234,23 @@
     try{const payload=tableFilePayload(),format="json",bytes=await window.ThreeBFiles.encode(payload,format);const name=window.ThreeBFiles.filename(payload,format);download(name,bytes,"application/octet-stream");$("tableFileStatus").textContent="Download aangeboden: "+name+". Bewaar het bestand om later verder te gaan.";return {ok:true,name};}
     catch(error){$("tableFileStatus").textContent=error.message;return {ok:false,error:error.message};}finally{button.disabled=false;}
   }
+  async function restorePersonalTable(payload,source,afterBackup){
+    if(window.ThreeBDatabaseWorkspace?.required)throw Error("Kruin werkt op SQLite; persoonlijke tafels vervangen die database niet.");
+    if(window.hasThreeBSpoorChanges?.())throw Error("Bewaar of sluit eerst de wijzigingen in Mijn spoor.");
+    window.ThreeBFiles.validate(payload);await window.ThreeBVersionSafety.verify(payload);
+    const current=tableFilePayload(),revision=current.state.fileVersionData?.dataRevision;
+    const check=window.ThreeBVersionSafety.assess(payload,current);if(!confirm(check.message))return false;
+    const backup=await window.ThreeBVersionSafety.archive(current,afterBackup?"voor-online-terugladen":"voor-import");
+    if(window.hasThreeBSpoorChanges?.()||tableFilePayload().state.fileVersionData?.dataRevision!==revision)throw Error("Je tafel is ondertussen gewijzigd. Niets vervangen; probeer opnieuw.");
+    const restored=copy(payload.state);restored.basis=copy(payload.basis);restored.tableName=payload.tableName;
+    localStorage.setItem(KEY,JSON.stringify(restored));window.dispatchEvent(new Event("threeb-personal-table-replaced"));afterBackup?.();
+    sessionStorage.setItem("3b-json-import-notice","Tafel geladen uit "+source+". Reservekopie van je vorige tafel: "+backup.name+". Via Mijn tafel → Reservekopieën kun je die downloaden.");location.reload();return true;
+  }
   async function importTableFile(event){
     if(window.ThreeBDatabaseWorkspace?.required){$("tableFileStatus").textContent="Kruin werkt op SQLite. Gebruik Open werkdatabase.";return;}
     const file=event.target.files?.[0];if(!file)return;
     if(!file.name.toLowerCase().endsWith(".json")){$("tableFileStatus").textContent="Kies je opgeslagen tafelbestand (.json).";event.target.value="";return;}
-    try{const raw=JSON.parse(await file.text()),current=tableFilePayload();let payload;if(raw.format===undefined&&raw.data){payload=window.ThreeBFiles.validate({format:"3B-tafel",version:1,appRelease:raw.appRelease||raw.release||208,appVersion:raw.appVersion,tableName:raw.tableName||file.name,basis:raw.basis||copy(current.basis),state:raw,provenance:{legacyState:true,assumedBasis:!raw.basis}});}else payload=await window.ThreeBFiles.decode(await file.arrayBuffer(),file.name);const check=window.ThreeBVersionSafety.assess(payload,current);if(!confirm(check.message))return;const backup=await window.ThreeBVersionSafety.archive(current,"voor-import");const restored=copy(payload.state);restored.basis=copy(payload.basis);restored.tableName=payload.tableName;
-      localStorage.setItem(KEY,JSON.stringify(restored));sessionStorage.setItem("3b-json-import-notice","Tafel geladen uit "+file.name+". Reservekopie van je vorige tafel: "+backup.name+". Via Mijn tafel → Reservekopieën kun je die downloaden.");location.reload();
+    try{const raw=JSON.parse(await file.text()),current=tableFilePayload();let payload;if(raw.format===undefined&&raw.data){payload=window.ThreeBFiles.validate({format:"3B-tafel",version:1,appRelease:raw.appRelease||raw.release||208,appVersion:raw.appVersion,tableName:raw.tableName||file.name,basis:raw.basis||copy(current.basis),state:raw,provenance:{legacyState:true,assumedBasis:!raw.basis}});}else payload=await window.ThreeBFiles.decode(await file.arrayBuffer(),file.name);await restorePersonalTable(payload,file.name);
     }catch(error){$("tableFileStatus").textContent=`Terugladen mislukt: ${error.message}`;window.ThreeBVersionSafety?.notify(error.message);}finally{event.target.value="";}
   }
   async function chooseTableBasis(){
@@ -248,7 +259,7 @@
     const selected=(window.THREEB_BASES||[]).find(item=>item.id===id);if(!selected)return;
     if(!confirm("Andere meetbasis kiezen? Je huidige tafel wordt vervangen. Eerst bewaren we automatisch een lokale reservekopie. Doorgaan?")){fillTableBasis();return;}
     // Een nieuwe basis start met een nieuwe configuratie, zodat oude afwijkingen niet stilzwijgend meegaan.
-    try{const backup=await window.ThreeBVersionSafety.archive(tableFilePayload(),"voor-basiswissel");sessionStorage.setItem("3b-json-import-notice","Meetbasis gewijzigd. Reservekopie vorige tafel: "+backup.name+".");localStorage.removeItem(KEY);sessionStorage.setItem("3b-next-basis",JSON.stringify({basis:selected,tableName:state.tableName||""}));location.reload();}catch(error){$("tableFileStatus").textContent=error.message;}
+    try{const backup=await window.ThreeBVersionSafety.archive(tableFilePayload(),"voor-basiswissel");sessionStorage.setItem("3b-json-import-notice","Meetbasis gewijzigd. Reservekopie vorige tafel: "+backup.name+".");localStorage.removeItem(KEY);sessionStorage.setItem("3b-next-basis",JSON.stringify({basis:selected,tableName:state.tableName||""}));window.dispatchEvent(new Event("threeb-personal-table-replaced"));location.reload();}catch(error){$("tableFileStatus").textContent=error.message;}
   }
   function courseTable(){return ["groot","klein"].includes(ui.courseTable)?ui.courseTable:ui.editTable;}
   function courseTargetPoint(table,position){const line=data(table)[position.line||"romp"],a=bandBall(line.from,line.to,table,C.ballDiameterMm/20),b=bandBall(line.to,line.from,table,C.ballDiameterMm/20),fraction=Math.max(0,Math.min(1,Number(position.fraction)||.5));return{x:a.x+(b.x-a.x)*fraction,y:a.y+(b.y-a.y)*fraction};}
@@ -1291,6 +1302,7 @@ const centralStep=panelStepState();$("centralTrackMinus").disabled=!centralStep.
   };
   if(!PRIVATE_OWNER)window.ThreeBLklKarkas.prepareUserState(state,K,(route,spec)=>applyKruinSource(route,spec,true),NEW_USER_AT_LOAD);
   init();
+  window.ThreeBAccount?.install({payload:tableFilePayload,restore:restorePersonalTable});
 
   /* 3B full spoor editor adapter */
   var spoorBaseDepth=0,spoorGeometryReady=false,originRayCache=new Map(),spoorCalculation=null,spoorPreview=null,spoorSaveMessage='';
