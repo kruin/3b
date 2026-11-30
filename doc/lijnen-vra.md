@@ -59,7 +59,7 @@ Meetsysteem bevat de algemene meetvolgorde en verwijst naar dit onderdeel en de 
 
 De bal raakt Noord bij R. Kop A ligt op de stiplijn achter die band: bepaal waar de verlengde aankomende Kop-lijn die stiplijn snijdt. R als A invoeren geeft een verkeerde lijn. Neus en Romp alleen bepalen de tussenliggende Kop niet; een ideale spiegeling is geen meting van de werkelijke afslag.
 
-In de cursus meet U daarom Kop A na Neus A en vóór Romp V/A. Kop V en R berekent de app. Een betrouwbare lijnverlenging is nodig; de werkwijze met de profielmal volgt. Ook bij de verkorte vierbander is Kop A onmisbaar; die toepassing komt later.
+Kruin en U volgen dezelfde meetwerkwijze: speel VIJF, noteer de Romp en meet daarna Kop A fysiek met pionnen of profielmal. Kop A is nodig. Kop V en R berekent de app. Een betrouwbare lijnverlenging is nodig; de werkwijze met de profielmal volgt. Ook bij de verkorte vierbander is Kop A onmisbaar; die toepassing komt later.
 
 Kop A: tijdens de stoot kan de speler niet snel genoeg goed in de Kop-lijn kijken om A nauwkeurig te registreren. Daardoor heeft ook het meetsysteem geen betrouwbare Kop A. Alleen Neus en Romp vullen die ontbrekende meting niet aan. Een schatting is geen meting. De profielmal moet hierbij helpen; de werkwijze volgt nog. Meten later laat de cursus doorgaan zonder een meting als voltooid aan te merken.
 

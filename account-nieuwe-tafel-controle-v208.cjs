@@ -86,6 +86,7 @@ const server=http.createServer((req,res)=>{
       // Edit the current table through the real editor, then prove a fresh table has none of those drafts.
       await dialog.locator('[data-close]').click();if(!await page.locator('#spoorScreen').evaluate(n=>n.open))await page.locator('#openSpoorEditorMain').click();await page.waitForSelector('#spoorScreen[open]');
       if(await page.locator('#userFileVersionNotice button').count())await page.locator('#userFileVersionNotice button').click();
+      await page.locator('#editorLineSelect').selectOption('neus');
       const ownInput=page.locator('#spoorScreen tr[data-line=neus] input[data-side=A]');await ownInput.fill('51');await ownInput.dispatchEvent('change');
       await page.locator('#saveSpoorScreen').click();await page.waitForFunction(()=>document.querySelector('#spoorScreenStatus').textContent.includes('bewaard'));
       await page.locator('#closeSpoorScreen').click();if(await page.locator('#userFileVersionNotice button').count())await page.locator('#userFileVersionNotice button').click();await page.locator('#openPersonalAccountMain').click();await page.waitForSelector('#personalAccount[open]');
@@ -108,6 +109,7 @@ const server=http.createServer((req,res)=>{
       assert.equal(docs.size,2);assert.equal(saveCalls,2);
       await dialog.locator('[data-close]').click();if(!await page.locator('#spoorScreen').evaluate(n=>n.open))await page.locator('#openSpoorEditorMain').click();await page.waitForSelector('#spoorScreen[open]');
       if(await page.locator('#userFileVersionNotice button').count())await page.locator('#userFileVersionNotice button').click();
+      await page.locator('#editorLineSelect').selectOption('neus');
       const copiedInput=page.locator('#spoorScreen tr[data-line=neus] input[data-side=A]');await copiedInput.fill('52');await copiedInput.dispatchEvent('change');
       await page.locator('#saveSpoorScreen').click();await page.waitForFunction(()=>document.querySelector('#spoorScreenStatus').textContent.includes('bewaard'));await page.locator('#closeSpoorScreen').click();
       if(await page.locator('#userFileVersionNotice button').count())await page.locator('#userFileVersionNotice button').click();await page.evaluate(()=>window.openThreeBPersonalAccount());

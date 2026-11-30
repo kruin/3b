@@ -1,4 +1,4 @@
-# 3B v208-r143 — User-werkwijze
+# 3B v208-r144 — User-werkwijze
 
 # De Waaier — Van Top tot Teen
 
@@ -397,9 +397,45 @@ Meetsysteem en Namen verwijzen naar de eigen uitleg van een onderwerp. De gefase
 
 Mijn spoor bewerken staat direct op de hoofdtafel, ook voor U. Eigen spoor in de introductie en cursus opent dezelfde editor bij het getoonde spoor en de gekozen tafel. In de editor kun je tafel en spoor kiezen. Bewaren gebruikt de bestaande opslag: eigen invoer voor U, werkdatabase voor Kruin. Niet-bewaarde wijzigingen blijven beschermd.
 
-## Editor: bewerken eerst · v208-r137
+## Kop A: apart uitlegonderdeel
 
-Na Tafel en Spoor volgen direct de V/R/A-velden. De actuele speelrichting blijft zichtbaar; Spiegelen is uit de editor verwijderd. Meetbasis, meetuitleg, herkomstuitleg en instellingen staan onder Meer. Bewaar spoor en Herlaad blijven onderaan bereikbaar. De invoer, opslag en afzonderlijke West/Oost-gegevens blijven behouden.
+[H8 · Kop A — waarom die meting nodig is](doc/kop-a.html) staat onder Uitleg
+en is bereikbaar vanuit de meetstap. In opbouw: bekende Kop V en Romp V zijn
+onvoldoende; de fysieke Kopmeting en de verkorte vierbander worden daar uitgewerkt.
+
+## Werken met de profielmal
+
+[H9 · Werken met de profielmal](doc/profielmal.html) is alvast opgenomen onder
+Uitleg. De praktische uitwerking volgt nog; H8 verwijst naar dit onderdeel.
+
+## Mijn werkplek: tafel → spoor → lijn
+
+Voor LKL: **speel VIJF → noteer Romp V/A → meet Kop A fysiek** met pionnen
+of profielmal. Dit geldt voor Kruin en U. Kop A is nodig; een referentie,
+berekening of schatting vervangt die meting niet. De lijnvolgorde begint daarom
+met Romp en Kop; daarna controleer je de overige lijnen van hetzelfde spoor.
+
+Mijn spoor hervat de lijn waarmee je bezig was. Kies Tafel en Spoor;
+**Lijn** toont één lijn met V/R/A. **Alle lijnen** is het extra overzicht.
+Uitleg, meetbasis en instellingen staan onder **Meer**.
+
+**Bewaar & verder** bewaart je edits, vinkt de lijn af en gaat naar de volgende
+lijn van hetzelfde spoor. Bij de laatste lijn blijf je in dat spoor.
+Je kunt ook **Lijn afgerond** aanvinken of het vinkje weghalen. Dit betekent
+gecontroleerd en bewaard; het maakt een berekende waarde niet tot een meting.
+Een lijn met ontbrekende waarden kun je als concept bewaren met **Bewaar spoor**.
+Wijzig je waarden of de afstootlengte, dan vervalt het bijbehorende vinkje.
+Als alle lijnen afgevinkt zijn verschijnt **✓ Spoor afgerond**.
+
+**Mijn tafels** houdt de tafelkeuze apart van het werk aan de lijn. U kiest een
+eigen tafel of begint een nieuwe vanuit een eigen tafel of Kruins tafel.
+**Verder met [spoor] · [lijn]** hervat de huidige browsertafel. Kruin kiest
+Klein/Groot binnen het eigen DB-werkbestand. Beide hervatten binnen hetzelfde spoor.
+
+Bij U staan werkplek en vinkjes in de browsertafel en in het volledige JSON;
+**Bewaar online** neemt ze mee naar de eigen online tafel. Kruins meetwaarden
+blijven in de DB; diens werkvoortgang wordt op dit apparaat onthouden.
+Een nieuwe tafelkopie begint zonder de vinkjes van de brontafel.
 
 ## Mijn tafels (U)
 

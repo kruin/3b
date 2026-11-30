@@ -173,9 +173,9 @@
       '<button type="button" data-last><span>Verder met laatste tafel</span><strong data-last-name>Nog geen online tafel</strong></button>' +
       '<div class="account-choices"><button type="button" data-refresh>Tafel kiezen</button><button type="button" data-create>Nieuwe tafel</button></div>' +
       '<div data-tables hidden></div><section data-current><h3>Nu op tafel</h3><p data-binding></p>' +
-      '<label>Tafelnaam<input data-table-name maxlength="120" required></label><button type="button" data-save>Bewaar online</button></section></div>' +
+      '<button type="button" data-resume-work>Verder met mijn spoor</button><label>Tafelnaam<input data-table-name maxlength="120" required></label><button type="button" data-save>Bewaar online</button></section></div>' +
       '<form data-create-form hidden><h3>Nieuwe tafel</h3><label>Naam<input data-new-name maxlength="120" required></label>' +
-      '<label>Begin met<select data-new-source><option value="kruin">Kruin-basis</option><option value="browser">Huidige tafel · browserkopie</option></select></label>' +
+      '<label>Begin met<select data-new-source><option value="kruin">Kruins tafel</option><option value="browser">Huidige tafel · browserkopie</option></select></label>' +
       '<label data-new-size-label>Grootte<select data-new-size><option value="klein">Klein</option><option value="groot">Groot</option></select></label>' +
       '<p data-new-source-note>Kruin-basis, zonder eigen metingen.</p><p>Je huidige browsertafel krijgt eerst een reservekopie. De brontafel blijft behouden.</p><button type="submit">Maak nieuwe tafel</button><button type="button" data-create-cancel>Terug</button></form>' +
       '<details data-more><summary>Meer opties</summary><button type="button" data-new>Bewaar huidige tafel als nieuwe kopie</button><button type="button" data-persist hidden>Blijf aangemeld op dit apparaat</button>' +
@@ -323,7 +323,7 @@
         }
         warnings.push(...window.ThreeBVersionSafety.assess(original,adapter.payload()).warnings);
         draft=JSON.parse(JSON.stringify(original));const now=new Date().toISOString();
-        draft.tableName=name;draft.state.tableName=name;delete draft.state.localTableId;
+        draft.tableName=name;draft.state.tableName=name;delete draft.state.localTableId;delete draft.state.spoorWorkProgress;
         draft.state.history={undo:[],redo:[]};
         draft.state.fileVersionData={...draft.state.fileVersionData,dataRevision:crypto.randomUUID(),modifiedAt:now};
         draft.state.personalTableOrigin={...origin,copiedAt:now};
@@ -347,6 +347,9 @@
       const user=await client.verifyCode(email,$('[name=code]').value.trim(),{remember:!$('[data-shared]').checked});$('[name=code]').value='';showUser(user);
       status('Aangemeld. Kies laatste, kiezen of nieuw. Er is niets vervangen.');await list();
     });};
+    const workLabel=()=>{const c=window.ThreeBEditorTask?.context();$('[data-resume-work]').textContent=c?.track?'Verder met '+c.track+' · '+c.label+' · '+c.doneCount+'/'+c.lineCount+' ✓':'Verder met mijn spoor';};
+    window.addEventListener('threeb-editor-task',workLabel);workLabel();
+    $('[data-resume-work]').onclick=()=>{if(busy)return;dialog.close();window.ThreeBEditorTask?.resume();};
     $('[data-save]').onclick=()=>run(()=>save(false));$('[data-new]').onclick=()=>run(()=>save(true));
     $('[data-refresh]').onclick=()=>run(async()=>{await list();$('[data-tables]').hidden=false;});
     $('[data-last]').onclick=()=>run(async()=>{
@@ -365,7 +368,7 @@
     $('[data-create]').onclick=()=>run(async()=>{
       unchanged();await list();
       const sources=$('[data-new-source]');sources.replaceChildren();
-      for(const [value,label]of [['kruin','Kruin-basis'],['browser','Huidige tafel · browserkopie'],...ownedRows.map(row=>[row.id,row.name+' · online revisie '+row.revision])]){
+      for(const [value,label]of [['kruin','Kruins tafel'],['browser','Eigen · huidige browsertafel'],...ownedRows.map(row=>[row.id,'Eigen · '+row.name+' · online revisie '+row.revision])]){
         const option=document.createElement('option');option.value=value;option.textContent=label;sources.append(option);
       }
       $('[data-home]').hidden=true;$('[data-create-form]').hidden=false;

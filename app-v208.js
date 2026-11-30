@@ -240,7 +240,7 @@
     if(!name.trim()||name.trim().length>120||!["klein","groot"].includes(table))throw Error("Geef de nieuwe tafel een naam en kies Klein of Groot.");
     // Build a separate reference document. Derived geometry is completed by the normal loader;
     // no active state, browser storage, or personal measurement drafts are touched here.
-    const fresh=initial();Object.assign(fresh,copy(state.basis.baseline||{}));fresh.ui={...copy(ui),...fresh.ui};fresh.appliedMigrations=copy(state.appliedMigrations);fresh.tableName=name.trim();fresh.ui.editTable=table;fresh.ui.tableMode=table;fresh.ui.courseTable=table;fresh.ui.language=ui.language;
+    const fresh=initial();Object.assign(fresh,copy(state.basis.baseline||{}));delete fresh.spoorWorkProgress;fresh.ui={...copy(ui),...fresh.ui};fresh.appliedMigrations=copy(state.appliedMigrations);fresh.tableName=name.trim();fresh.ui.editTable=table;fresh.ui.tableMode=table;fresh.ui.courseTable=table;fresh.ui.language=ui.language;
     return {appVersion:window.THREEB_RELEASE.version,appChannel:window.THREEB_RELEASE.channel,createdAt:new Date().toISOString(),
       context:window.ThreeBVersionSafety.context(fresh),format:"3B-tafel",version:1,
       appRelease:Number(window.THREEB_START_CONFIG.publicRelease||window.THREEB_START_CONFIG.release),
@@ -1625,7 +1625,7 @@ const centralStep=panelStepState();$("centralTrackMinus").disabled=!centralStep.
   }
 
   window.getThreeBMobileTestSnapshot=()=>({state:copy({...state,ui}),config:copy(C),values:copy(K)});
-  const measurementStores=['data','variantData','departurePositions','strokeLengthsCm','bandOverrides','userBodyCalibrations','noseLengthAnchors','noseCorrectionConfig','startAcquitRoutes','startAcquitLengths','spoorLineNotes','spoorDirectionalMeasurements','lklTransfers','lklUserDrafts','coursePractice','sixSevenRunOutByTrack'];
+  const measurementStores=['data','variantData','departurePositions','strokeLengthsCm','bandOverrides','userBodyCalibrations','noseLengthAnchors','noseCorrectionConfig','startAcquitRoutes','startAcquitLengths','spoorLineNotes','spoorDirectionalMeasurements','lklTransfers','lklUserDrafts','coursePractice','sixSevenRunOutByTrack','spoorWorkProgress'];
   const belongsToMeasurementTable=(key,t)=>key===t||key.split(':').includes(t);
   function measurementTableOptions(t){return Object.entries(K.measurementTables||{}).filter(([,p])=>p.size===t).map(([id,p])=>({id,label:p.label,pattern:p.pattern||'lkl'}));}
   function selectMeasurementTable(id){
@@ -1710,6 +1710,10 @@ const centralStep=panelStepState();$("centralTrackMinus").disabled=!centralStep.
       try{return [-2,0,2,4].filter(offset=>{state.startAcquitOffset=offset;return offset<=0||actualStartPattern()==='LKL';});}
       finally{if(previous===undefined)delete state.startAcquitOffset;else state.startAcquitOffset=previous;}
     },
+    focusWorkLine(key){const i=activeLines().findIndex(line=>line.key===key);if(i<0)return;ui.parallelPartIndex=i;activeSegmentIndex=i;activeSegmentTable=ui.editTable;save();render();},
+    workTableName(){return PRIVATE_OWNER?'Kruin · DB':state.tableName||'Mijn tafel';},
+    workProgress(){return copy(state.spoorWorkProgress?.[originRouteKey(ui.editTable)]||{});},
+    saveWorkProgress(progress){state.spoorWorkProgress??={};state.spoorWorkProgress[originRouteKey(ui.editTable)]=copy(progress);save();},
     showAcquits(){return state.showAcquits!==false;},
     setShowAcquits(value){state.showAcquits=Boolean(value);save();for(const g of document.querySelectorAll('#svgMount .acquit-markers'))g.style.display=value?'':'none';},
     desktopOrientations(){return copy(state.desktopTableOrientations||{});},
