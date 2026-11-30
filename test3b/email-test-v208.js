@@ -16,7 +16,7 @@
     try{await action();}catch(error){status(error.message,true);}
     finally{busy=false;buttons();}
   }
-  try{client=window.ThreeBAccount.createClient(window.THREEB_ACCOUNT_CONFIG);}
+  try{client=window.ThreeBAccount.createClient(window.THREEB_ACCOUNT_CONFIG,sessionStorage);}
   catch(_){status('De testkoppeling is niet beschikbaar. Herlaad de nieuwste Kruin-test.',true);$('sendCode').disabled=true;return;}
   $('emailForm').onsubmit=event=>{
     event.preventDefault();if(Date.now()<cooldownUntil)return;

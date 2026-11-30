@@ -1,6 +1,6 @@
 # De Waaier — optionele e-mailaanmelding en eigen online tafel
 
-Status v208-r140: koppeling gereed voor de eerste persoonlijke bewaarproef op
+Status v208-r141: koppeling gereed voor de eerste persoonlijke bewaarproef op
 productie. Kruin bevestigde de echte e-mailaanmelding en bereikbare online opslag.
 De codeflow en bewaar-/teruglaadacties zijn op desktop en mobiel getest met een
 nagebootste dienst. De PostgreSQL-toegangsregels zijn afzonderlijk met twee
@@ -64,9 +64,9 @@ Kruin; U werkt uitsluitend op productie.
   fout wordt de huidige tafel niet vervangen. Nieuwere appbestanden worden geweigerd.
 - Bij een nieuwere online revisie stopt bewaren. Open die versie of bewaar de
   lokale tafel als nieuwe online tafel. Geen stilzwijgende overschrijving.
-- Afmelden wist de aanmelding in dit tabblad, niet de eigen browsertafel.
+- Afmelden wist de aanmelding op dit apparaat, niet de eigen browsertafel.
   Op een gedeeld apparaat kan die browsertafel dus nog zichtbaar zijn.
-  Aanmeldgegevens worden apart in sessionStorage opgeslagen, nooit in de tafel-JSON.
+  Aanmeldgegevens worden apart opgeslagen: standaard duurzaam op dit apparaat, bij de keuze Gedeeld apparaat alleen in sessionStorage. Ze komen nooit in de tafel-JSON.
 
 ## Beheer, kosten en privacy
 
@@ -121,3 +121,27 @@ in Supabase: dashboardroute-namen kunnen afwijken van de zichtbare sjabloonnaam.
 Gratis Resend: 3.000 mails per maand, maximaal 100 per dag (gecontroleerd 29-11-2026).
 Een eerdere fout 535 betekende ongeldige SMTP-inloggegevens; na vervanging van de
 sleutel kwamen mails aan. De gebruiker bevestigde daarna een geslaagde codeaanmelding.
+
+## Mijn tafels · v208-r141
+
+De gebruikerswerkwijze staat één keer in [Mijn tafels](HANDLEIDING-GEBRUIKER.md#mijn-tafels-u).
+Aanmeldopslag v2 migreert oude tabaanmeldingen zonder die stilzwijgend duurzaam
+te maken. Een opslagmarker voorkomt dat oude sessies na afmelden opnieuw worden
+ingelezen. Vernieuwen wordt met Web Locks tussen tabbladen geserialiseerd waar
+die beschikbaar zijn; iedere actie controleert eerst de actuele aanmelding. Een
+late vernieuwingsrespons mag een afgemelde sessie niet opnieuw activeren.
+
+Een beperkte auth-opslagadapter deelt alleen aanmeldsleutels tussen de gewone
+productietafel en de geïsoleerde U-cursus. Hij geeft geen toegang tot algemene
+Kruin-browseropslag. Tijdelijke telefoonvoorbeelden blijven volledig geïsoleerd.
+
+Nieuwe tafels worden los van de actieve state opgebouwd uit de gekozen referentie.
+De normale loader voltooit de afgeleide geometrie; er worden geen lijnwaarden
+verzonnen. De oude tafel wordt vóór vervanging gearchiveerd. Mislukt de lokale
+wisseling na succesvolle cloudcreatie, dan blijven beide online tafels bestaan
+en blijft de huidige browsertafel behouden; de melding vertelt dat expliciet.
+
+Laatste-tafel en browserkoppeling worden per account opgeslagen. Een browserkopie
+wordt alleen weer als actieve online tafel gekoppeld als de lokale tafelidentiteit
+overeenkomt; een andere account erft geen koppeling. Verdere synchronisatie is
+expliciet via bewaren/openen, met dezelfde revisiecontrole als v208-r140.

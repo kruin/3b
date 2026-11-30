@@ -21,5 +21,19 @@ window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:userCourse?userCou
   function memory(seed={}){const values=new Map(Object.entries(seed));return Object.freeze({get length(){return values.size;},key(i){return [...values.keys()][i]??null;},getItem(k){return values.get(String(k))??null;},setItem(k,v){values.set(String(k),String(v));},removeItem(k){values.delete(String(k));},clear(){values.clear();}});}
   // A preview never reads or writes native storage, and always starts as User.
   if(preview){document.addEventListener('click',e=>{if(e.target.closest?.('a[href]')){e.preventDefault();e.stopImmediatePropagation();}},true);document.addEventListener('submit',e=>e.preventDefault(),true);window.THREEB_DESKTOP_MOBILE_PREVIEW=true;const state=JSON.parse(JSON.stringify(preview.state));state.basis={id:'desktop-mobile-preview',label:'Tijdelijke telefoonweergave',config:preview.config,values:preview.values};state.ui.explanationOpen=false;Object.defineProperty(window,'localStorage',{value:memory({...Object.fromEntries(Object.entries(preview.courseProgress||{}).filter(([key])=>/^3b-vijf-course-progress-v2(?::(?:VIJF|VIER|ZES|ZEVEN|ACHT))?$/.test(key))),'3b-canonical-west-v2':JSON.stringify(state)}),configurable:false});Object.defineProperty(window,'sessionStorage',{value:memory(),configurable:false});}
-  else for(const name of ['localStorage','sessionStorage'])Object.defineProperty(window,name,{value:isolated(window[name]),configurable:false});
+  else {
+    // Share only the U login across the ordinary table and the isolated U course.
+    // The course never receives raw access to Kruin's native browser storage.
+    const nativeLocal=window.localStorage,nativeTab=window.sessionStorage;
+    const scope=new URL('.',location.href).pathname;
+    const allowed=k=>/^3b-account-(?:session-v[12]|storage-v2):https:\/\/[a-z0-9]+\.supabase\.co:/.test(k)&&
+      (k.endsWith(':'+scope)||k.endsWith(':'+scope+'index.html'));
+    const authOnly=native=>Object.freeze({
+      getItem(k){if(!allowed(String(k)))throw Error('Alleen aanmeldopslag is hier beschikbaar.');return native.getItem(String(k));},
+      setItem(k,v){if(!allowed(String(k)))throw Error('Alleen aanmeldopslag is hier beschikbaar.');native.setItem(String(k),String(v));},
+      removeItem(k){if(!allowed(String(k)))throw Error('Alleen aanmeldopslag is hier beschikbaar.');native.removeItem(String(k));}
+    });
+    window.THREEB_ACCOUNT_STORAGE=Object.freeze({device:authOnly(nativeLocal),tab:authOnly(nativeTab)});
+    for(const name of ['localStorage','sessionStorage'])Object.defineProperty(window,name,{value:isolated(window[name]),configurable:false});
+  }
 })();

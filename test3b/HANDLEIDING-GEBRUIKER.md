@@ -1,4 +1,4 @@
-# 3B v208-r140 — User-werkwijze
+# 3B v208-r141 — User-werkwijze
 
 # De Waaier — Van Top tot Teen
 
@@ -401,24 +401,40 @@ Mijn spoor bewerken staat direct op de hoofdtafel, ook voor U. Eigen spoor in de
 
 Na Tafel en Spoor volgen direct de V/R/A-velden. De actuele speelrichting blijft zichtbaar; Spiegelen is uit de editor verwijderd. Meetbasis, meetuitleg, herkomstuitleg en instellingen staan onder Meer. Bewaar spoor en Herlaad blijven onderaan bereikbaar. De invoer, opslag en afzonderlijke West/Oost-gegevens blijven behouden.
 
-## Mijn tafels online (U)
+## Mijn tafels (U)
 
-Via **Mijn tafels** op de hoofdtafel kun je je optioneel met een e-mailcode aanmelden.
-Bij het bewerken staat dezelfde knop in de kop van **Mijn spoor**.
-Aanmelden vervangt of uploadt niets. Geef je tafel een naam en kies **Bewaar online**.
-Kies **Open mijn tafel** om een eigen online tafel terug te laden. Voor lokale
-reservekopieën en bestandsversies geldt [User-JSON, versies en reservekopieën](#user-json-versies-en-reservekopieën).
-Een nieuwere online revisie kan niet stilzwijgend worden overschreven.
-Iedere bewaaractie bewaart de vorige online revisie. Onder **Meer opties** kun je
-een nieuwe online tafel aanmaken of afmelden. Download belangrijke tafels ook als
-JSON via **Download reservekopie (.json)**.
+**Mijn tafels** staat op de hoofdtafel en in de kop van **Mijn spoor**.
+Je meldt je eenmalig met een e-mailcode aan op dit apparaat. Daarna blijft de
+aanmelding bewaard en wordt die automatisch vernieuwd. Een nieuw apparaat,
+afgemelde of ingetrokken aanmelding en gewiste browsergegevens kunnen een nieuwe
+code vereisen. Hetzelfde e-mailadres blijft hetzelfde account.
 
-Je browsertafel blijft op dit apparaat staan, ook na afmelden. Op een gedeeld
-apparaat is die dus nog beschikbaar. Accounts en tafels worden beheerd door Kruin
-in Supabase; aanmeldmails lopen via Resend met afzender
+- **Verder met laatste tafel** hervat de bekende browsertafel. Als die niet op
+  dit apparaat aanwezig is, wordt de online tafel met bevestiging teruggeladen.
+- **Tafel kiezen** toont de tafels van jouw account. Kies **Open deze tafel**.
+- **Nieuwe tafel** vraagt naam en Klein/Groot. Die begint met de gekozen
+  Kruin-basis, zonder de eigen meetconcepten van de vorige tafel. De nieuwe
+  tafel krijgt een eigen online id; de vorige blijft bestaan.
+- **Bewaar online** bewaart de tafel die nu op tafel ligt. Dat gebeurt expliciet;
+  er is geen automatische synchronisatie.
+
+De laatste keuze wordt op dit apparaat onthouden. Op een ander apparaat begint
+de lijst bij de laatst online bewaarde tafel. Een nieuwere online revisie wordt
+niet stilzwijgend over de browsertafel geschreven; U kiest zelf en de bestaande
+[versiecontrole en reservekopieën](#user-json-versies-en-reservekopieën) blijven gelden.
+Vóór het wisselen naar een nieuwe tafel wordt ook de huidige browsertafel bewaard
+als benoemde reservekopie.
+
+Onder **Meer opties** staan een nieuwe kopie van de huidige tafel, JSON-download
+en **Afmelden**. Op een gedeeld apparaat vink je bij aanmelden **Dit is een
+gedeeld apparaat** aan: die aanmelding blijft alleen in het tabblad. Oude
+tabaanmeldingen krijgen een eenmalige keuze om op dit apparaat aangemeld te blijven.
+De cursus en de gewone tafel delen alleen de aanmelding; hun browsertafels
+blijven afzonderlijk. Aanmeldsleutels worden nooit in een tafel-JSON opgenomen.
+
+Afmelden wist de aanmelding, niet je browsertafel of online tafels. Op een gedeeld
+apparaat kan de browsertafel dus nog zichtbaar zijn. Kruin beheert accounts en
+tafels in Supabase; aanmeldmails lopen via Resend met afzender
 `aanmelden@waaier.constructen.nl`. Andere U zien uitsluitend hun eigen online tafels.
-Eén e-mailadres kan meerdere tafels bewaren. Afmelden is geen verwijdering van je
-account of gegevens; neem voor verwijdering contact op met Kruin.
-
-De tabelopslag bevat nog geen automatische synchronisatie. Gebruik expliciet
-bewaren en openen wanneer je op een ander apparaat verdergaat.
+Eén e-mailadres kan meerdere tafels bewaren. Neem voor verwijdering van je
+account of online gegevens contact op met Kruin.
