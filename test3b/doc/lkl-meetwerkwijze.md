@@ -90,7 +90,7 @@ je later met eigen metingen. **Lange Neus, korte Neus
 en richtingcorrectie** krijgen een aparte les, met eigen metingen. De introductie
 loopt niet vooruit op correctiegetallen of verdere spooruitbreidingen.
 
-Ik ben de speler (User). De cursus begint standaard op Klein; via Config → Cursustafel kies ik desgewenst Groot. De lessen lezen uitsluitend Kruins metingen voor die tafelmaat. Na de introductie begin ik met één Spoor: **VIJF**, in het Patroon **LKL**. Een Patroon beschrijft het bandverloop; een Spoor verbindt mijn afstoot met de aankomsten. De lijnen heten, in de volgorde waarin de bal rolt: **Neus → Kop → Nek → Romp → Kruis → Been**. LKL stopt hier op 45% van Been.
+Ik ben de speler (User). De cursus begint standaard op Klein; via Config → Cursustafel kies ik desgewenst Groot. De lessen lezen uitsluitend Kruins metingen voor die tafelmaat. Na de introductie begin ik met één Spoor: **VIJF**, in het Patroon **LKL**. Een Patroon beschrijft het bandverloop; een Spoor verbindt mijn afstoot met de aankomsten. De lijnen heten, in de volgorde waarin de bal rolt: **Neus → Kop → Nek → Romp → Kruis → Been**. De schematische LKL-weergave stopt op 45% van Been. Aan tafel geldt: [afstoot tot hoogstens half Been](lkl-tempo.html).
 
 ## Eerst het Patroon, dan het Spoor
 
@@ -109,7 +109,7 @@ Neus en Romp vormen het zichtbare **Karkas**. De Kop en Nek verbinden die lijnen
 
 ## Les 2 — VIJF, lijn na lijn
 
-Ik volg één rollende bal vanaf de Neus: naar West, via de Kop naar Noord, via de Nek naar Oost, verder langs Romp, Kruis en 45% van Been. Eerdere lijnen blijven staan. Pauze, Lijn opnieuw rollen, Vorige stap en Volgende stap laten mij telkens dezelfde beweging bekijken en herhalen.
+Ik volg één rollende bal vanaf de Neus: naar West, via de Kop naar Noord, via de Nek naar Oost, verder langs Romp, Kruis en het weergegeven deel van Been. Eerdere lijnen blijven staan. Pauze, Lijn opnieuw rollen, Vorige stap en Volgende stap laten mij telkens dezelfde beweging bekijken en herhalen.
 
 Tijdens de Neus verschijnt de genummerde westelijke stiplijn, met de actieve Neus A: bij Kruins VIJF bijvoorbeeld 50. Tijdens de Romp verschijnt de oostelijke stiplijn met Romp V: bijvoorbeeld 20. West telt 0 onder tot 80 boven; Oost 0 boven tot 80 onder. Ik zie de stiplijnwaarden zoals aan tafel, niet het fysieke raakpunt R. De waarden volgen uitsluitend Kruins meetbasis.
 

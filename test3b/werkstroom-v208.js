@@ -4,7 +4,7 @@
   window.installThreeBEditorWorkflow=({adapter,dialog,read,isDirty,isSaving,save,status})=>{
     if(window.THREEB_DESKTOP_MOBILE_PREVIEW)return {refresh(){},selectLine(){}};
     const $=s=>dialog.querySelector(s),table=$('#editorValues');
-    const panel=document.createElement('section');panel.id='editorTask';panel.innerHTML='<p id="editorTaskContext"></p><label>Lijn <select id="editorLineSelect" aria-label="Huidige lijn"></select></label><p id="editorTaskInstruction"></p><a id="editorKopExplanation" href="doc/kop-a.html?v=v208-r144" target="_blank" rel="noopener">Waarom Kop A nodig is</a><p id="editorTaskProgress" role="status"></p><label class="task-check"><input id="editorLineDone" type="checkbox"> Lijn afgerond</label><button id="editorAllLines" type="button" aria-pressed="false">Alle lijnen</button>';
+    const panel=document.createElement('section');panel.id='editorTask';panel.innerHTML='<p id="editorTaskContext"></p><label>Lijn <select id="editorLineSelect" aria-label="Huidige lijn"></select></label><p id="editorTaskInstruction"></p><a id="editorKopExplanation" href="doc/kop-a.html?v=v208-r145" target="_blank" rel="noopener">Waarom Kop A nodig is</a><p id="editorTaskProgress" role="status"></p><label class="task-check"><input id="editorLineDone" type="checkbox"> Lijn afgerond</label><button id="editorAllLines" type="button" aria-pressed="false">Alle lijnen</button>';
     table.before(panel);
     const nav=document.createElement('div');nav.id='editorTaskNav';nav.innerHTML='<button id="editorPreviousLine" type="button">← Vorige lijn</button><button id="editorContinueLine" type="button">Bewaar & verder →</button>';
     $('#saveSpoorScreen').before(nav);
@@ -28,7 +28,7 @@
       for(const row of table.tBodies[0].rows)row.hidden=!all&&row.dataset.line!==current;
       const index=ordered(o).findIndex(l=>l.key===current),count=o.lines.filter(l=>done[l.key]).length,complete=count===o.lines.length;
       $('#editorTaskContext').textContent=(adapter.workTableName?.()||'Mijn tafel');
-      $('#editorTaskInstruction').textContent=o.selectedPattern!=='LKL'?'':current==='romp'?'Speel '+o.spoor+'. Noteer Romp V en A.':current==='kop'?'Meet nu Kop A fysiek: met pionnen of profielmal. Kop A is nodig.':current==='neus'?'Controleer de afstoot van dezelfde gespeelde '+o.spoor+'.':'';
+      $('#editorTaskInstruction').textContent=o.selectedPattern!=='LKL'?'':current==='romp'?'Speel '+o.spoor+' tot hoogstens half Been. Noteer Romp V en A.':current==='kop'?'Meet nu Kop A fysiek: met pionnen of profielmal. Kop A is nodig.':current==='neus'?'Controleer de afstoot van dezelfde gespeelde '+o.spoor+'.':'';
       $('#editorKopExplanation').hidden=o.selectedPattern!=='LKL'||current!=='kop';
       $('#editorTaskProgress').textContent=(complete?'✓ Spoor afgerond':count+'/'+o.lines.length+' lijnen afgerond')+' · lijn '+(index+1)+'/'+o.lines.length;
       $('#editorLineDone').checked=Boolean(done[current]);$('#editorLineDone').disabled=isDirty()||isSaving()||lock;
