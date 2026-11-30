@@ -175,14 +175,15 @@
       '<div data-tables hidden></div><section data-current><h3>Nu op tafel</h3><p data-binding></p>' +
       '<label>Tafelnaam<input data-table-name maxlength="120" required></label><button type="button" data-save>Bewaar online</button></section></div>' +
       '<form data-create-form hidden><h3>Nieuwe tafel</h3><label>Naam<input data-new-name maxlength="120" required></label>' +
-      '<label>Grootte<select data-new-size><option value="klein">Klein</option><option value="groot">Groot</option></select></label>' +
-      '<p>Begin met de Kruin-basis. Je huidige tafel krijgt eerst een reservekopie.</p><button type="submit">Maak nieuwe tafel</button><button type="button" data-create-cancel>Terug</button></form>' +
+      '<label>Begin met<select data-new-source><option value="kruin">Kruin-basis</option><option value="browser">Huidige tafel · browserkopie</option></select></label>' +
+      '<label data-new-size-label>Grootte<select data-new-size><option value="klein">Klein</option><option value="groot">Groot</option></select></label>' +
+      '<p data-new-source-note>Kruin-basis, zonder eigen metingen.</p><p>Je huidige browsertafel krijgt eerst een reservekopie. De brontafel blijft behouden.</p><button type="submit">Maak nieuwe tafel</button><button type="button" data-create-cancel>Terug</button></form>' +
       '<details data-more><summary>Meer opties</summary><button type="button" data-new>Bewaar huidige tafel als nieuwe kopie</button><button type="button" data-persist hidden>Blijf aangemeld op dit apparaat</button>' +
       '<button type="button" data-logout>Afmelden</button><button type="button" data-download>Download reservekopie (.json)</button>' +
       '<p>Afmelden wist je browsertafel niet. Iedere online bewaaractie houdt de vorige revisie vast. Download belangrijke tafels ook als JSON.</p></details></div>' +
       '<p role="status" aria-live="polite" data-status></p>';
     const style = document.createElement('style');style.textContent = '#personalAccount{box-sizing:border-box;width:min(600px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;background:#faf8ef;color:#173b30;border:2px solid #176f4f;border-radius:12px;padding:16px;font:16px system-ui}#personalAccount::backdrop{background:#0008}#personalAccount header{display:flex;justify-content:space-between;align-items:center}#personalAccount h2{font-size:22px}#personalAccount label{display:grid;gap:4px;margin:12px 0}#personalAccount input{box-sizing:border-box;max-width:100%;min-height:44px;font:inherit}#personalAccount button{min-height:44px;font:inherit;margin:4px;padding:8px 12px}#personalAccount section{border-top:1px solid #aab;padding:10px 0}#personalAccount [data-status]{overflow-wrap:anywhere}#personalAccount [hidden]{display:none!important}';
-    style.textContent+='#personalAccount .account-shared{display:flex;align-items:center;gap:8px;min-height:44px}#personalAccount .account-shared input{width:22px;min-height:22px;height:22px}#personalAccount [data-last]{display:grid;text-align:left;width:100%;background:#176f4f;color:white}#personalAccount [data-last] strong{font-size:20px;overflow-wrap:anywhere;min-width:0}#personalAccount [data-binding],#personalAccount [data-tables] p{overflow-wrap:anywhere}#personalAccount select{font:inherit;min-height:44px;max-width:100%}#personalAccount [data-identity]{font-size:14px;overflow-wrap:anywhere}#personalAccount h3{font-size:18px;margin:8px 0}#personalAccount .account-choices{display:flex;gap:4px;flex-wrap:wrap}';
+    style.textContent+='#personalAccount .account-shared{display:flex;align-items:center;gap:8px;min-height:44px}#personalAccount .account-shared input{width:22px;min-height:22px;height:22px}#personalAccount [data-last]{display:grid;text-align:left;width:100%;background:#176f4f;color:white}#personalAccount [data-last] strong{font-size:20px;overflow-wrap:anywhere;min-width:0}#personalAccount [data-binding],#personalAccount [data-tables] p{overflow-wrap:anywhere}#personalAccount select{font:inherit;min-height:44px;max-width:100%;width:100%;min-width:0;box-sizing:border-box}#personalAccount [data-identity]{font-size:14px;overflow-wrap:anywhere}#personalAccount h3{font-size:18px;margin:8px 0}#personalAccount .account-choices{display:flex;gap:4px;flex-wrap:wrap}';
     document.head.append(style);document.body.append(dialog);
     const dockStyle=document.createElement('style');dockStyle.textContent='#ownTableDock{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2300;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 24px)}#ownTableDock>#openSpoorEditorMain{position:static;flex-shrink:0;margin:0}#openPersonalAccountMain{min-height:48px;padding:10px 14px;border:1px solid #faf8ef;border-radius:8px;background:#faf8ef;color:#173b30;font:700 16px system-ui;box-shadow:0 2px 8px #0003}body:has(dialog[open])>#ownTableDock{display:none!important}#personalAccount summary{min-height:44px;display:flex;align-items:center;cursor:pointer}#personalAccount [data-more]{margin-top:12px}#personalAccount [data-tables]:empty{display:none}[data-personal-account-entry]{min-height:44px;white-space:nowrap}';document.head.append(dockStyle);
     const $ = s => dialog.querySelector(s), status = text => $('[data-status]').textContent = text;
@@ -305,8 +306,32 @@
       unchanged();const name=$('[data-new-name]').value.trim(),table=$('[data-new-size]').value;
       if(!name)throw Error('Geef de nieuwe tafel een naam.');
       if(ownedRows.some(row=>row.name.toLocaleLowerCase()===name.toLocaleLowerCase()))throw Error('Die tafelnaam bestaat al. Kies een andere naam of open de bestaande tafel via Tafel kiezen.');
-      if(!confirm('Nieuwe tafel '+name+' beginnen met de Kruin-basis? De huidige browsertafel krijgt eerst een reservekopie.'))return;
-      const payload=JSON.parse(await window.ThreeBFiles.encode(adapter.template(name,table),'json'));
+      const source=$('[data-new-source]').value;
+      let draft,description='de Kruin-basis',warnings=[];
+      if(source==='kruin')draft=adapter.template(name,table);
+      else{
+        let original,origin;
+        if(source==='browser'){
+          original=await window.ThreeBVersionSafety.seal(adapter.payload());description='je huidige browsertafel';
+          origin={kind:'browser',name:original.tableName||'Naamloze tafel',dataRevision:original.state.fileVersionData?.dataRevision};
+        }else{
+          const selected=ownedRows.find(row=>row.id===source);if(!selected)throw Error('Kies een eigen tafel als beginpunt.');
+          const doc=await client.read(selected.id);original=await decode(doc.payload);
+          description=doc.name+' · online revisie '+doc.revision;
+          origin={kind:'online',tableId:doc.id,name:doc.name,revision:doc.revision,dataRevision:original.dataRevision||original.state.fileVersionData?.dataRevision};
+          if(doc.revision!==selected.revision)warnings.push('De brontafel is bijgewerkt: de nieuwste online revisie '+doc.revision+' wordt gekopieerd.');
+        }
+        warnings.push(...window.ThreeBVersionSafety.assess(original,adapter.payload()).warnings);
+        draft=JSON.parse(JSON.stringify(original));const now=new Date().toISOString();
+        draft.tableName=name;draft.state.tableName=name;delete draft.state.localTableId;
+        draft.state.history={undo:[],redo:[]};
+        draft.state.fileVersionData={...draft.state.fileVersionData,dataRevision:crypto.randomUUID(),modifiedAt:now};
+        draft.state.personalTableOrigin={...origin,copiedAt:now};
+        draft.provenance={...draft.provenance,forkedFrom:draft.state.personalTableOrigin};
+        delete draft.integrity;delete draft.dataRevision;
+      }
+      if(!confirm(['Nieuwe tafel '+name+' beginnen met '+description+'?',...warnings,'De brontafel blijft behouden. De huidige browsertafel krijgt eerst een reservekopie.'].join('\n')))return;
+      unchanged();const payload=JSON.parse(await window.ThreeBFiles.encode(draft,'json'));
       const doc=await client.save(null,0,payload);
       try{
         await adapter.restore(payload,'nieuwe tafel '+doc.name,()=>bind({id:doc.id,revision:doc.revision,name:doc.name},true),{confirmed:true});
@@ -331,11 +356,22 @@
         rememberLast(row);dialog.close();
       }else await openTable(row);
     });
-    $('[data-create]').onclick=()=>{
-      if(busy)return;$('[data-home]').hidden=true;$('[data-create-form]').hidden=false;
+    function showNewSource(){
+      const source=$('[data-new-source]').value;
+      $('[data-new-size-label]').hidden=source!=='kruin';
+      $('[data-new-source-note]').textContent=source==='kruin'?'Kruin-basis, zonder eigen metingen.':source==='browser'?'Grootte, metingen en instellingen uit je huidige browsertafel gaan mee.':'Grootte, metingen en instellingen uit de nieuwste online revisie gaan mee. Edits die alleen in de browser staan gaan niet mee.';
+    }
+    $('[data-new-source]').onchange=showNewSource;
+    $('[data-create]').onclick=()=>run(async()=>{
+      unchanged();await list();
+      const sources=$('[data-new-source]');sources.replaceChildren();
+      for(const [value,label]of [['kruin','Kruin-basis'],['browser','Huidige tafel · browserkopie'],...ownedRows.map(row=>[row.id,row.name+' · online revisie '+row.revision])]){
+        const option=document.createElement('option');option.value=value;option.textContent=label;sources.append(option);
+      }
+      $('[data-home]').hidden=true;$('[data-create-form]').hidden=false;
       $('[data-new-name]').value='';const size=adapter.payload().context?.table;
-      $('[data-new-size]').value=['klein','groot'].includes(size)?size:'klein';status('');$('[data-new-name]').focus();
-    };
+      $('[data-new-size]').value=['klein','groot'].includes(size)?size:'klein';showNewSource();status('');$('[data-new-name]').focus();
+    });
     $('[data-create-cancel]').onclick=()=>{$('[data-create-form]').hidden=true;$('[data-home]').hidden=false;};
     $('[data-create-form]').onsubmit=event=>{event.preventDefault();run(createTable);};
     const keepOnDevice=()=>run(async()=>{await client.persist();rememberWorking();const row=binding||lastRow();if(row)rememberLast(row);$('[data-persist]').hidden=true;$('[data-remember-choice]').hidden=true;status('Je blijft op dit apparaat aangemeld. Afmelden kan via Meer opties.');});

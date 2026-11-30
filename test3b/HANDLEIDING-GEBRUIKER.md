@@ -1,4 +1,4 @@
-# 3B v208-r142 — User-werkwijze
+# 3B v208-r143 — User-werkwijze
 
 # De Waaier — Van Top tot Teen
 
@@ -412,9 +412,12 @@ code vereisen. Hetzelfde e-mailadres blijft hetzelfde account.
 - **Verder met laatste tafel** hervat de bekende browsertafel. Als die niet op
   dit apparaat aanwezig is, wordt de online tafel met bevestiging teruggeladen.
 - **Tafel kiezen** toont de tafels van jouw account. Kies **Open deze tafel**.
-- **Nieuwe tafel** vraagt naam en Klein/Groot. Die begint met de gekozen
-  Kruin-basis, zonder de eigen meetconcepten van de vorige tafel. De nieuwe
-  tafel krijgt een eigen online id; de vorige blijft bestaan.
+- **Nieuwe tafel** vraagt een naam en **Begin met**: Kruin-basis, je huidige
+  browsertafel of een eigen online tafel. Bij Kruin-basis kies je Klein/Groot;
+  bij een eigen tafel gaan grootte, metingen en instellingen mee. Een online
+  bron gebruikt de nieuwste bewaarde revisie; voor edits die alleen lokaal
+  staan kies je de browsertafel. De nieuwe tafel krijgt een eigen online id
+  en gegevensrevisie; de bron blijft behouden. Latere edits staan los van elkaar.
 - **Bewaar online** bewaart de tafel die nu op tafel ligt. Dat gebeurt expliciet;
   er is geen automatische synchronisatie.
 
