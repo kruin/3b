@@ -2,7 +2,7 @@
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Herkomst van waarden · 3B</title><style>body{font:18px/1.55 system-ui;max-width:740px;margin:24px auto;padding:0 16px;color:#173b30;background:#faf8ef}h1{font-size:1.7em}h2{font-size:1.2em;margin-top:1.8em}a{color:#176f4f}nav a{display:inline-flex;min-height:44px;align-items:center}table{width:100%;border-collapse:collapse}td,th{padding:10px 8px;border-bottom:1px solid #b6c7bd;text-align:left}td:first-child{white-space:nowrap;font-weight:400}.status{padding:12px;border-left:4px solid #b98b31;background:#fff3d4}footer{font-size:14px;margin-top:28px}</style></head><body>
 <nav><a href="meetsysteem.html">← Meetsysteem</a></nav><main>
 <h1>Herkomst van waarden</h1>
-<p>Het getal geeft de waarde. Een zichtbaar label geeft de herkomst. Vetdruk heeft daarvoor geen betekenis.</p>
+<p>Het getal geeft de waarde. Het label geeft de herkomst; vetdruk markeert eigen metingen en edits.</p>
 <table><thead><tr><th>Voorbeeld</th><th>Betekenis</th></tr></thead><tbody>
 <tr><td>19 · Kruin</td><td>Door Kruin ingevoerd.</td></tr>
 <tr><td>19 · Eigen</td><td>Door U ingevoerd.</td></tr>
@@ -13,8 +13,26 @@
 <p>Een waarde van Kruin overnemen maakt haar geen eigen meting. Een berekening uit je eigen basis blijft Berekend. Gelijke getallen kunnen dus een verschillende herkomst hebben.</p>
 <h2>Zo wordt dit getoond</h2>
 <p>In Mijn spoor staan je eigen metingen en edits vet; referentiewaarden en berekende waarden staan normaal gedrukt. Dit geldt voor U en Kruin. Het herkomstlabel staat zichtbaar bij de waarde, ook op mobiel. De meetstatus en eventuele toelichting horen bij de details.</p>
+<section id="getekende-lijnen">
+<h2>Welke LKL-lijnen worden toch getekend?</h2>
+<p><strong>Een getekende lijn is niet altijd gemeten.</strong> De actieve lijn in de cursus en Mijn spoor vermeldt de reden. Onder ‘Waarom deze lijnen?’ staat het overzicht van dat spoor. Het label volgt de huidige waarden, ook tijdens een edit. Een bronwaarde van Kruin is geen eigen meting van U; een ingevoerde waarde is alleen als gemeten bevestigd wanneer dat in de bron staat.</p>
+<table><thead><tr><th>Lijn</th><th>Waarom kan die getekend worden?</th></tr></thead><tbody>
+<tr><td>Neus</td><td>Bekend vertrek en aankomstpunt: uit eigen invoer, Kruins bron of een herkenbare berekening van een parallel.</td></tr>
+<tr><td>Romp</td><td>V en A zijn beschikbaar. De Romp kan apart getoond worden, ook als Kop A nog ontbreekt. Meetbevestiging en bron blijven afzonderlijk zichtbaar.</td></tr>
+<tr><td>Kop</td><td>Kop A en de Neus leggen de lijn vast in het rechte lijnmodel; Kop V wordt berekend. Een gemeten bandcontact kan naar de bijbehorende A worden omgerekend. Zonder voldoende gegevens blijft de lijn weg.</td></tr>
+<tr><td>Nek</td><td>Berekende verbinding tussen de bandballen van Kop en Romp. Dit is geen afzonderlijke Nek-meting.</td></tr>
+<tr><td>Kruis</td><td>De Romp levert de bandbal bij vertrek. Een geldige gemeten Kruis A bepaalt de richting; anders gebruikt de constructie de ingestelde Kruis-hoek. Het label noemt dan ‘config’ en de werkelijk gebruikte hoek.</td></tr>
+<tr><td>Been</td><td>Kruis en een beschikbare Been A leggen deze lijn vast. Been V wordt berekend. Ontbreekt Been A, dan wordt geen volledig Been verzonnen.</td></tr>
+<tr><td>Vervolg</td><td>Waar dit patroon het vervolg toont: ideale spiegeling en de ingestelde uitloop. Dit is een model, geen meting van botsing of snelheid. LKL wordt tot hoogstens half Been gespeeld.</td></tr>
+</tbody></table>
+<h2>Config is een aanname, geen meting</h2>
+<p>De Kruis-hoek komt uit de configuratie van het actieve spoor en de tafel; ontbreekt die specifieke instelling, dan geldt de standaardhoek van 45°. De reden bij de lijn toont de gebruikte hoek. Deze uitleg verandert geen instelling of meetwaarde. Bij een bronconflict blijven de oorspronkelijke gegevens bewaard en wordt de berekende constructie benoemd.</p>
+<p>Een rekenvoorstel of schatting blijft herkenbaar en moet nog op de eigen tafel worden getoetst. De afzonderlijke aankomsten op Zuid kunnen als voorstel getoond worden zonder dat daarmee het volledige spoor bekend is; zie de herkomst bij die aankomst. Een ontbrekende meting maakt een onafhankelijke, bekende of berekenbare lijn elders niet onbruikbaar.</p>
+<p>De afspraak is dus: <strong>tekenen wanneer de lijn voldoende bepaald is; altijd vertellen of dat door meting, bronwaarden of berekening komt.</strong> Ontbreekt die basis, dan blijft de lijn weg. Dit onderdeel beschrijft LKL; het afzonderlijke 6–7-patroon heeft zijn eigen meetbasis.</p>
+<p><a href="kop-a.html">Waarom Kop A nodig is</a> · <a href="lkl-tempo.html">LKL-tempo</a></p>
+</section>
 <h2>Bewaren: db en JSON</h2>
 <p>Kruin beheert de gedeelde meetbasis in de werkdatabase (db). U bewaart eigen invoer eerst in de browser en neemt die mee in het eigen tafelbestand (JSON). Dat wijzigt Kruins database niet. Kopiëren, bewaren of terugladen verandert de herkomst van een waarde niet.</p>
 <p>De voorgestelde bewaarteksten zijn: voor Kruin <strong>Bewaar in db</strong>; voor U <strong>Bewaar eigen tafelbestand (JSON)</strong>. De tekst moet steeds overeenkomen met de werkelijke handeling: lokaal bewaren is nog geen download of bevestigde db-opslag.</p>
-<p class="status"><strong>Editor · v208-r142 · documentatie 0.3.</strong> Eigen metingen en edits staan vet, ook na bewaren. De herkomstlabels blijven zichtbaar. Tik op het label voor de meetstatus. Bij nog niet bewaarde invoer staat dat erbij. In andere schermen kan de eerdere vetdruk nog voorkomen. Meetwaarden en bestanden blijven ongewijzigd.</p>
-</main><footer>3B · Herkomst van waarden · documentatie 0.2 · 28 november 2026</footer></body></html>
+<p class="status"><strong>v208-r149 · documentatie 0.4.</strong> Bij de actieve LKL-lijn staat de tekenbasis. Het uitklapbare overzicht verklaart het huidige spoor. Alleen de uitleg is gewijzigd; meetwaarden en configuratie blijven behouden.</p>
+</main><footer>3B · Herkomst van waarden · documentatie 0.4 · 1 december 2026</footer></body></html>
