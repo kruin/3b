@@ -1,4 +1,7 @@
-# 3B v208-r150 — User-werkwijze
+# 3B v208-r151 — User-werkwijze
+
+[Instructeursplan LKL](doc/instructeursplan.html): de centrale, onderhouden aanpak voor Kruin en gevorderde U. Begin bij één spoor, meet Romp → Kop A → Neus en houd praktijkwaarneming, afleiding en model uit elkaar. Het plan bevat de tafelkaart, voorlopige sessietijden, open meetvragen en een wijzigingslog.
+
 
 Bij **Tekening** kies je **Mijn metingen** (standaard) of **Toon rekenmodel**. De eerste stand toont de meetbasis en rechtstreeks afleidbare verbindingen; de tweede ook configuratie-aannames en afhankelijk modelvervolg. Doorgetrokken = meetbevestigd, lange strepen = afgeleid of bron zonder volledige meetbevestiging, korte streepjes = model. De kleur blijft gelijk. De voorkeur geldt per tafelgrootte/meetprofiel en gaat mee in een nieuw eigen JSON-tafelbestand; meetwaarden en Kruins db blijven behouden. Zie [Twee tekenstanden](doc/waardeherkomst.html#twee-standen) voor bediening, opslag, ZES en oudere versies.
 
