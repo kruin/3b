@@ -1,4 +1,7 @@
-# 3B v208-r151 — User-werkwijze
+# 3B v208-r152 — User-werkwijze
+
+Cursus VIJF volgt nu kijken → Zuid → Zelf (Romp, Kop A, Neus, controle/bewaren) → één parallel. **Samen aan tafel** opent optionele begeleiding bij de huidige stap. Je kunt een tussenstand exporteren en de meetstap lokaal hervatten. Eigen spoor en Kruins voorbeeld blijven gescheiden; de praktische Kop-A-uitleg bevat voorlopig geen bochtjes-onderwerp. [Instructeursplan 0.2](doc/instructeursplan.html#cursus-praktijk).
+
 
 [Instructeursplan LKL](doc/instructeursplan.html): de centrale, onderhouden aanpak voor Kruin en gevorderde U. Begin bij één spoor, meet Romp → Kop A → Neus en houd praktijkwaarneming, afleiding en model uit elkaar. Het plan bevat de tafelkaart, voorlopige sessietijden, open meetvragen en een wijzigingslog.
 
