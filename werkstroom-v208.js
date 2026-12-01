@@ -30,7 +30,8 @@
       $('#editorTaskContext').textContent=(adapter.workTableName?.()||'Mijn tafel');
       $('#editorTaskInstruction').textContent=o.selectedPattern!=='LKL'?'':current==='romp'?'Speel '+o.spoor+' tot hoogstens half Been. Noteer Romp V en A.':current==='kop'?'Meet Kop A fysiek: de aankomstrichting vlak vóór Noord, na herstel vanaf West.':current==='neus'?'Controleer de afstoot van dezelfde gespeelde '+o.spoor+'.':'';
       $('#editorLineBasis').hidden=o.selectedPattern!=='LKL';
-      window.ThreeBLineBasis.panel($('#editorLineBasis'),o.lines,current,{owner:adapter.inputOwner?.()||'user'});
+      const basisRoute=Object.fromEntries(o.lines.map(line=>[line.key,{from:line.V,to:line.A}]));const basisLines=o.lines.map(line=>({...line,hiddenByMode:window.ThreeBDrawingMode?.get(o.table)!=='model'&&window.ThreeBLineBasis.drawing(basisRoute,line.key).enough&&window.ThreeBLineBasis.drawing(basisRoute,line.key).model}));
+      window.ThreeBLineBasis.panel($('#editorLineBasis'),basisLines,current,{owner:adapter.inputOwner?.()||'user'});
       $('#editorKopExplanation').hidden=o.selectedPattern!=='LKL'||current!=='kop';
       $('#editorTaskProgress').textContent=(complete?'✓ Spoor afgerond':count+'/'+o.lines.length+' lijnen afgerond')+' · lijn '+(index+1)+'/'+o.lines.length;
       $('#editorLineDone').checked=Boolean(done[current]);$('#editorLineDone').disabled=isDirty()||isSaving()||lock;

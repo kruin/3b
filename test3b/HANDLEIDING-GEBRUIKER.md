@@ -1,4 +1,7 @@
-# 3B v208-r149 — User-werkwijze
+# 3B v208-r150 — User-werkwijze
+
+Bij **Tekening** kies je **Mijn metingen** (standaard) of **Toon rekenmodel**. De eerste stand toont de meetbasis en rechtstreeks afleidbare verbindingen; de tweede ook configuratie-aannames en afhankelijk modelvervolg. Doorgetrokken = meetbevestigd, lange strepen = afgeleid of bron zonder volledige meetbevestiging, korte streepjes = model. De kleur blijft gelijk. De voorkeur geldt per tafelgrootte/meetprofiel en gaat mee in een nieuw eigen JSON-tafelbestand; meetwaarden en Kruins db blijven behouden. Zie [Twee tekenstanden](doc/waardeherkomst.html#twee-standen) voor bediening, opslag, ZES en oudere versies.
+
 
 # De Waaier — Van Top tot Teen
 

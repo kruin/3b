@@ -13,9 +13,29 @@
 <p>Een waarde van Kruin overnemen maakt haar geen eigen meting. Een berekening uit je eigen basis blijft Berekend. Gelijke getallen kunnen dus een verschillende herkomst hebben.</p>
 <h2>Zo wordt dit getoond</h2>
 <p>In Mijn spoor staan je eigen metingen en edits vet; referentiewaarden en berekende waarden staan normaal gedrukt. Dit geldt voor U en Kruin. Het herkomstlabel staat zichtbaar bij de waarde, ook op mobiel. De meetstatus en eventuele toelichting horen bij de details.</p>
+<section id="twee-standen">
+<h2>Twee standen voor de tekening</h2>
+<p><strong>Mijn metingen</strong> is de standaard. Je ziet de beschikbare meetbasis van de gekozen tafel, plus verbindingen die rechtstreeks uit bekende punten volgen. De herkomstlabels blijven gelden: een voorbeeld van Kruin is nog geen eigen meting van U; een bronwaarde zonder meetbevestiging wordt niet alsnog een bevestigde meting.</p>
+<p><strong>Toon rekenmodel</strong> voeg je bewust toe. Dan verschijnen ook lijnen waarvoor het systeem een aanname gebruikt: bijvoorbeeld het Kruis op basis van de ingestelde hoek, en het daarvan afhankelijke Been of een gespiegelde uitloop. Een model vult geen ontbrekende invoer met willekeurige getallen aan: onvoldoende bepaalde lijnen blijven ook hier weg.</p>
+<table><thead><tr><th>Lijn</th><th>Mijn metingen</th><th>Toon rekenmodel</th></tr></thead><tbody>
+<tr><td>Neus / Romp</td><td>Beschikbare ingevoerde bronwaarden. Een schatting of rekenvoorstel blijft weg.</td><td>Ook beschikbare schattingen of rekenvoorstellen, herkenbaar als model.</td></tr>
+<tr><td>Kop / Nek</td><td>De verbinding uit bekende Neus, Kop A en Romp, zonder extra modelaanname.</td><td>Ook een verbinding die afhankelijk is van een geschat anker.</td></tr>
+<tr><td>Kruis</td><td>Een bekende, onafhankelijke aankomst en Romp bepalen de lijn. Zonder die aankomst geen Kruis.</td><td>Ook de constructie uit Romp + configuratiehoek, bijvoorbeeld 45°.</td></tr>
+<tr><td>Been / vervolg</td><td>Been alleen met een bekende Kruis-lijn en een beschikbare Been A.</td><td>Ook een daarvan afhankelijk modelvervolg; ideale spiegeling blijft een model.</td></tr>
+</tbody></table>
+<h2>Zo herken je het op de tafel</h2>
+<ul><li><strong>Doorgetrokken:</strong> lijn vastgelegd door als meting bevestigde bronwaarden.</li><li><strong>Lange strepen:</strong> berekende verbinding of bronlijn zonder volledige meetbevestiging. Het label vertelt welke.</li><li><strong>Korte streepjes:</strong> configuratie, schatting of daarvan afhankelijk modelvervolg.</li></ul>
+<p>De eigen kleur van de lijn blijft behouden. De bekende V/A-stiplijnverlengingen zijn hulplijnen en vallen niet onder deze legenda. Onder ‘Waarom deze lijnen?’ lees je de reden en of een lijn in Mijn metingen bewust verborgen blijft. De lijnwaarden blijven in de editor beschikbaar, ook als de lijn niet wordt getekend.</p>
+<h2>Waar kies en bewaar je de stand?</h2>
+<p>Kies ‘Tekening’ bij de tafel, in Mijn spoor of in de cursus. De keuze geldt per Klein/Groot binnen de huidige tafel en meetprofiel. Je kunt direct heen en weer; je hoeft niets opnieuw te meten. Bij een wissel van stand blijven alle meetwaarden, meetstatussen en de ingestelde hoek gelijk.</p>
+<p>De voorkeur wordt lokaal met de eigen tafel bewaard. Een nieuw gedownload tafelbestand (JSON) bevat haar ook; aangemeld online bewaren neemt de voorkeur met de tafel mee. Een eerder gedownload bestand verandert niet mee. Ontbreekt de voorkeur in een ouder bestand, dan begint het in Mijn metingen. Kruins meetdatabase wordt door deze weergavekeuze niet aangepast: het is geen nieuwe meting en geen wijziging van de gedeelde Kruin-configuratie.</p>
+<h2>Voorbeeld: ZES</h2>
+<p>Bij de huidige ZES-bron botst Kruis A op Oost met de LKL-constructie naar West. Die oorspronkelijke bronwaarde blijft als conflict bewaard. In Mijn metingen teken je daarom geen aangenomen West-Kruis. Met Toon rekenmodel verschijnt het West-Kruis, kort gestreept en benoemd als ‘Romp + 45° (config)’. Dat is nog steeds geen gemeten West-aankomst. Ontbreekt Been A, dan verschijnt ook in het rekenmodel geen volledig Been.</p>
+<p><strong>Let op bij oudere appversies:</strong> tot en met v208-r149 konden deze modelconstructies zonder deze tweestandenkeuze zichtbaar zijn. Gebruik voor deze keuze v208-r150 of nieuwer. Teruggaan naar een oudere app kan de voorkeur negeren; het maakt een berekende lijn geen meting. Bewaar bij uitwisseling de bestandsversie en bestaande reservekopieën.</p>
+</section>
 <section id="getekende-lijnen">
 <h2>Welke LKL-lijnen worden toch getekend?</h2>
-<p><strong>Een getekende lijn is niet altijd gemeten.</strong> De actieve lijn in de cursus en Mijn spoor vermeldt de reden. Onder ‘Waarom deze lijnen?’ staat het overzicht van dat spoor. Het label volgt de huidige waarden, ook tijdens een edit. Een bronwaarde van Kruin is geen eigen meting van U; een ingevoerde waarde is alleen als gemeten bevestigd wanneer dat in de bron staat.</p>
+<p><strong>Een getekende lijn is niet altijd gemeten.</strong> De actieve lijn in de cursus en Mijn spoor vermeldt de reden. Onder ‘Waarom deze lijnen?’ staat het overzicht van dat spoor. Het label volgt de huidige waarden, ook tijdens een edit. De gekozen tekenstand bepaalt welke modelaannames zichtbaar zijn; zie <a href="#twee-standen">de twee standen</a>. Een bronwaarde van Kruin is geen eigen meting van U; een ingevoerde waarde is alleen als gemeten bevestigd wanneer dat in de bron staat.</p>
 <table><thead><tr><th>Lijn</th><th>Waarom kan die getekend worden?</th></tr></thead><tbody>
 <tr><td>Neus</td><td>Bekend vertrek en aankomstpunt: uit eigen invoer, Kruins bron of een herkenbare berekening van een parallel.</td></tr>
 <tr><td>Romp</td><td>V en A zijn beschikbaar. De Romp kan apart getoond worden, ook als Kop A nog ontbreekt. Meetbevestiging en bron blijven afzonderlijk zichtbaar.</td></tr>
@@ -34,5 +54,5 @@
 <h2>Bewaren: db en JSON</h2>
 <p>Kruin beheert de gedeelde meetbasis in de werkdatabase (db). U bewaart eigen invoer eerst in de browser en neemt die mee in het eigen tafelbestand (JSON). Dat wijzigt Kruins database niet. Kopiëren, bewaren of terugladen verandert de herkomst van een waarde niet.</p>
 <p>De voorgestelde bewaarteksten zijn: voor Kruin <strong>Bewaar in db</strong>; voor U <strong>Bewaar eigen tafelbestand (JSON)</strong>. De tekst moet steeds overeenkomen met de werkelijke handeling: lokaal bewaren is nog geen download of bevestigde db-opslag.</p>
-<p class="status"><strong>v208-r149 · documentatie 0.4.</strong> Bij de actieve LKL-lijn staat de tekenbasis. Het uitklapbare overzicht verklaart het huidige spoor. Alleen de uitleg is gewijzigd; meetwaarden en configuratie blijven behouden.</p>
-</main><footer>3B · Herkomst van waarden · documentatie 0.4 · 1 december 2026</footer></body></html>
+<p class="status"><strong>v208-r150 · documentatie 0.5.</strong> Bij de actieve LKL-lijn staat de tekenbasis. Het uitklapbare overzicht verklaart het huidige spoor. Twee tekenstanden en lijnstijlen; meetwaarden en configuratie blijven behouden.</p>
+</main><footer>3B · Herkomst van waarden · documentatie 0.5 · 1 december 2026</footer></body></html>
