@@ -1,4 +1,4 @@
-# 3B v208-r146 — User-werkwijze
+# 3B v208-r147 — User-werkwijze
 
 # De Waaier — Van Top tot Teen
 
@@ -395,15 +395,6 @@ Meetsysteem en Namen verwijzen naar de eigen uitleg van een onderwerp. De gefase
 ## Eigen spoor direct bewerken · v208-r135
 
 Mijn spoor bewerken staat direct op de hoofdtafel, ook voor U. Eigen spoor in de introductie en cursus opent dezelfde editor bij het getoonde spoor en de gekozen tafel. In de editor kun je tafel en spoor kiezen. Bewaren gebruikt de bestaande opslag: eigen invoer voor U, werkdatabase voor Kruin. Niet-bewaarde wijzigingen blijven beschermd.
-
-## Bochtjes naast Patronen
-
-[Bochtjes](doc/bochtjes.html?v=v208-r146) is een eigen onderwerp naast Patronen,
-bereikbaar via Uitleg en het cursusoverzicht. Onderdelen: LKL · dun en diep,
-KLK · trekbal en Jaspers (referentie p.m.). Opstellingen en voorbeelden worden
-nog ingevuld. Herstel na West en na B2 wordt onderscheiden van de directe
-afslag en de latere aankomstrichting. De precieze betekenis van Kop A staat
-bij [Wat meet Kop A?](doc/kop-a.html#wat-meet-kop-a).
 
 ## Kop A: apart uitlegonderdeel
 

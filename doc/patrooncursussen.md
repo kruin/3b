@@ -1,6 +1,5 @@
 # Een eigen cursus per patroon
 
-Naast Patronen staat [Bochtjes](bochtjes.html?v=v208-r146): LKL · dun en diep, KLK · trekbal en Jaspers (referentie p.m.).
 
 **VIJF is de hoofdcursus.** VIER, ZES, ZEVEN en ACHT hebben elk een eigen cursusroute. Via de knop Cursus kies je het patroon en zie je alleen de hoofdstukken die daarbij horen. Het hoofdscherm neemt dat patroon meteen over, inclusief de patroonkeuze en het spoorlabel. Naar tafel en terug naar de les behouden dezelfde keuze.
 

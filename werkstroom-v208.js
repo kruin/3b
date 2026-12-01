@@ -4,7 +4,7 @@
   window.installThreeBEditorWorkflow=({adapter,dialog,read,isDirty,isSaving,save,status})=>{
     if(window.THREEB_DESKTOP_MOBILE_PREVIEW)return {refresh(){},selectLine(){}};
     const $=s=>dialog.querySelector(s),table=$('#editorValues');
-    const panel=document.createElement('section');panel.id='editorTask';panel.innerHTML='<p id="editorTaskContext"></p><label>Lijn <select id="editorLineSelect" aria-label="Huidige lijn"></select></label><p id="editorTaskInstruction"></p><a id="editorKopExplanation" href="doc/kop-a.html?v=v208-r146" target="_blank" rel="noopener">Waarom Kop A nodig is</a><p id="editorTaskProgress" role="status"></p><label class="task-check"><input id="editorLineDone" type="checkbox"> Lijn afgerond</label><button id="editorAllLines" type="button" aria-pressed="false">Alle lijnen</button>';
+    const panel=document.createElement('section');panel.id='editorTask';panel.innerHTML='<p id="editorTaskContext"></p><label>Lijn <select id="editorLineSelect" aria-label="Huidige lijn"></select></label><p id="editorTaskInstruction"></p><a id="editorKopExplanation" href="doc/kop-a.html?v=v208-r147" target="_blank" rel="noopener">Waarom Kop A nodig is</a><p id="editorTaskProgress" role="status"></p><label class="task-check"><input id="editorLineDone" type="checkbox"> Lijn afgerond</label><button id="editorAllLines" type="button" aria-pressed="false">Alle lijnen</button>';
     table.before(panel);
     const nav=document.createElement('div');nav.id='editorTaskNav';nav.innerHTML='<button id="editorPreviousLine" type="button">← Vorige lijn</button><button id="editorContinueLine" type="button">Bewaar & verder →</button>';
     $('#saveSpoorScreen').before(nav);
