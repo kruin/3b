@@ -1,4 +1,7 @@
-# 3B v208-r152 — User-werkwijze
+# 3B v208-r153 — User-werkwijze
+
+De eerste cursus- en W/P-stappen gebruiken Kruins voorbeeld op Klein. Je kiest dan nog geen eigen tafel en opent nog geen Mijn spoor. Eigen tafel en meetinvoer komen bij **Zelf meten**; je bestaande gegevens blijven behouden. Buiten de cursus blijven de zelfstandige ingangen beschikbaar.
+
 
 Cursus VIJF volgt nu kijken → Zuid → Zelf (Romp, Kop A, Neus, controle/bewaren) → één parallel. **Samen aan tafel** opent optionele begeleiding bij de huidige stap. Je kunt een tussenstand exporteren en de meetstap lokaal hervatten. Eigen spoor en Kruins voorbeeld blijven gescheiden; de praktische Kop-A-uitleg bevat voorlopig geen bochtjes-onderwerp. [Instructeursplan 0.2](doc/instructeursplan.html#cursus-praktijk).
 
