@@ -933,7 +933,7 @@ const centralStep=panelStepState();$("centralTrackMinus").disabled=!centralStep.
     const hit=firstCushionContact(t,ballDisplay,{x:ui.direction==="oost"?-1:1,y:slope});if(!hit)return false;
     const departureBand=body.to.band,fromValue=diamondValueThroughBall(departureBand,ballDisplay,hit.point,t,.000001),toValue=diamondValueThroughBall(hit.band,ballDisplay,hit.point,t,.000001);if(fromValue===null||toValue===null)return false;
     const changed=cross.from.band!==departureBand||Number(cross.from.value)!==fromValue||cross.from.status!=="calculated"||cross.to.band!==hit.band||Number(cross.to.value)!==toValue||cross.to.status!=="calculated";
-    cross.from={band:departureBand,value:fromValue,status:"calculated",rule:"cross_angle",angleDeg:angle};cross.to={band:hit.band,value:toValue,status:"calculated",rule:"cross_angle",angleDeg:angle};return changed;
+    cross.from={band:departureBand,value:fromValue,status:"calculated",rule:"cross_angle",angleDeg:angle};cross.to={...(cross.to.sourceConflict?{sourceConflict:copy(cross.to.sourceConflict),inputReference:copy(cross.to.inputReference),source:"automatic",measurement:false}:{}),band:hit.band,value:toValue,status:"calculated",rule:"cross_angle",angleDeg:angle};return changed;
   }
   function skipsCushion(fromBand,toBand){return(fromBand==="west"&&toBand==="oost")||(fromBand==="oost"&&toBand==="west")||(fromBand==="noord"&&toBand==="zuid")||(fromBand==="zuid"&&toBand==="noord");}
   function applyLoopStates(t){const route=data(t),crossSpec=configuredCrossSpec(t),contacts=bandContactStates(t);let changed=false,override=null,previousBase="+";for(const contact of contacts){const segment=route?.[contact.key];if(override&&contact.loop!==previousBase)override=override==="+"?"-":"+";if(contact.key==="kruis"&&crossSpec.loopOverride)override=crossSpec.loopOverride;const loop=override||contact.loop;previousBase=contact.loop;if(segment&&segment.loop!==loop){segment.loop=loop;changed=true;}}return changed;}
@@ -1436,6 +1436,12 @@ const centralStep=panelStepState();$("centralTrackMinus").disabled=!centralStep.
   }
   function calculateSkeletonRoute(table,input){
     const route=copy(input);normalizeSheetBodyArrival(table,route);
+    // The imported ZES Lijn-5 endpoint on East conflicts with its LKL West rule.
+    // Keep the source intact; only the displayed LKL construction uses the configured cross.
+    const recordedCross=route.kruis?.to,crossRule=configuredCrossSpec(table);
+    const crossBandConflict=ui.playRange==='lkl'&&/^ZES([+-]\d+)?$/.test(selectedTrackKey())&&crossRule.arrivalBand==='west'&&recordedCross?.band==='oost'&&recordedCross.measurement===true&&recordedCross.source==='kruin_sqlite'&&recordedCross.sourceRef&&!protectedPoint(route.kruis.from)&&!recordedCross.userAdjusted&&recordedCross.status!=='edited';
+    const crossReference=crossBandConflict?copy(recordedCross):null;
+    if(crossBandConflict)route.kruis.to={band:crossRule.arrivalBand,value:null,status:'calculated',source:'automatic',measurement:false,inputReference:crossReference,sourceConflict:{kind:'lkl_cross_band',track:selectedTrackKey(),expectedBand:crossRule.arrivalBand,recordedBand:crossReference.band,recordedValue:crossReference.value}};
     for(const [line,points] of Object.entries(route))for(const side of ['from','to']){
       const p=points[side];if(!p||skeletonEditable(line,side)||line==='neus'||line==='kruis'&&side==='to'&&p.measurement===true)continue;
       const ref=p.inputReference||(p.userAdjusted||p.status==='edited'||p.measurement===true||p.source==='user'?copy(p):null);
@@ -1459,6 +1465,7 @@ const centralStep=panelStepState();$("centralTrackMinus").disabled=!centralStep.
       const previous=spoorCalculation;spoorCalculation={table,route};
       try{
         if(!applyMeasuredCrossFromBody(table))applyConfiguredCrossFromBody(table);
+        if(crossReference&&route.kruis?.to){route.kruis.to.inputReference=crossReference;route.kruis.to.sourceConflict={kind:'lkl_cross_band',track:selectedTrackKey(),expectedBand:crossRule.arrivalBand,recordedBand:crossReference.band,recordedValue:crossReference.value};route.kruis.to.source='automatic';route.kruis.to.measurement=false;}
         const cross=route.kruis,leg=route.been;
         if(cross&&leg&&[cross.from,cross.to,leg.to].every(complete)){
           const shared=bandBall(cross.to,cross.from,table,radius),v=diamondValueThroughBall(cross.to.band,shared,point(leg.to,table),table,.000001);
