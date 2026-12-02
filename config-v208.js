@@ -2111,3 +2111,6 @@ window.THREEB_START_CONFIG.userAccess.sessionTracking.enabled=false;
 window.THREEB_START_CONFIG.terminology.trackName.default='patroon';
 window.THREEB_START_CONFIG.patternFamilies.lkl.tracks=window.THREEB_START_CONFIG.patternFamilies.lkl.tracks.filter(name=>!['NUL','EEN','TWEE','DRIE'].includes(name));
 window.THREEB_START_CONFIG.lklTrackRules.panelTracks=[...window.THREEB_START_CONFIG.patternFamilies.lkl.tracks];
+
+/* v208-r159: legacy ZESZEVEN keys now denote six cushions; seven has its own VIJF. */
+(()=>{const c=window.THREEB_START_CONFIG,k='ZESZEVEN_7_VIJF';c.patternFamilies.sixSeven.labels={nl:'Zesbander',en:'Six cushions'};c.patternFamilies.sixSeven.tracks.push(k);c.patternFamilies.seven={labels:{nl:'Zevenbander',en:'Seven cushions'},tracks:[k],framework:['neus','been']};c.shotLines.push(k);c.patternLabels[k]={nl:'VIJF',en:'VIJF'};c.patternByLine[k]='ZESZEVEN';c.trackRoutes[k]=JSON.parse(JSON.stringify(c.trackRoutes.ZESZEVEN));c.lklTrackRules.noseArrivalByTrack[k]=50;})();
