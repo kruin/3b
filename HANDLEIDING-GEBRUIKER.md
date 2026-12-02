@@ -1,4 +1,4 @@
-# 3B v208-r157 — User-werkwijze
+# 3B v208-r158 — User-werkwijze
 
 De eerste cursus- en W/P-stappen gebruiken Kruins voorbeeld op Klein. Je kiest dan nog geen eigen tafel en opent nog geen Mijn spoor. Eigen tafel en meetinvoer komen bij **Zelf meten**; je bestaande gegevens blijven behouden. Buiten de cursus blijven de zelfstandige ingangen beschikbaar.
 
@@ -494,3 +494,7 @@ tafels in Supabase; aanmeldmails lopen via Resend met afzender
 `aanmelden@waaier.constructen.nl`. Andere U zien uitsluitend hun eigen online tafels.
 Eén e-mailadres kan meerdere tafels bewaren. Neem voor verwijdering van je
 account of online gegevens contact op met Kruin.
+
+## Mijn mal · Kruin
+
+Eén absolute ijking, ruwe aflezingen m en berekende stipafstanden op Klein/Groot. Aflezingen blijven in beoordeling en worden apart lokaal bewaard; download het malregister als JSON-reservekopie. [Volledige bediening en opslag](doc/profielmal.html#config-mal).
