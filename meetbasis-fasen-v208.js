@@ -6,7 +6,7 @@
     const ns='http://www.w3.org/2000/svg',completionKey='3b-meetbasis-fasen-v1';let step=0,legacy=null,fanTrack='ZES',parallelTrack='VIJF+1',baseTable=options.owner==='user'?'klein':options.setup?.()?.table||'klein';
     const guided=options.owner==='user';
     const phases=[
-      {title:'Meten is weten',text:'Het onderste acquit is vertrekpunt 0. Eerst kijk en probeer je met Kruins voorbeeld op Klein.',lines:[]},
+      {title:'0 · het benedenacquit',text:'0 is het benedenacquit: het vaste merkteken op het laken aan jouw kant, altijd vlak bij je. Vanuit deze referentie bekijk je eerst W en daarna P.',lines:[]},
       {title:'De waaier: VIJF',text:'Volg de Neus van VIJF en zijn verlenging naar A = 50.',lines:[['VIJF','VIJF']]},
       {title:'De waaier: VIJF en ZES',text:'W betekent Waaier: het vertrekpunt blijft 0, de richting verandert. VIJF, ZES en ZEVEN zijn hoofdsporen.',lines:[['VIJF','VIJF'],['ZES','ZES']]},
       {title:'De parallel van VIJF',text:'P betekent Parallel: het vertrek verschuift; de richting blijft gelijk. We nemen VIJF als basis.',lines:[['VIJF','VIJF']]},
@@ -48,10 +48,10 @@
     const triedFan=new Set(),triedParallel=new Set();
     const practiceReady=()=>!guided||(step!==2&&step!==4)||(step===2?['ZES','ZEVEN'].every(t=>triedFan.has(t)):['VIJF-1','VIJF+1'].every(t=>triedParallel.has(t)));
     const prompts=[
-      'Kruin begon aan de biljarttafel: VIJF, + en −, daarna ZES. Eerst W, daarna P.',
+      '0 is het benedenacquit: het vaste merkteken op het laken aan jouw kant, altijd vlak bij je.',
       'Volg de Neus van VIJF.',
       'Probeer ZES en ZEVEN.',
-      'Bekijk VIJF als basis voor de parallellen.',
+      '0 blijft je referentie vlak bij je. Bij P verschuift het vertrekpunt.',
       'Probeer −1 en +1: parallellen van VIJF.'
     ];
     const shownLines=()=>guided&&step===2?(fanTrack==='VIJF'?[['VIJF','VIJF']]:[['VIJF','VIJF'],[fanTrack,fanTrack]]):guided&&step===4?(parallelTrack==='VIJF'?[['VIJF','VIJF']]:[['VIJF','VIJF'],[parallelTrack,parallelTrack]]):phases[step].lines;
@@ -73,10 +73,10 @@
         const t=rows.length===3?[.37,.66,.34][i]:[.45,.7][i]||.5;add('text',{x:p.from.x+(p.to.x-p.from.x)*t+3,y:p.from.y+(p.to.y-p.from.y)*t-3,'font-size':labelSize,fill:color,stroke:'#176548','stroke-width':1.1,'paint-order':'stroke'},row.label);
         if(Math.hypot(p.from.x-origin.x,p.from.y-origin.y)>1e-7)add('circle',{cx:p.from.x,cy:p.from.y,r:row.data.radiusCm,fill:'#fffaf0',stroke:color,'stroke-width':.45,'data-foundation-start':row.track});
       }
-      add('circle',{cx:origin.x,cy:origin.y,r:base.radiusCm,fill:'#fffaf0',stroke:'#173b30','stroke-width':.4,'data-foundation-zero':'true'});add('text',{x:origin.x+6,y:origin.y+1.8,'font-size':Math.max(5.5,16/unit),fill:'#fffaf0'},'0');
+      add('circle',{cx:origin.x,cy:origin.y,r:base.radiusCm,fill:'#fffaf0',stroke:'#173b30','stroke-width':.4,'data-foundation-zero':'true'});add('text',{x:step===0?origin.x:origin.x+6,y:step===0?origin.y-8:origin.y+1.8,'text-anchor':step===0?'middle':'start','font-size':Math.max(5.5,16/unit),fill:'#fffaf0','data-foundation-zero-label':'true'},step===0?'0 · benedenacquit':'0');
       window.ThreeBTableMarks.draw(svg,g);
     }
-    function render(){const phase=phases[step];dialog.dataset.phase=String(step);$('foundationTableName').textContent=((step===5?otherTable():baseTable)==='groot'?'Groot':'Klein')+' · Kruins meetbasis';$('foundationHeading').textContent=step===5?'Later: parallel op '+(otherTable()==='groot'?'Groot':'Klein'):phase.title;if(guided){$('foundationPrompt').hidden=step>4;$('foundationPrompt').textContent=prompts[step]||'';$('foundationTitle').textContent='Les 1 · '+phase.title;$('foundationExplanation').open=false;}$('foundationText').textContent=step===0&&options.owner==='kruin'?'Het onderste acquit is vertrekpunt 0. Voor Kruin staat dit uitgangspunt in Config.':phase.text;$('foundationChoice').hidden=true;$('foundationOwnTable').value=baseTable;$('foundationPrevious').disabled=step===0;$('foundationNext').textContent=guided?(step>=4?'Volgende les →':'Volgende →'):step>=4?'Volgende les →':step===0&&options.owner!=='kruin'?'Gebruik 0 voor mijn tafel →':'Volgende →';$('foundationLarge').textContent='Later: '+(otherTable()==='groot'?'Groot':'Klein')+' bekijken →';$('foundationLarge').hidden=guided||step!==4;$('foundationMore').hidden=guided||step===0;
+    function render(){const phase=phases[step];dialog.dataset.phase=String(step);$('foundationTableName').textContent=((step===5?otherTable():baseTable)==='groot'?'Groot':'Klein')+' · Kruins meetbasis';$('foundationHeading').textContent=step===5?'Later: parallel op '+(otherTable()==='groot'?'Groot':'Klein'):phase.title;if(guided){$('foundationPrompt').hidden=step>4;$('foundationPrompt').textContent=prompts[step]||'';$('foundationTitle').textContent='Les 1 · '+phase.title;$('foundationExplanation').open=false;}$('foundationText').textContent=step===0&&options.owner==='kruin'?'0 is het benedenacquit: het vaste merkteken op het laken aan jouw kant, altijd vlak bij je. Voor Kruin staat dit uitgangspunt in Config.':phase.text;$('foundationChoice').hidden=true;$('foundationOwnTable').value=baseTable;$('foundationPrevious').disabled=step===0;$('foundationNext').textContent=guided?(step>=4?'Volgende les →':'Volgende →'):step>=4?'Volgende les →':step===0&&options.owner!=='kruin'?'Gebruik 0 voor mijn tafel →':'Volgende →';$('foundationLarge').textContent='Later: '+(otherTable()==='groot'?'Groot':'Klein')+' bekijken →';$('foundationLarge').hidden=guided||step!==4;$('foundationMore').hidden=guided||step===0;
       $('foundationProvenance').textContent=phase.lines.map(([track])=>{const row=read(track),p=row.route.neus.to;return track+' · Neus A '+p.value+' · '+(p.measurement?'gemeten':p.status==='calculated'?'berekend':'Kruinreferentie');}).join('. ');playControls();$('foundationValues').replaceChildren();if(step>0){const link=document.createElement('a');const target=new URL(location.href);target.searchParams.set('cursus','les');target.searchParams.set('les','13');target.searchParams.set('stap','0');link.href=target.href;link.dataset.explanationLesson='13';link.textContent='Lijnen · V, R en A';$('foundationValues').append(link);}$('foundationMore').open=false;dialog.querySelector('.foundation-info').scrollTop=0;draw();
     }
     function finish(){try{localStorage.setItem(completionKey,'1');}catch(_){}dialog.close();options.onContinue({foundation:true,table:step===5?otherTable():baseTable});}
