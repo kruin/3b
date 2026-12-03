@@ -1329,6 +1329,12 @@ const centralStep=panelStepState();$("centralTrackMinus").disabled=!centralStep.
   };
   if(!PRIVATE_OWNER)window.ThreeBLklKarkas.prepareUserState(state,K,(route,spec)=>applyKruinSource(route,spec,true),NEW_USER_AT_LOAD);
   init();
+  window.ThreeBProposalSnapshot=()=>{
+    if(PRIVATE_OWNER)throw Error('Gebruik de U-weergave voor een eigen voorstel.');
+    if(window.hasThreeBSpoorChanges?.())throw Error('Bewaar of herlaad eerst de openstaande lijninvoer.');
+    const table=ui.editTable,key=originRouteKey(table,ui.direction),draft=state.lklUserDrafts?.[key],route=draft?calculateSkeletonRoute(table,copy(draft)):spoorGeometryReady?resolvedSpoorRoute(table,ui.direction):data(table);
+    return copy({format:'3B-voorstel-tafel',version:1,tableName:state.tableName||'Eigen tafel',tableSize:table,track:selectedTrackKey(),pattern:ui.playRange==='sixSeven'?(isSevenPattern()?'Zevenbander':'Zesbander'):ui.playRange==='vrij'?'Vrij spel':'LKL',direction:ui.direction,geometry:{...C.tables[table],startAcquitOffset:startAcquitPhysicalOffset()},route:Object.fromEntries(activeLines().filter(l=>patternLineFraction(table,l.key)>0).map(l=>[l.key,{from:route[l.key]?.from||null,to:route[l.key]?.to||null}]))});
+  };
   window.ThreeBAccount?.install({payload:tableFilePayload,restore:restorePersonalTable,download:downloadTableFile,template:newPersonalTablePayload,localId:()=>state.localTableId});
 
   /* 3B full spoor editor adapter */

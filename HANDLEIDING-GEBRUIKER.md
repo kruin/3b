@@ -1,4 +1,4 @@
-# 3B v208-r160 — User-werkwijze
+# 3B v208-r161 — User-werkwijze
 
 De eerste cursus- en W/P-stappen gebruiken Kruins voorbeeld op Klein. Je kiest dan nog geen eigen tafel en opent nog geen Mijn spoor. Eigen tafel en meetinvoer komen bij **Zelf meten**; je bestaande gegevens blijven behouden. Buiten de cursus blijven de zelfstandige ingangen beschikbaar.
 
@@ -506,3 +506,7 @@ Afzonderlijke patronen en meetwaarden; Oost telt vanaf Noord. Commentaar per pat
 ## Kruin → U-weergave
 
 Kies **U-weergave ↗** naast de U-QR: bij de database-ingang of in het Tafel-menu. De productie-U-cursus opent direct in een apart tabblad, met eigen browseropslag. Kruins geopende db, invoer en lespositie blijven in het oorspronkelijke tabblad. Vanuit test verwijst de knop eveneens naar de gecontroleerde productieversie.
+
+## U+ · voorstellen van U
+
+U biedt bewust een geselecteerde spoor-kopie online aan via Spelen en meten → Voorstel aan Kruin. Kruin bekijkt meerdere inzendingen in **U+** en bewaart afzonderlijke beoordelingen. Geen gebruikersniveau en geen automatische overname in de meetbasis. [Gebruik en eenmalige serveractivering](doc/uplus.html).

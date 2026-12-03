@@ -132,6 +132,10 @@
         if (token) await request('/auth/v1/logout?scope=local', {method:'POST',token});
       },
       hasSession: () => !!stored(),
+      proposalInbox:()=>db('rpc/waaier_proposal_inbox',{method:'POST',body:{}}),
+      proposalRead:id=>db('rpc/read_waaier_proposal',{method:'POST',body:{p_id:id}}),
+      proposalSubmit:p=>db('rpc/submit_waaier_proposal',{method:'POST',body:p}),
+      proposalReview:p=>db('rpc/review_waaier_proposal',{method:'POST',body:p}),
       list: () => db('waaier_tables?select=id,name,revision,updated_at&order=updated_at.desc'),
       async read(id) {
         const rows = await db('waaier_tables?select=*&id=eq.' + encodeURIComponent(id));
