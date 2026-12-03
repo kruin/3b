@@ -1,5 +1,5 @@
 /* Production wrapper only: tested application and geometry unchanged. */
-window.THREEB_RELEASE=Object.freeze({"version": "v208-r159", "date": "2026-12-02", "channel": "production", "compatibilityBase": "v208-r15", "name": "De Waaier", "measurementRevision": "0fa077d2713c4ea145f18124ca580acd880830fe03ff731a46638d2f18a7e2cd", "appSourceCommit": "ddc82b2dde7e20774c16edf9435ccf267f8c6162", "measurementReference": "test-Kruin", "measurementSourceDbSha": "12ba50dfc56df76793fb8b516ed49657c1cf470e", "testVersion": "v208-r159"});
+window.THREEB_RELEASE=Object.freeze({"version": "v208-r160", "date": "2026-12-03", "channel": "production", "compatibilityBase": "v208-r15", "name": "De Waaier", "measurementRevision": "0fa077d2713c4ea145f18124ca580acd880830fe03ff731a46638d2f18a7e2cd", "appSourceCommit": "f6e4f365854458b74dfe1b4cf04aa1eef9e86368", "measurementReference": "test-Kruin", "measurementSourceDbSha": "12ba50dfc56df76793fb8b516ed49657c1cf470e", "testVersion": "v208-r160"});
 (()=>{
  const install=window.installMobileTestQr;
  const label=()=>{const b=document.getElementById('mobilePreview');if(b)b.textContent='QR · Open op telefoon';const v=document.getElementById('testVersionRecall');if(v)v.textContent='De Waaier · Versie en status';};

@@ -1,4 +1,4 @@
-# 3B v208-r159 — User-werkwijze
+# 3B v208-r160 — User-werkwijze
 
 De eerste cursus- en W/P-stappen gebruiken Kruins voorbeeld op Klein. Je kiest dan nog geen eigen tafel en opent nog geen Mijn spoor. Eigen tafel en meetinvoer komen bij **Zelf meten**; je bestaande gegevens blijven behouden. Buiten de cursus blijven de zelfstandige ingangen beschikbaar.
 
@@ -502,3 +502,7 @@ Eén absolute ijking, ruwe aflezingen m en berekende stipafstanden op Klein/Groo
 ## Zesbander en zevenbander
 
 Afzonderlijke patronen en meetwaarden; Oost telt vanaf Noord. Commentaar per patroon staat uitsluitend bij Kruin in Config en bewaart in de werkdatabase. [Uitleg en actuele VIJF-waarden](doc/zes-en-zeven.html).
+
+## Kruin → U-weergave
+
+Kies **U-weergave ↗** naast de U-QR: bij de database-ingang of in het Tafel-menu. De productie-U-cursus opent direct in een apart tabblad, met eigen browseropslag. Kruins geopende db, invoer en lespositie blijven in het oorspronkelijke tabblad. Vanuit test verwijst de knop eveneens naar de gecontroleerde productieversie.
