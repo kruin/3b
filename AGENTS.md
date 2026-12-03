@@ -18,3 +18,5 @@ De gebruiker heeft expliciet gevraagd de instructeursaanpak voor Kruin en gevord
 - Werk vanuit de huidige **lijn → spoor → patroon**. Toon de actuele context en behoud die bij het openen van de editor.
 - Laat U eerst de huidige lijn afronden en daarna verdergaan binnen hetzelfde spoor. Een ander spoor of patroon kiezen is een bewuste vervolgstap.
 - De editor is direct bereikbaar in het centrale Tafel-menu voor U en Kruin; hun opslag en rechten blijven gescheiden.
+
+- Alle patronen: lijn 5 en verder zijn berekend. Bij LKL zijn dit Kruis en Been. Geen afzonderlijke meetopdracht of directe V/R/A-edit voor deze vervolglijnen; oorspronkelijke bronwaarden als rekeninvoer/configuratie/controle behouden.

@@ -28,7 +28,7 @@
       for(const row of table.tBodies[0].rows)row.hidden=!all&&row.dataset.line!==current;
       const index=ordered(o).findIndex(l=>l.key===current),count=o.lines.filter(l=>done[l.key]).length,complete=count===o.lines.length;
       $('#editorTaskContext').textContent=(adapter.workTableName?.()||'Mijn tafel');
-      $('#editorTaskInstruction').textContent=o.selectedPattern!=='LKL'?'':current==='romp'?'Speel '+o.spoor+' tot hoogstens half Been. Noteer Romp V en A.':current==='kop'?'Meet Kop A fysiek: de aankomstrichting vlak vóór Noord, na herstel vanaf West.':current==='neus'?'Controleer de afstoot van dezelfde gespeelde '+o.spoor+'.':'';
+      $('#editorTaskInstruction').textContent=o.lines.find(line=>line.key===current)?.calculatedOnly?'Berekende lijn · bekijk het resultaat; geen afzonderlijke meetinvoer.':o.selectedPattern!=='LKL'?'':current==='romp'?'Speel '+o.spoor+' tot hoogstens half Been. Noteer Romp V en A.':current==='kop'?'Meet Kop A fysiek: de aankomstrichting vlak vóór Noord, na herstel vanaf West.':current==='neus'?'Controleer de afstoot van dezelfde gespeelde '+o.spoor+'.':'';
       $('#editorLineBasis').hidden=o.selectedPattern!=='LKL';
       const basisRoute=Object.fromEntries(o.lines.map(line=>[line.key,{from:line.V,to:line.A}]));const basisLines=o.lines.map(line=>({...line,hiddenByMode:window.ThreeBDrawingMode?.get(o.table)!=='model'&&window.ThreeBLineBasis.drawing(basisRoute,line.key).enough&&window.ThreeBLineBasis.drawing(basisRoute,line.key).model}));
       window.ThreeBLineBasis.panel($('#editorLineBasis'),basisLines,current,{owner:adapter.inputOwner?.()||'user'});

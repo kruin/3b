@@ -1,4 +1,4 @@
-# 3B v208-r163 — User-werkwijze
+# 3B v208-r164 — User-werkwijze
 
 De eerste cursus- en W/P-stappen gebruiken Kruins voorbeeld op Klein. Je kiest dan nog geen eigen tafel en opent nog geen Mijn spoor. Eigen tafel en meetinvoer komen bij **Zelf meten**; je bestaande gegevens blijven behouden. Buiten de cursus blijven de zelfstandige ingangen beschikbaar.
 
@@ -519,3 +519,5 @@ Afgescheiden testprofiel met een voorbereid KLK-voorstel; alle meetwaarden staan
 ## Focus in het centrale menu
 
 Kies **Editor · [huidige lijn]** in het centrale Tafel-menu. De context staat in de volgorde **lijn → spoor → patroon**. De editor opent die lijn op de huidige tafel, binnen hetzelfde spoor en patroon. Eerst deze lijn bewerken en bewaren; daarna pas verder binnen het spoor. Een ander patroon kiezen is een afzonderlijke stap. De centrale ingang is beschikbaar voor U en Kruin, met hun bestaande eigen opslag en rechten.
+
+Bij alle patronen zijn lijn 5 en verder berekend, bij LKL dus Kruis en Been. De editor toont deze als Berekend en laat hiervoor geen afzonderlijke V/R/A-meetinvoer toe. Bestaande bronwaarden blijven behouden. [Uitleg](doc/waardeherkomst.html#lijn5).
