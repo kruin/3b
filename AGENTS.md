@@ -20,3 +20,5 @@ De gebruiker heeft expliciet gevraagd de instructeursaanpak voor Kruin en gevord
 - De editor is direct bereikbaar in het centrale Tafel-menu voor U en Kruin; hun opslag en rechten blijven gescheiden.
 
 - Alle patronen: lijn 5 en verder zijn berekend. Bij LKL zijn dit Kruis en Been. Geen afzonderlijke meetopdracht of directe V/R/A-edit voor deze vervolglijnen; oorspronkelijke bronwaarden als rekeninvoer/configuratie/controle behouden.
+
+- Lijnnamen blijven vast tussen patronen: Neus 1, Kop 2, Nek 3, Romp 4. Bij KLK wordt lijn 3 niet tot Romp hernoemd; Romp begint na de derde band.

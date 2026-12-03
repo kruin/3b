@@ -1,0 +1,107 @@
+{
+  "format": "3B-testcase",
+  "version": 1,
+  "id": "klk",
+  "label": "Test-U KLK",
+  "title": "TEST · KLK basis · Romp is lijn 4",
+  "topic": "patroon",
+  "description": "KLK-testscenario van Kruin: vanaf 0 (benedenacquit) loodrecht naar Noord, voorkeur rechtsom. Lijn 1 Neus: 0 → Noord. Lijn 2 Kop: Noord → Oost. Lijn 3 Nek: Oost 30 → Zuid 30, zoals opgegeven in de casus. Lijn 4 Romp: vanaf Zuid; richting en aankomst nog onbekend. Advies van Kruin: volg en registreer lijn 4, zonder lijn 3 Romp te noemen. Verdere uitrol onbekend. Dit is een testscenario, geen bevestigde fysieke meting en geen automatische wijziging van Kruins basis.",
+  "snapshot": {
+    "format": "3B-voorstel-tafel",
+    "version": 1,
+    "tableName": "Testtafel KLK · Klein",
+    "tableSize": "klein",
+    "track": "KLK",
+    "pattern": "KLK basis",
+    "direction": "oost",
+    "geometry": {
+      "widthCm": 115,
+      "heightCm": 230,
+      "dotOffsetCm": 9.5
+    },
+    "route": {
+      "Neus · 1": {
+        "from": {
+          "kind": "acquit",
+          "value": 0,
+          "offset": 0,
+          "source": "test-scenario",
+          "measurement": false
+        },
+        "to": {
+          "band": "noord",
+          "value": null,
+          "status": "missing",
+          "source": "test-scenario",
+          "measurement": false
+        }
+      },
+      "Kop · 2": {
+        "from": {
+          "band": "noord",
+          "value": null,
+          "status": "missing",
+          "source": "test-scenario",
+          "measurement": false
+        },
+        "to": {
+          "band": "oost",
+          "value": null,
+          "status": "missing",
+          "source": "test-scenario",
+          "measurement": false
+        }
+      },
+      "Nek · 3": {
+        "from": {
+          "band": "oost",
+          "value": 30,
+          "status": "scenario",
+          "source": "test-scenario",
+          "measurement": false
+        },
+        "to": {
+          "band": "zuid",
+          "value": 30,
+          "status": "scenario",
+          "source": "test-scenario",
+          "measurement": false
+        }
+      },
+      "Romp · 4": {
+        "from": {
+          "band": "zuid",
+          "value": null,
+          "status": "missing",
+          "source": "test-scenario",
+          "measurement": false
+        },
+        "to": {
+          "band": null,
+          "value": null,
+          "status": "missing",
+          "source": "test-scenario",
+          "measurement": false
+        }
+      }
+    },
+    "caseRevision": 2,
+    "setup": {
+      "start": {
+        "reference": "benedenacquit",
+        "value": 0
+      },
+      "aim": {
+        "band": "noord",
+        "perpendicular": true
+      },
+      "rotationPreference": "rechtsom"
+    },
+    "focus": {
+      "line": "romp",
+      "number": 4,
+      "task": "Volg de bal vanaf Zuid en leg Romp vast. Richting en aankomst zijn nog onbekend."
+    }
+  },
+  "caseRevision": 2
+}
