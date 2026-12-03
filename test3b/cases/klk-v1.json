@@ -1,0 +1,67 @@
+{
+  "format": "3B-testcase",
+  "version": 1,
+  "id": "klk",
+  "label": "Test-U KLK",
+  "title": "TEST · KLK · nog te meten",
+  "topic": "patroon",
+  "description": "Dit is een testvoorstel om het online aanbieden en bezien in U+ te controleren, geen fysieke meting. KLK betekent kort–lang–kort. Uitvoering om later te onderzoeken: trekbal. Voor deze casus is Noord → West → Zuid als voorbeeldoriëntatie gekozen; de plaatsen en lijnwaarden zijn nog onbekend. Niet overnemen als gemeten patroon in de Kruin-basis.",
+  "snapshot": {
+    "format": "3B-voorstel-tafel",
+    "version": 1,
+    "tableName": "Testtafel KLK · Klein",
+    "tableSize": "klein",
+    "track": "KLK",
+    "pattern": "KLK · te meten",
+    "direction": "west",
+    "geometry": {
+      "widthCm": 115,
+      "heightCm": 230,
+      "dotOffsetCm": 9.5
+    },
+    "route": {
+      "Kort 1": {
+        "from": null,
+        "to": {
+          "band": "noord",
+          "value": null,
+          "status": "missing",
+          "source": "test-plan",
+          "measurement": false
+        }
+      },
+      "Lang": {
+        "from": {
+          "band": "noord",
+          "value": null,
+          "status": "missing",
+          "source": "test-plan",
+          "measurement": false
+        },
+        "to": {
+          "band": "west",
+          "value": null,
+          "status": "missing",
+          "source": "test-plan",
+          "measurement": false
+        }
+      },
+      "Kort 2": {
+        "from": {
+          "band": "west",
+          "value": null,
+          "status": "missing",
+          "source": "test-plan",
+          "measurement": false
+        },
+        "to": {
+          "band": "zuid",
+          "value": null,
+          "status": "missing",
+          "source": "test-plan",
+          "measurement": false
+        }
+      }
+    }
+  }
+}

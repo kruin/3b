@@ -1,4 +1,4 @@
-# 3B v208-r161 — User-werkwijze
+# 3B v208-r162 — User-werkwijze
 
 De eerste cursus- en W/P-stappen gebruiken Kruins voorbeeld op Klein. Je kiest dan nog geen eigen tafel en opent nog geen Mijn spoor. Eigen tafel en meetinvoer komen bij **Zelf meten**; je bestaande gegevens blijven behouden. Buiten de cursus blijven de zelfstandige ingangen beschikbaar.
 
@@ -511,3 +511,7 @@ Kies **U-weergave ↗** naast de U-QR: bij de database-ingang of in het Tafel-me
 ## U+ · voorstellen van U
 
 U biedt bewust een geselecteerde spoor-kopie online aan via Spelen en meten → Voorstel aan Kruin. Kruin bekijkt meerdere inzendingen in **U+** en bewaart afzonderlijke beoordelingen. Geen gebruikersniveau en geen automatische overname in de meetbasis. [Gebruik en eenmalige serveractivering](doc/uplus.html).
+
+## Test-U KLK
+
+Afgescheiden testprofiel met een voorbereid KLK-voorstel; alle meetwaarden staan open. Gebruik een apart testadres voor een afzonderlijke online identiteit en bevestig de code in de app. Openen of herladen biedt niets automatisch aan. [Casus en opslag](doc/uplus.html).

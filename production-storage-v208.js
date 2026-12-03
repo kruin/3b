@@ -3,10 +3,11 @@
 'use strict';
 window.THREEB_PRODUCTION_TOOLS=true;
 const userCoursePrefix='3b:u-course:',userCourse=new URLSearchParams(location.search).get('uCourse')==='1'&&new URLSearchParams(location.hash.slice(1)).get('owner')==='user';
-window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:userCourse?userCoursePrefix:''});
+const testUser=new URLSearchParams(location.search).get('testUser')==='klk'&&new URLSearchParams(location.hash.slice(1)).get('owner')==='user',testPrefix='3b:u-test-klk:',isolatedUser=userCourse||testUser,selectedPrefix=testUser?testPrefix:userCourse?userCoursePrefix:'';
+window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:selectedPrefix,testUser:testUser?'klk':null});
   function isolated(native) {
-    const prefix=userCourse?userCoursePrefix:'';
-    const keys=()=>Array.from({length:native.length},(_,i)=>native.key(i)).filter(k=>k&&k.startsWith(prefix)&&(userCourse||!k.startsWith(userCoursePrefix)&&!k.startsWith('3b:test3b:')));
+    const prefix=selectedPrefix;
+    const keys=()=>Array.from({length:native.length},(_,i)=>native.key(i)).filter(k=>k&&k.startsWith(prefix)&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')));
     return Object.freeze({
       get length(){return keys().length;},
       key(i){return keys()[i]?.slice(prefix.length)??null;},
@@ -29,9 +30,9 @@ window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:userCourse?userCou
     const allowed=k=>/^3b-account-(?:session-v[12]|storage-v2):https:\/\/[a-z0-9]+\.supabase\.co:/.test(k)&&
       (k.endsWith(':'+scope)||k.endsWith(':'+scope+'index.html'));
     const authOnly=native=>Object.freeze({
-      getItem(k){if(!allowed(String(k)))throw Error('Alleen aanmeldopslag is hier beschikbaar.');return native.getItem(String(k));},
-      setItem(k,v){if(!allowed(String(k)))throw Error('Alleen aanmeldopslag is hier beschikbaar.');native.setItem(String(k),String(v));},
-      removeItem(k){if(!allowed(String(k)))throw Error('Alleen aanmeldopslag is hier beschikbaar.');native.removeItem(String(k));}
+      getItem(k){if(!allowed(String(k)))throw Error('Alleen aanmeldopslag is hier beschikbaar.');return native.getItem((testUser?testPrefix+'auth:':'')+String(k));},
+      setItem(k,v){if(!allowed(String(k)))throw Error('Alleen aanmeldopslag is hier beschikbaar.');native.setItem((testUser?testPrefix+'auth:':'')+String(k),String(v));},
+      removeItem(k){if(!allowed(String(k)))throw Error('Alleen aanmeldopslag is hier beschikbaar.');native.removeItem((testUser?testPrefix+'auth:':'')+String(k));}
     });
     window.THREEB_ACCOUNT_STORAGE=Object.freeze({device:authOnly(nativeLocal),tab:authOnly(nativeTab)});
     for(const name of ['localStorage','sessionStorage'])Object.defineProperty(window,name,{value:isolated(window[name]),configurable:false});
