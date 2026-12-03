@@ -12,3 +12,9 @@ De gebruiker heeft expliciet gevraagd de instructeursaanpak voor Kruin en gevord
 - U werkt op productie met de eigen tafel. Instructeur zijn geeft geen extra databaserechten. Kruins gedeelde meetbasis en eigen db blijven onderscheiden van U's browserkopieën, JSON en eigen online opslag.
 - Leg in openbare documentatie geen persoonlijke leerlinggegevens of private db-inhoud vast. Verwerk de noodzakelijke geanonimiseerde les; de oorspronkelijke sessienotitie blijft in het eigen dossier.
 - Onderhoud is gekoppeld aan relevant vervolgwerk en aangeleverde ervaringen. Er is geen achtergrondtaak of automatische praktijkwaarneming ingesteld.
+
+## Focus in de bediening
+
+- Werk vanuit de huidige **lijn → spoor → patroon**. Toon de actuele context en behoud die bij het openen van de editor.
+- Laat U eerst de huidige lijn afronden en daarna verdergaan binnen hetzelfde spoor. Een ander spoor of patroon kiezen is een bewuste vervolgstap.
+- De editor is direct bereikbaar in het centrale Tafel-menu voor U en Kruin; hun opslag en rechten blijven gescheiden.
