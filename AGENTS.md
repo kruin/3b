@@ -21,4 +21,4 @@ De gebruiker heeft expliciet gevraagd de instructeursaanpak voor Kruin en gevord
 
 - Alle patronen: lijn 5 en verder zijn berekend. Bij LKL zijn dit Kruis en Been. Geen afzonderlijke meetopdracht of directe V/R/A-edit voor deze vervolglijnen; oorspronkelijke bronwaarden als rekeninvoer/configuratie/controle behouden.
 
-- Lijnnamen blijven vast tussen patronen: Neus 1, Kop 2, Nek 3, Romp 4. Bij KLK wordt lijn 3 niet tot Romp hernoemd; Romp begint na de derde band.
+- Nummer vanaf de eerste lijn van het gekozen patroon. LKL: Neus 1, Kop 2, Nek 3, Romp 4. KLK zonder Neus: Kop 1, Nek 2, Romp 3. KLK-basis is TWEE, vanaf 0 naar Noord stip 2; alleen 0 ligt vast, de Koprichting varieert in de waaier. De eerder vastgelegde KLK-nummering is hiermee vervallen.

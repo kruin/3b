@@ -1,4 +1,4 @@
-# 3B v208-r165 — User-werkwijze
+# 3B v208-r166 — User-werkwijze
 
 De eerste cursus- en W/P-stappen gebruiken Kruins voorbeeld op Klein. Je kiest dan nog geen eigen tafel en opent nog geen Mijn spoor. Eigen tafel en meetinvoer komen bij **Zelf meten**; je bestaande gegevens blijven behouden. Buiten de cursus blijven de zelfstandige ingangen beschikbaar.
 
@@ -513,7 +513,7 @@ U biedt bewust een geselecteerde spoor-kopie online aan via Spelen en meten → 
 
 ## Test-U KLK
 
-Afgescheiden testprofiel met een voorbereid KLK-voorstel; alle meetwaarden staan open. Gebruik een apart testadres voor een afzonderlijke online identiteit en bevestig de code in de app. Openen of herladen biedt niets automatisch aan. [Casus en opslag](doc/uplus.html).
+Afgescheiden KLK-oefencasus: TWEE vanaf 0 naar Noord stip 2, met Kop 1 → Nek 2 → Romp 3. Eerst TWEE, dan de waaier, daarna P. Eigen lijnwaarden lokaal bewaren en als JSON downloaden; Romp 30/30 blijft een testwaarneming. Gebruik een apart testadres voor een afzonderlijke online identiteit en bevestig de code in de app. Openen of herladen biedt niets automatisch aan. [Casus en opslag](doc/uplus.html).
 
 ## Focus in het centrale menu
 
