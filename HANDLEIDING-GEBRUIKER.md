@@ -1,4 +1,4 @@
-# 3B v208-r170 — User-werkwijze
+# 3B v208-r171 — User-werkwijze
 
 De eerste cursus- en W/P-stappen gebruiken Kruins voorbeeld op Klein. Je kiest dan nog geen eigen tafel en opent nog geen Mijn spoor. Eigen tafel en meetinvoer komen bij **Zelf meten**; je bestaande gegevens blijven behouden. Buiten de cursus blijven de zelfstandige ingangen beschikbaar.
 
@@ -524,3 +524,5 @@ Bij alle patronen zijn lijn 5 en verder berekend, bij LKL dus Kruis en Been. De 
 ## KLK als patroon
 
 Open Tafel-menu → Patroon · KLK. TWEE is de basis; Kop 1 → Nek 2 → Romp 3. Eigen waarden horen bij je huidige tafel, per Klein/Groot apart, en gaan mee in de gewone tafel-JSON en online tafelopslag. [Bediening en opslag](doc/klk.html).
+
+Bij Kruins db-editor sluit het GitHub-verbindingsvenster automatisch na een geslaagde opening. Daarna kun je de meetvelden bewerken, bijvoorbeeld Romp V/R/A. Na een mislukte verbinding blijft het venster open met de foutmelding. Berekende lijnwaarden blijven beschermd; verbind opnieuw wanneer bewaren daarom vraagt.
