@@ -1,4 +1,4 @@
-# 3B v208-r167 — User-werkwijze
+# 3B v208-r168 — User-werkwijze
 
 De eerste cursus- en W/P-stappen gebruiken Kruins voorbeeld op Klein. Je kiest dan nog geen eigen tafel en opent nog geen Mijn spoor. Eigen tafel en meetinvoer komen bij **Zelf meten**; je bestaande gegevens blijven behouden. Buiten de cursus blijven de zelfstandige ingangen beschikbaar.
 
