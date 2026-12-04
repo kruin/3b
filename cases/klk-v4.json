@@ -1,0 +1,124 @@
+{
+  "format": "3B-testcase",
+  "version": 1,
+  "id": "klk",
+  "label": "Test-U KLK",
+  "title": "TEST · KLK · TWEE",
+  "topic": "patroon",
+  "description": "KLK · TWEE, zonder Neus: Kop (1), Nek (2), Romp (3). 0 is het vaste benedenacquit. TWEE richt vanaf 0 loodrecht naar Noord, stip 2. De Koprichting varieert in de waaier: TWEE, HALF DRIE, DRIE, HALF VIER, VIER. Daarna parallellen, bijvoorbeeld DRIE+1; +/− hoort bij P. Nek is rechtstreeks meetbaar. Romp Oost 30 → Zuid 20 is de opgegeven testwaarneming; geen bevestigde fysieke meting. Verdere uitrol onbekend. Vergelijk met de verkorte vierbander alleen als het andere patroon al is gezien, in beide richtingen. Niet automatisch opnemen in Kruins basis.",
+  "snapshot": {
+    "format": "3B-voorstel-tafel",
+    "version": 1,
+    "tableName": "Testtafel KLK · Klein",
+    "tableSize": "klein",
+    "track": "TWEE",
+    "pattern": "KLK",
+    "direction": "oost",
+    "geometry": {
+      "widthCm": 115,
+      "heightCm": 230,
+      "dotOffsetCm": 9.5
+    },
+    "route": {
+      "Kop · 1": {
+        "from": {
+          "kind": "acquit",
+          "value": 0,
+          "offset": 0,
+          "source": "test-scenario",
+          "measurement": false
+        },
+        "to": {
+          "band": "noord",
+          "value": 20,
+          "status": "calculated",
+          "source": "configuration",
+          "measurement": false
+        }
+      },
+      "Nek · 2": {
+        "from": {
+          "band": "noord",
+          "value": null,
+          "status": "missing",
+          "source": "test-scenario",
+          "measurement": false
+        },
+        "to": {
+          "band": "oost",
+          "value": null,
+          "status": "missing",
+          "source": "test-scenario",
+          "measurement": false
+        }
+      },
+      "Romp · 3": {
+        "from": {
+          "band": "oost",
+          "value": 30,
+          "status": "scenario",
+          "source": "test-scenario",
+          "measurement": false
+        },
+        "to": {
+          "band": "zuid",
+          "value": 20,
+          "status": "scenario",
+          "source": "test-scenario",
+          "measurement": false
+        }
+      }
+    },
+    "caseRevision": 4,
+    "setup": {
+      "start": {
+        "reference": "benedenacquit",
+        "value": 0
+      },
+      "aim": {
+        "band": "noord",
+        "perpendicular": true,
+        "stip": 2,
+        "value": 20
+      },
+      "rotationPreference": "rechtsom",
+      "startAtLine": "kop",
+      "neusPresent": false,
+      "originFixed": true,
+      "kopLineFixed": false
+    },
+    "focus": {
+      "line": "kop",
+      "number": 1,
+      "task": "Volg de bal: Kop naar Noord, Nek naar Oost, Romp naar Zuid."
+    }
+  },
+  "caseRevision": 4,
+  "fan": [
+    {
+      "name": "TWEE",
+      "northStip": 2,
+      "northValue": 20
+    },
+    {
+      "name": "HALF DRIE",
+      "northStip": 2.5,
+      "northValue": 25.0
+    },
+    {
+      "name": "DRIE",
+      "northStip": 3,
+      "northValue": 30
+    },
+    {
+      "name": "HALF VIER",
+      "northStip": 3.5,
+      "northValue": 35.0
+    },
+    {
+      "name": "VIER",
+      "northStip": 4,
+      "northValue": 40
+    }
+  ]
+}
