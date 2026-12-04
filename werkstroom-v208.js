@@ -4,7 +4,7 @@
   window.installThreeBEditorWorkflow=({adapter,dialog,read,isDirty,isSaving,save,status})=>{
     if(window.THREEB_DESKTOP_MOBILE_PREVIEW)return {refresh(){},selectLine(){}};
     const $=s=>dialog.querySelector(s),table=$('#editorValues');
-    const panel=document.createElement('section');panel.id='editorTask';panel.innerHTML='<p id="editorTaskContext"></p><label>Lijn <select id="editorLineSelect" aria-label="Huidige lijn"></select></label><p id="editorTaskInstruction"></p><section id="editorLineBasis"></section><a id="editorKopExplanation" href="doc/kop-a.html?v=v208-r147" target="_blank" rel="noopener">Waarom Kop A nodig is</a><p id="editorTaskProgress" role="status"></p><label class="task-check"><input id="editorLineDone" type="checkbox"> Lijn afgerond</label><button id="editorAllLines" type="button" aria-pressed="false">Alle lijnen</button>';
+    const panel=document.createElement('section');panel.id='editorTask';panel.innerHTML='<p id="editorTaskContext"></p><label>Lijn <select id="editorLineSelect" aria-label="Huidige lijn"></select></label><p id="editorTaskInstruction"></p><section id="editorLineBasis"></section><a id="editorKopExplanation" href="doc/kop-a.html?v=v208-r147" target="_blank" rel="noopener">Waarom Kop A nodig is</a><p id="editorTaskProgress" role="status"></p><label class="task-check"><input id="editorLineDone" type="checkbox"> Lijn afgerond</label><button id="editorAllLines" type="button" aria-pressed="false">Alle lijnen</button><button id="editorObserve" type="button" hidden>Meetwaarneming vastleggen</button>';
     table.before(panel);
     const nav=document.createElement('div');nav.id='editorTaskNav';nav.innerHTML='<button id="editorPreviousLine" type="button">← Vorige lijn</button><button id="editorContinueLine" type="button">Bewaar & verder →</button>';
     $('#saveSpoorScreen').before(nav);
@@ -28,7 +28,7 @@
       for(const row of table.tBodies[0].rows)row.hidden=!all&&row.dataset.line!==current;
       const index=ordered(o).findIndex(l=>l.key===current),count=o.lines.filter(l=>done[l.key]).length,complete=count===o.lines.length;
       $('#editorTaskContext').textContent=(adapter.workTableName?.()||'Mijn tafel');
-      $('#editorTaskInstruction').textContent=o.lines.find(line=>line.key===current)?.calculatedOnly?'Berekende lijn · bekijk het resultaat; geen afzonderlijke meetinvoer.':o.selectedPattern!=='LKL'?'':current==='romp'?'Speel '+o.spoor+' tot hoogstens half Been. Noteer Romp V en A.':current==='kop'?'Meet Kop A fysiek: de aankomstrichting vlak vóór Noord, na herstel vanaf West.':current==='neus'?'Controleer de afstoot van dezelfde gespeelde '+o.spoor+'.':'';
+      $('#editorTaskInstruction').textContent=o.lines.find(line=>line.key===current)?.calculatedOnly?(adapter.inputOwner?.()==='kruin'?'Berekende lijn · meetwaarneming apart vastleggen.':'Berekende lijn · bekijk het resultaat.'):o.selectedPattern!=='LKL'?'':current==='romp'?'Speel '+o.spoor+' tot hoogstens half Been. Noteer Romp V en A.':current==='kop'?'Meet Kop A fysiek: de aankomstrichting vlak vóór Noord, na herstel vanaf West.':current==='neus'?'Controleer de afstoot van dezelfde gespeelde '+o.spoor+'.':'';
       $('#editorLineBasis').hidden=o.selectedPattern!=='LKL';
       const basisRoute=Object.fromEntries(o.lines.map(line=>[line.key,{from:line.V,to:line.A}]));const basisLines=o.lines.map(line=>({...line,hiddenByMode:window.ThreeBDrawingMode?.get(o.table)!=='model'&&window.ThreeBLineBasis.drawing(basisRoute,line.key).enough&&window.ThreeBLineBasis.drawing(basisRoute,line.key).model}));
       window.ThreeBLineBasis.panel($('#editorLineBasis'),basisLines,current,{owner:adapter.inputOwner?.()||'user'});
@@ -38,12 +38,12 @@
       $('#editorPreviousLine').disabled=index<=0||isSaving()||lock;
       $('#editorContinueLine').disabled=isSaving()||lock;$('#editorContinueLine').textContent=isDirty()?'Bewaar & verder →':index===o.lines.length-1?'✓ Rond lijn af':'✓ Lijn klaar · verder →';
       $('#editorAllLines').setAttribute('aria-pressed',String(all));$('#editorAllLines').textContent=all?'Alleen huidige lijn':'Alle lijnen';
-      window.dispatchEvent(new CustomEvent('threeb-editor-task',{detail:context()}));
+      $('#editorObserve').hidden=adapter.inputOwner?.()!=='kruin'||!window.ThreeBDatabaseWorkspace?.active||o.selectedPattern!=='LKL'||o.direction!=='west';$('#editorObserve').textContent='Meting bij '+(o.lines.find(l=>l.key===current)?.label||'deze lijn')+' vastleggen';window.dispatchEvent(new CustomEvent('threeb-editor-task',{detail:context()}));
     }
     function selectLine(key){if(!guard()){refresh();return;}current=key;all=false;store();adapter.focusWorkLine?.(current);refresh();}
     $('#editorLineSelect').onchange=()=>selectLine($('#editorLineSelect').value);
     $('#editorPreviousLine').onclick=()=>{const lines=ordered(read()),i=lines.findIndex(l=>l.key===current);if(i>0)selectLine(lines[i-1].key);};
-    $('#editorAllLines').onclick=()=>{all=!all;refresh();};
+    $('#editorObserve').onclick=()=>{if(!guard())return;const o=read();window.ThreeBMijnSpoor?.open?.({table:o.table,track:o.spoor,line:current,edit:true});};$('#editorAllLines').onclick=()=>{all=!all;refresh();};
     function mark(checked){
       const line=read().lines.find(l=>l.key===current);
       if(checked&&dialog.querySelector('.spoor-value:invalid'))throw Error('Corrigeer eerst de ongeldige invoer.');

@@ -19,7 +19,7 @@ De gebruiker heeft expliciet gevraagd de instructeursaanpak voor Kruin en gevord
 - Laat U eerst de huidige lijn afronden en daarna verdergaan binnen hetzelfde spoor. Een ander spoor of patroon kiezen is een bewuste vervolgstap.
 - De editor is direct bereikbaar in het centrale Tafel-menu voor U en Kruin; hun opslag en rechten blijven gescheiden.
 
-- Alle patronen: lijn 5 en verder zijn berekend. Bij LKL zijn dit Kruis en Been. Geen afzonderlijke meetopdracht of directe V/R/A-edit voor deze vervolglijnen; oorspronkelijke bronwaarden als rekeninvoer/configuratie/controle behouden.
+- Alle patronen: lijn 5 en verder zijn berekend. Bij LKL zijn dit Kruis en Been. Geen directe V/R/A-edit van de berekende vervolglijn; afzonderlijke controlewaarnemingen in het meetlog zijn wel toegestaan en vervangen de actieve punten niet; oorspronkelijke bronwaarden als rekeninvoer/configuratie/controle behouden.
 
 - Nummer vanaf de eerste lijn van het gekozen patroon. LKL: Neus 1, Kop 2, Nek 3, Romp 4. KLK zonder Neus: Kop 1, Nek 2, Romp 3. KLK-basis is TWEE, vanaf 0 naar Noord stip 2; alleen 0 ligt vast, de Koprichting varieert in de waaier. De eerder vastgelegde KLK-nummering is hiermee vervallen.
 
