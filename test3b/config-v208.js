@@ -208,8 +208,10 @@ window.THREEB_START_CONFIG = {
     },
     {
       "key": "KLK",
-      "status": "te meten",
-      "playable": false
+      "status": "beschikbaar · eigen meettafel",
+      "playable": true,
+      "baseTrack": "TWEE",
+      "entry": "klk"
     }
   ]
 },
@@ -1102,7 +1104,7 @@ window.THREEB_START_CONFIG = {
             "en": "New framework = new pattern"
           },
           "text": {
-            "nl": "Dit is de afspraak binnen 3B. Een stootwijze die een ander gemeten karkas oplevert, krijgt een nieuw patroon, ook als de bandvolgorde gelijk blijft. Oude A/V-waarden van de eerste lijnen kunnen dan niet zomaar worden overgenomen. KKL en KLK vragen nog verdere uitwerking. Neus–Been is afzonderlijk toegevoegd als 6–7 banden, met onafhankelijke proefankers (benadering).",
+            "nl": "Dit is de afspraak binnen 3B. Een stootwijze die een ander gemeten karkas oplevert, krijgt een nieuw patroon, ook als de bandvolgorde gelijk blijft. Oude A/V-waarden van de eerste lijnen kunnen dan niet zomaar worden overgenomen. KKL vraagt nog verdere uitwerking. KLK is als afzonderlijk patroon beschikbaar op je eigen tafel. Neus–Been is afzonderlijk toegevoegd als 6–7 banden, met onafhankelijke proefankers (benadering).",
             "en": "This is the 3B project convention. Stroke conditions producing a different measured framework define a new pattern even with the same cushion order. Old A/V values of the first lines cannot be carried over automatically. KKL and KLK need further development. Nose–Leg is available separately as 6–7 cushions, with independent trial estimates."
           },
           "sourceRefs": [
@@ -2114,3 +2116,5 @@ window.THREEB_START_CONFIG.lklTrackRules.panelTracks=[...window.THREEB_START_CON
 
 /* v208-r159: legacy ZESZEVEN keys now denote six cushions; seven has its own VIJF. */
 (()=>{const c=window.THREEB_START_CONFIG,k='ZESZEVEN_7_VIJF';c.patternFamilies.sixSeven.labels={nl:'Zesbander',en:'Six cushions'};c.patternFamilies.sixSeven.tracks.push(k);c.patternFamilies.seven={labels:{nl:'Zevenbander',en:'Seven cushions'},tracks:[k],framework:['neus','been']};c.shotLines.push(k);c.patternLabels[k]={nl:'VIJF',en:'VIJF'};c.patternByLine[k]='ZESZEVEN';c.trackRoutes[k]=JSON.parse(JSON.stringify(c.trackRoutes.ZESZEVEN));c.lklTrackRules.noseArrivalByTrack[k]=50;})();
+
+window.THREEB_START_CONFIG.patternFamilies.klk={labels:{nl:"KLK",en:"KLK"},tracks:["TWEE","HALF DRIE","DRIE","HALF VIER","VIER"],framework:["kop","nek","romp"],entry:"klk"};

@@ -1,7 +1,7 @@
 /* Versioned personal JSON and named local safety copies. No network/database writes. */
 (() => {
   'use strict';
-  const clone=x=>JSON.parse(JSON.stringify(x)),keys=['data','variantData','startAcquitRoutes','startAcquitLengths','spoorDirectionalMeasurements','spoorLineNotes','lklUserDrafts','lklTransfers','departurePositions','strokeLengthsCm','bandOverrides','noseLengthAnchors','noseCorrectionConfig','spoorWorkProgress'];
+  const clone=x=>JSON.parse(JSON.stringify(x)),keys=['data','variantData','startAcquitRoutes','startAcquitLengths','spoorDirectionalMeasurements','spoorLineNotes','lklUserDrafts','lklTransfers','departurePositions','strokeLengthsCm','bandOverrides','noseLengthAnchors','noseCorrectionConfig','spoorWorkProgress','klkRecords'];
   let lastSignature=null,dbPromise;
   const app=()=>window.THREEB_RELEASE||{version:'onbekend',channel:'onbekend'};
   const uuid=()=>crypto.randomUUID();

@@ -235,9 +235,9 @@
     fillTableBasis();
   }
   function tableFilePayload(){window.ThreeBVersionSafety?.touch(state);return{appVersion:window.THREEB_RELEASE?.version,appChannel:window.THREEB_RELEASE?.channel,createdAt:new Date().toISOString(),context:window.ThreeBVersionSafety?.context(state),format:"3B-tafel",version:1,appRelease:Number(window.THREEB_START_CONFIG.publicRelease||window.THREEB_START_CONFIG.release),tableName:state.tableName||"",basis:copy(state.basis),state:copy({...state,history:{undo:[],redo:[]},basis:undefined,localTableId:undefined})};}
-  async function downloadTableFile(){
+  async function downloadTableFile(reason=null){
     const button=$("downloadTableFile");button.disabled=true;
-    try{const payload=tableFilePayload(),format="json",bytes=await window.ThreeBFiles.encode(payload,format);const name=window.ThreeBFiles.filename(payload,format);download(name,bytes,"application/octet-stream");$("tableFileStatus").textContent="Download aangeboden: "+name+". Bewaar het bestand om later verder te gaan.";return {ok:true,name};}
+    try{const payload=tableFilePayload(),format="json",bytes=await window.ThreeBFiles.encode(payload,format);const name=typeof reason==='string'&&reason.startsWith('KLK-')?window.ThreeBVersionSafety.filename(payload,format,reason):window.ThreeBFiles.filename(payload,format);download(name,bytes,"application/octet-stream");$("tableFileStatus").textContent="Download aangeboden: "+name+". Bewaar het bestand om later verder te gaan.";return {ok:true,name};}
     catch(error){$("tableFileStatus").textContent=error.message;return {ok:false,error:error.message};}finally{button.disabled=false;}
   }
   function newPersonalTablePayload(name,table){
@@ -1335,6 +1335,13 @@ const centralStep=panelStepState();$("centralTrackMinus").disabled=!centralStep.
     const table=ui.editTable,key=originRouteKey(table,ui.direction),draft=state.lklUserDrafts?.[key],route=draft?calculateSkeletonRoute(table,copy(draft)):spoorGeometryReady?resolvedSpoorRoute(table,ui.direction):data(table);
     return copy({format:'3B-voorstel-tafel',version:1,tableName:state.tableName||'Eigen tafel',tableSize:table,track:selectedTrackKey(),pattern:ui.playRange==='sixSeven'?(isSevenPattern()?'Zevenbander':'Zesbander'):ui.playRange==='vrij'?'Vrij spel':'LKL',direction:ui.direction,geometry:{...C.tables[table],startAcquitOffset:startAcquitPhysicalOffset()},route:Object.fromEntries(activeLines().filter(l=>patternLineFraction(table,l.key)>0).map(l=>[l.key,{from:route[l.key]?.from||null,to:route[l.key]?.to||null}]))});
   };
+  window.ThreeBKLKOwnTable=Object.freeze({
+    context(){if(PRIVATE_OWNER)throw Error('Eigen KLK-metingen horen bij U, niet bij Kruins db.');return {id:state.localTableId,table:ui.editTable,name:state.tableName||'Mijn tafel',geometry:copy(C.tables[ui.editTable]),record:copy(state.klkRecords?.[ui.editTable]||null)};},
+    read(){if(PRIVATE_OWNER)throw Error('Open de U-weergave.');const disk=JSON.parse(localStorage.getItem(KEY)||'null');if(disk?.localTableId!==state.localTableId)throw Error('Een andere tafel is geopend; herlaad de pagina.');return copy(disk.klkRecords?.[ui.editTable]||null);},
+    save(record,expected){if(PRIVATE_OWNER)throw Error('Geen wijzigingen in Kruins db.');const disk=JSON.parse(localStorage.getItem(KEY)||'null');if(disk?.localTableId!==state.localTableId||JSON.stringify(disk.klkRecords?.[ui.editTable]||null)!==expected||disk.fileVersionData?.dataRevision!==state.fileVersionData?.dataRevision)throw Error('Nieuwere tafelgegevens op dit apparaat; herlaad. Niets overschreven.');const previous=state.klkRecords,previousVersion=copy(state.fileVersionData);state.klkRecords={...(disk.klkRecords||{}),[ui.editTable]:copy(record)};try{save();}catch(error){state.klkRecords=previous;state.fileVersionData=previousVersion;throw error;}},
+    selectSize(table){if(PRIVATE_OWNER||!['klein','groot'].includes(table))throw Error('Kies een eigen tafelgrootte.');ui.editTable=ui.tableMode=table;save();render();},
+    download:downloadTableFile
+  });
   window.ThreeBAccount?.install({payload:tableFilePayload,restore:restorePersonalTable,download:downloadTableFile,template:newPersonalTablePayload,localId:()=>state.localTableId});
 
   /* 3B full spoor editor adapter */

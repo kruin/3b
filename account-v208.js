@@ -351,9 +351,9 @@
       const user=await client.verifyCode(email,$('[name=code]').value.trim(),{remember:!$('[data-shared]').checked});$('[name=code]').value='';showUser(user);
       status('Aangemeld. Kies laatste, kiezen of nieuw. Er is niets vervangen.');await list();
     });};
-    const workLabel=()=>{const c=window.ThreeBEditorTask?.context();$('[data-resume-work]').textContent=c?.track?'Verder met '+c.track+' · '+c.label+' · '+c.doneCount+'/'+c.lineCount+' ✓':'Verder met mijn spoor';};
-    window.addEventListener('threeb-editor-task',workLabel);workLabel();
-    $('[data-resume-work]').onclick=()=>{if(busy)return;dialog.close();window.ThreeBEditorTask?.resume();};
+    const workLabel=()=>{const klk=window.ThreeBKLKCase?.context?.();if(klk){$('[data-resume-work]').textContent='Verder met KLK · '+klk.track+' · '+klk.label;return;}const c=window.ThreeBEditorTask?.context();$('[data-resume-work]').textContent=c?.track?'Verder met '+c.track+' · '+c.label+' · '+c.doneCount+'/'+c.lineCount+' ✓':'Verder met mijn spoor';};
+    window.addEventListener('threeb-editor-task',workLabel);window.addEventListener('threeb-klk-context',workLabel);workLabel();
+    $('[data-resume-work]').onclick=()=>{if(busy)return;dialog.close();if(window.ThreeBKLKCase?.context?.())window.ThreeBKLKCase.open();else window.ThreeBEditorTask?.resume();};
     $('[data-save]').onclick=()=>run(()=>save(false));$('[data-new]').onclick=()=>run(()=>save(true));
     $('[data-refresh]').onclick=()=>run(async()=>{await list();$('[data-tables]').hidden=false;});
     $('[data-last]').onclick=()=>run(async()=>{
