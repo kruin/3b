@@ -172,7 +172,7 @@
       '<label class="account-shared"><input data-shared type="checkbox"> Dit is een gedeeld apparaat</label><small>Op je eigen apparaat blijf je aangemeld. Op een gedeeld apparaat alleen in dit tabblad.</small>' +
       '<button type="submit">Stuur aanmeldcode</button></form>' +
       '<form data-code-form hidden><label>Code uit je e-mail<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required></label><button type="submit">Aanmelden</button></form>' +
-      '<details><summary>Over bewaren</summary><p>Aanmelden is optioneel en vervangt niets. Je browser houdt de werkende tafel. Met Bewaar online bewaar je die bij je account. Kruin beheert de dienst; andere U zien alleen hun eigen tafels. Geen nieuwsbrief.</p><button type="button" data-download>Download reservekopie (.json)</button></details></div>' +
+      '<details><summary>Over bewaren</summary><p>De demo werkt zonder aanmelding. Voor de cursus meld je je aan. Je browser houdt de werkende tafel. Met Bewaar online bewaar je die bij je account. Kruin beheert de dienst; andere U zien alleen hun eigen tafels. Geen nieuwsbrief.</p><button type="button" data-download>Download reservekopie (.json)</button></details></div>' +
       '<div data-signed-in hidden><p data-identity></p><div data-remember-choice hidden><p>Je oude aanmelding geldt alleen voor dit tabblad.</p><button type="button" data-migrate-remember>Blijf aangemeld op dit apparaat</button><button type="button" data-keep-tab>Alleen dit tabblad</button></div><div data-home>' +
       '<button type="button" data-last><span>Verder met laatste tafel</span><strong data-last-name>Nog geen online tafel</strong></button>' +
       '<div class="account-choices"><button type="button" data-refresh>Tafel kiezen</button><button type="button" data-create>Nieuwe tafel</button></div>' +
@@ -192,7 +192,9 @@
     const dockStyle=document.createElement('style');dockStyle.textContent='#ownTableDock{position:fixed;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom));z-index:2300;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 24px)}#ownTableDock>#openSpoorEditorMain{position:static;flex-shrink:0;margin:0}#openPersonalAccountMain{min-height:48px;padding:10px 14px;border:1px solid #faf8ef;border-radius:8px;background:#faf8ef;color:#173b30;font:700 16px system-ui;box-shadow:0 2px 8px #0003}body:has(dialog[open])>#ownTableDock{display:none!important}#personalAccount summary{min-height:44px;display:flex;align-items:center;cursor:pointer}#personalAccount [data-more]{margin-top:12px}#personalAccount [data-tables]:empty{display:none}[data-personal-account-entry]{min-height:44px;white-space:nowrap}';document.head.append(dockStyle);
     const $ = s => dialog.querySelector(s), status = text => $('[data-status]').textContent = text;
     const suffix=config().url+':'+location.pathname.replace(/index\.html$/,''),bindingKey='3b-account-document-v1:'+suffix;
-    let binding=null,userId=null,email='',busy=false,cooldownUntil=0,cooldownTimer,ownedRows=[];
+    let binding=null,userId=null,email='',busy=false,cooldownUntil=0,cooldownTimer,ownedRows=[],coursePending=null;
+    function continueCourse(){if(!coursePending)return false;const next=coursePending;coursePending=null;dialog.close();dialog.dataset.purpose='tables';$('#personalAccountTitle').textContent='Mijn tafels';next();return true;}
+    window.ThreeBCourseAccess={allowed:()=>Boolean(userId&&client.hasSession()),request(next){coursePending=next;entry.click();},cancel(){coursePending=null;}};
     const prefStore=()=>client.isPersistent()?localStorage:sessionStorage;
     const prefKey=kind=>'3b-account-'+kind+'-v2:'+suffix+':'+userId;
     const readPref=kind=>{try{return JSON.parse(prefStore().getItem(prefKey(kind)));}catch(_){return null;}};
@@ -349,7 +351,7 @@
     };
     $('[data-code-form]').onsubmit=event=>{event.preventDefault();run(async()=>{
       const user=await client.verifyCode(email,$('[name=code]').value.trim(),{remember:!$('[data-shared]').checked});$('[name=code]').value='';showUser(user);
-      status('Aangemeld. Kies laatste, kiezen of nieuw. Er is niets vervangen.');await list();
+      if(continueCourse())return;status('Aangemeld. Kies laatste, kiezen of nieuw. Er is niets vervangen.');await list();
     });};
     const workLabel=()=>{const klk=window.ThreeBKLKCase?.context?.();if(klk){$('[data-resume-work]').textContent='Verder met KLK · '+klk.track+' · '+klk.label;return;}const c=window.ThreeBEditorTask?.context();$('[data-resume-work]').textContent=c?.track?'Verder met '+c.track+' · '+c.label+' · '+c.doneCount+'/'+c.lineCount+' ✓':'Verder met mijn spoor';};
     window.addEventListener('threeb-editor-task',workLabel);window.addEventListener('threeb-klk-context',workLabel);workLabel();
@@ -386,12 +388,14 @@
     $('[data-keep-tab]').onclick=()=>run(async()=>{await client.keepTab();$('[data-remember-choice]').hidden=true;status('De aanmelding blijft alleen in dit tabblad bewaard.');});
     for(const button of dialog.querySelectorAll('[data-download]'))button.onclick=()=>run(async()=>{unchanged();const result=await adapter.download();if(!result?.ok)throw Error(result?.error||'Download niet gelukt.');status('Download aangeboden: '+result.name);});
     $('[data-logout]').onclick=()=>run(async()=>{unbind();try{await client.logout();status('Afgemeld. Je lokale tafel blijft behouden.');}
-      finally{showUser(null);}});
-    $('[data-close]').onclick=()=>dialog.close();dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();});
+      finally{showUser(null);window.dispatchEvent(new Event('threeb-course-signed-out'));}});
+    $('[data-close]').onclick=()=>{coursePending=null;dialog.close();};dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();else coursePending=null;});
     entry.onclick=()=>{
       if(window.hasThreeBSpoorChanges?.()){window.ThreeBVersionSafety?.notify('Bewaar of sluit eerst de wijzigingen in Mijn spoor.');return;}
       return run(async()=>{
-      dialog.showModal();status('');showUser(null);if(client.hasSession()){showUser(await client.identity());await list();}
+      for(const id of ['cleanConfigDialog','demoCourseWelcome'])document.getElementById(id)?.close();
+      dialog.dataset.purpose=coursePending?'course':'tables';$('#personalAccountTitle').textContent=coursePending?'Cursus · aanmelden':'Mijn tafels';
+      if(!dialog.open)dialog.showModal();status('');showUser(null);if(client.hasSession()){showUser(await client.identity());if(continueCourse())return;await list();}
       $('[data-table-name]').value=adapter.payload().tableName || binding?.name || '';
 
     });};
