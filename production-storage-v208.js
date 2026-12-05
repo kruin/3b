@@ -3,11 +3,15 @@
 'use strict';
 window.THREEB_PRODUCTION_TOOLS=true;
 const userCoursePrefix='3b:u-course:',userCourse=new URLSearchParams(location.search).get('uCourse')==='1'&&new URLSearchParams(location.hash.slice(1)).get('owner')==='user';
-const testUser=new URLSearchParams(location.search).get('testUser')==='klk'&&new URLSearchParams(location.hash.slice(1)).get('owner')==='user',testPrefix='3b:u-test-klk:',isolatedUser=userCourse||testUser,selectedPrefix=testUser?testPrefix:userCourse?userCoursePrefix:'';
-window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:selectedPrefix,testUser:testUser?'klk':null});
+const space=window.ThreeBUserSpace,spaceId=space?.id,spaceScope=new URL('.',location.href).pathname;
+const sessionKey='3b-account-session-v2:https://kxeifjlsvzhseddfhucd.supabase.co:'+spaceScope;
+const matchesSpace=()=>{for(const store of [window.sessionStorage,window.localStorage]){try{const session=JSON.parse(store.getItem(sessionKey));if(session?.user?.id)return session.user.id===spaceId;}catch(_){}}return false;};
+const spaceLocked=Boolean(space&&(space.portal||space.invalid||spaceId&&!matchesSpace()));
+const testUser=new URLSearchParams(location.search).get('testUser')==='klk'&&new URLSearchParams(location.hash.slice(1)).get('owner')==='user',testPrefix='3b:u-test-klk:',isolatedUser=userCourse||testUser||Boolean(spaceId),selectedPrefix=testUser?testPrefix:spaceId?'3b:u-space:'+spaceId+':':userCourse?userCoursePrefix:'';
+window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:selectedPrefix,testUser:testUser?'klk':null,spaceId:spaceId||null,spaceLocked});
   function isolated(native) {
     const prefix=selectedPrefix;
-    const keys=()=>Array.from({length:native.length},(_,i)=>native.key(i)).filter(k=>k&&k.startsWith(prefix)&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')));
+    const keys=()=>Array.from({length:native.length},(_,i)=>native.key(i)).filter(k=>k&&k.startsWith(prefix)&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')&&!k.startsWith('3b:u-space:')));
     return Object.freeze({
       get length(){return keys().length;},
       key(i){return keys()[i]?.slice(prefix.length)??null;},
@@ -34,7 +38,9 @@ window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:selectedPrefix,tes
       setItem(k,v){if(!allowed(String(k)))throw Error('Alleen aanmeldopslag is hier beschikbaar.');native.setItem((testUser?testPrefix+'auth:':'')+String(k),String(v));},
       removeItem(k){if(!allowed(String(k)))throw Error('Alleen aanmeldopslag is hier beschikbaar.');native.removeItem((testUser?testPrefix+'auth:':'')+String(k));}
     });
+    window.addEventListener?.('storage',event=>{if(!spaceId||event.key!==sessionKey)return;const who=raw=>{try{return JSON.parse(raw)?.user?.id;}catch(_){return null;}};if(who(event.oldValue)!==who(event.newValue))location.reload();});
+    window.addEventListener?.('threeb-course-signed-out',()=>{if(spaceId)location.reload();});
     window.THREEB_ACCOUNT_STORAGE=Object.freeze({device:authOnly(nativeLocal),tab:authOnly(nativeTab)});
-    for(const name of ['localStorage','sessionStorage'])Object.defineProperty(window,name,{value:isolated(window[name]),configurable:false});
+    for(const name of ['localStorage','sessionStorage'])Object.defineProperty(window,name,{value:spaceLocked?memory():isolated(window[name]),configurable:false});
   }
 })();

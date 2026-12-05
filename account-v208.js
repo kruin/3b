@@ -114,7 +114,8 @@
       return refreshPromise;
     }
     async function db(path, options = {}) {
-      await identity();
+      const user=await identity(),space=window.ThreeBUserSpace;
+      if(space?.invalid||space?.id&&space.id!==user.id)throw Error('Deze persoonlijke ingang hoort bij een ander account. Meld je aan met het juiste e-mailadres.');
       try { return await request('/rest/v1/' + path, {...options,token:session.access_token}); }
       catch (error) { if (error.status === 401) clear();throw error; }
     }
@@ -168,12 +169,12 @@
     dialog.setAttribute('aria-labelledby','personalAccountTitle');
     dialog.innerHTML = '<header><h2 id="personalAccountTitle">Mijn tafels</h2><button type="button" data-close aria-label="Sluiten">×</button></header>' +
       '<div data-login><p>Eenmalig aanmelden met een code uit je e-mail.</p>' +
-      '<form data-email-form><label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" required></label>' +
+      '<button type="button" data-space-switch hidden>Afmelden en ander account gebruiken</button><form data-email-form><label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" required></label>' +
       '<label class="account-shared"><input data-shared type="checkbox"> Dit is een gedeeld apparaat</label><small>Op je eigen apparaat blijf je aangemeld. Op een gedeeld apparaat alleen in dit tabblad.</small>' +
       '<button type="submit">Stuur aanmeldcode</button></form>' +
       '<form data-code-form hidden><label>Code uit je e-mail<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required></label><button type="submit">Aanmelden</button></form>' +
       '<details><summary>Over bewaren</summary><p>De demo werkt zonder aanmelding. Voor de cursus meld je je aan. Je browser houdt de werkende tafel. Met Bewaar online bewaar je die bij je account. Kruin beheert de dienst; andere U zien alleen hun eigen tafels. Geen nieuwsbrief.</p><button type="button" data-download>Download reservekopie (.json)</button></details></div>' +
-      '<div data-signed-in hidden><p data-identity></p><div data-remember-choice hidden><p>Je oude aanmelding geldt alleen voor dit tabblad.</p><button type="button" data-migrate-remember>Blijf aangemeld op dit apparaat</button><button type="button" data-keep-tab>Alleen dit tabblad</button></div><div data-home>' +
+      '<div data-signed-in hidden><p data-identity></p><section data-space-entry hidden><a data-space-link>Mijn persoonlijke ingang openen</a><button type="button" data-space-qr>QR · mijn ingang</button><p data-space-description></p></section><div data-remember-choice hidden><p>Je oude aanmelding geldt alleen voor dit tabblad.</p><button type="button" data-migrate-remember>Blijf aangemeld op dit apparaat</button><button type="button" data-keep-tab>Alleen dit tabblad</button></div><div data-home>' +
       '<button type="button" data-last><span>Verder met laatste tafel</span><strong data-last-name>Nog geen online tafel</strong></button>' +
       '<div class="account-choices"><button type="button" data-refresh>Tafel kiezen</button><button type="button" data-create>Nieuwe tafel</button></div>' +
       '<div data-tables hidden></div><section data-current><h3>Nu op tafel</h3><p data-binding></p>' +
@@ -225,6 +226,12 @@
       return !!editor&&!!header;
     }
     function showUser(user){
+      const space=window.ThreeBUserSpace;
+      if(user&&(space?.invalid||space?.id&&space.id!==user.id)){showUser(null);throw Error('Deze persoonlijke ingang hoort bij een ander account. Meld je aan met het juiste e-mailadres.');}
+      if(user&&(space?.portal||space?.id&&window.THREEB_PRODUCTION_STORAGE?.spaceLocked)){const next=space.root(user.id);if(next===location.href)location.reload();else location.replace(next);return false;}
+      const personalUrl=user?space?.url(user.id):null;$('[data-space-entry]').hidden=!personalUrl;
+      if(personalUrl){$('[data-space-link]').href=personalUrl;$('[data-space-description]').textContent=space.id?'Eigen browserkopie, lesvoortgang en online tafels.':'Deze ingang heeft een afzonderlijke browserkopie. Je bestaande browsertafel blijft hier behouden; online tafels kun je daar zelf openen.';}
+      $('[data-space-switch]').hidden=!space?.id||!client.hasSession();
       $('[data-login]').hidden=!!user;$('[data-signed-in]').hidden=!user;
       $('[data-identity]').textContent=user?'Aangemeld: '+user.email:'';
       userId=user?.id||null;ownedRows=[];$('[data-tables]').replaceChildren();$('[data-tables]').hidden=true;
@@ -237,7 +244,7 @@
           disk?.userId===userId&&disk.localTableId===current?disk:null;
         if(binding){binding.pendingRestore=false;rememberWorking();}
       }
-      $('[data-persist]').hidden=!user||client.isPersistent();$('[data-remember-choice]').hidden=!user||!client.needsRememberChoice();showBinding();showLast();
+      $('[data-persist]').hidden=!user||client.isPersistent();$('[data-remember-choice]').hidden=!user||!client.needsRememberChoice();showBinding();showLast();return true;
     }
     function showBinding(){
       $('[data-binding]').textContent=binding?binding.name+' · online revisie '+binding.revision:
@@ -252,7 +259,7 @@
       if (busy) return;busy = true;
       dialog.querySelectorAll('button').forEach(b => b.disabled = true);
       try { await action(); }
-      catch(error){status(error.message);if(error.accountChanged||!client.hasSession())showUser(null);}
+      catch(error){status(error.message);if(error.accountChanged||!client.hasSession()){showUser(null);if(window.ThreeBUserSpace?.id&&!window.THREEB_PRODUCTION_STORAGE?.spaceLocked)location.reload();}}
       finally { busy = false;dialog.querySelectorAll('button').forEach(b => b.disabled = false);
         $('[data-email-form] button').disabled=Date.now()<cooldownUntil;showLast();}
     }
@@ -350,7 +357,7 @@
         $('[data-code-form]').hidden=false;status('Code aangevraagd. Kijk in je e-mail, ook bij ongewenste mail.');$('[name=code]').focus();});
     };
     $('[data-code-form]').onsubmit=event=>{event.preventDefault();run(async()=>{
-      const user=await client.verifyCode(email,$('[name=code]').value.trim(),{remember:!$('[data-shared]').checked});$('[name=code]').value='';showUser(user);
+      const user=await client.verifyCode(email,$('[name=code]').value.trim(),{remember:!$('[data-shared]').checked});$('[name=code]').value='';if(!showUser(user))return;
       if(continueCourse())return;status('Aangemeld. Kies laatste, kiezen of nieuw. Er is niets vervangen.');await list();
     });};
     const workLabel=()=>{const klk=window.ThreeBKLKCase?.context?.();if(klk){$('[data-resume-work]').textContent='Verder met KLK · '+klk.track+' · '+klk.label;return;}const c=window.ThreeBEditorTask?.context();$('[data-resume-work]').textContent=c?.track?'Verder met '+c.track+' · '+c.label+' · '+c.doneCount+'/'+c.lineCount+' ✓':'Verder met mijn spoor';};
@@ -389,20 +396,22 @@
     for(const button of dialog.querySelectorAll('[data-download]'))button.onclick=()=>run(async()=>{unchanged();const result=await adapter.download();if(!result?.ok)throw Error(result?.error||'Download niet gelukt.');status('Download aangeboden: '+result.name);});
     $('[data-logout]').onclick=()=>run(async()=>{unbind();try{await client.logout();status('Afgemeld. Je lokale tafel blijft behouden.');}
       finally{showUser(null);window.dispatchEvent(new Event('threeb-course-signed-out'));}});
+    $('[data-space-switch]').onclick=()=>run(async()=>{coursePending=null;try{await client.logout();}finally{showUser(null);status('Meld je aan met het e-mailadres van deze persoonlijke ruimte.');window.dispatchEvent(new Event('threeb-course-signed-out'));}});
+    $('[data-space-qr]').onclick=()=>{const target=$('[data-space-link]').href;let qr=document.getElementById('personalSpaceQr');if(!qr){qr=document.createElement('dialog');qr.id='personalSpaceQr';qr.innerHTML='<h2>Mijn persoonlijke ingang</h2><a target="_blank" rel="noopener"><img alt="QR-code naar mijn persoonlijke ingang" style="width:min(300px,70vw);height:auto"></a><p><a data-link></a></p><button type="button">Sluiten</button>';qr.querySelector('button').onclick=()=>qr.close();document.body.append(qr);}qr.querySelector('a').href=target;qr.querySelector('img').src=window.ThreeBMobileView.image(target);qr.querySelector('[data-link]').href=target;qr.querySelector('[data-link]').textContent='Open mijn ingang';qr.showModal();};
     $('[data-close]').onclick=()=>{coursePending=null;dialog.close();};dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();else coursePending=null;});
     entry.onclick=()=>{
       if(window.hasThreeBSpoorChanges?.()){window.ThreeBVersionSafety?.notify('Bewaar of sluit eerst de wijzigingen in Mijn spoor.');return;}
       return run(async()=>{
       for(const id of ['cleanConfigDialog','demoCourseWelcome'])document.getElementById(id)?.close();
-      dialog.dataset.purpose=coursePending?'course':'tables';$('#personalAccountTitle').textContent=coursePending?'Cursus · aanmelden':'Mijn tafels';
-      if(!dialog.open)dialog.showModal();status('');showUser(null);if(client.hasSession()){showUser(await client.identity());if(continueCourse())return;await list();}
+      dialog.dataset.purpose=coursePending?'course':'tables';$('#personalAccountTitle').textContent=coursePending?'Cursus · aanmelden':window.ThreeBUserSpace&&(window.ThreeBUserSpace.id||window.ThreeBUserSpace.portal)?'Mijn ruimte':'Mijn tafels';
+      if(!dialog.open)dialog.showModal();status('');showUser(null);if(client.hasSession()){if(!showUser(await client.identity()))return;if(continueCourse())return;await list();}
       $('[data-table-name]').value=adapter.payload().tableName || binding?.name || '';
 
     });};
     window.openThreeBPersonalAccount=()=>entry.click();
     const ready=()=>{
       if(!mountEntries()){const observer=new MutationObserver(()=>{if(mountEntries())observer.disconnect();});observer.observe(document.body,{childList:true,subtree:true});}
-      if(new URLSearchParams(location.search).get('online')==='1')requestAnimationFrame(()=>{
+      if(new URLSearchParams(location.search).get('online')==='1'||window.ThreeBUserSpace&&(window.ThreeBUserSpace.id||window.ThreeBUserSpace.portal||window.ThreeBUserSpace.invalid)&&!new URLSearchParams(location.search).has('cursus'))requestAnimationFrame(()=>{
         for(const [id,close]of [['meetbasisIntro','closeFoundation'],['meetsysteemIntro','closeMeetIntro'],['lklLesson1','closeLklLesson']])if(document.getElementById(id)?.open)document.getElementById(close)?.click();
         entry.click();
       });
