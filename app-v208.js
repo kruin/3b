@@ -208,11 +208,11 @@
  }
   function ensureTableFilesUi(){
     const box=document.createElement("section");box.className="table-file-tools";
-    box.innerHTML='<strong>Mijn tafel</strong><label>Tafelnaam (optioneel)<input id="tableFileName" type="text" maxlength="120" placeholder="Tafel 7 · vanaf de bar" aria-describedby="tableDirectionHelp"></label><p id="tableDirectionHelp">Dezelfde tafel kan per speelrichting een eigen tafelbestand krijgen: bijvoorbeeld Tafel 7 · vanaf de bar en Tafel 7 · naar de bar. Alleen hernoemen maakt geen kopie: bewaar beide bestanden afzonderlijk. West/Oost-metingen blijven binnen ieder bestand apart.</p><label>Kruinbasis<select id="tableBasisSelect"></select></label><button id="chooseTableBasis" type="button">Gebruik deze basis</button><button id="downloadTableFile" type="button">Download reservekopie (.json)</button><label class="file-button">Terugladen<input id="importTableFile" type="file" accept=".json"></label><button id="openTableBackups" type="button">Reservekopieën</button><p id="tableFileStatus" role="status"></p>';
+    box.innerHTML='<strong>Mijn tafel</strong><label>Tafelnaam (optioneel)<input id="tableFileName" type="text" maxlength="120" placeholder="Tafel 7 · vanaf de bar" aria-describedby="tableDirectionHelp"></label><p id="tableDirectionHelp">Dezelfde tafel kan per speelrichting een eigen tafelbestand krijgen: bijvoorbeeld Tafel 7 · vanaf de bar en Tafel 7 · naar de bar. Alleen hernoemen maakt geen kopie: bewaar beide bestanden afzonderlijk. West/Oost-metingen blijven binnen ieder bestand apart.</p><label>Kruinbasis<select id="tableBasisSelect"></select></label><button id="chooseTableBasis" type="button">Gebruik deze basis</button><button id="downloadTableFile" type="button">Download JSON</button><label class="file-button">Open JSON<input id="importTableFile" type="file" accept=".json"></label><button id="openTableBackups" type="button">Reservekopieën</button><p id="tableFileStatus" role="status"></p>';
     $("menuSettings").querySelector(".menu-settings-grid").append(box);
     $("tableFileName").oninput=()=>{state.tableName=$("tableFileName").value;save();};
     $("downloadTableFile").onclick=downloadTableFile;
-    $("importTableFile").onchange=importTableFile;$("openTableBackups").onclick=()=>window.ThreeBVersionSafety.showBackups().catch(error=>$("tableFileStatus").textContent=error.message);
+    $("importTableFile").onchange=importTableFile;$("openTableBackups").hidden=!PRIVATE_OWNER;$("openTableBackups").onclick=()=>window.ThreeBVersionSafety.showBackups().catch(error=>$("tableFileStatus").textContent=error.message);
     $("chooseTableBasis").onclick=chooseTableBasis;
   }
   function fillTableBasis(){
@@ -263,8 +263,8 @@
     if(window.hasThreeBSpoorChanges?.()||tableFilePayload().state.fileVersionData?.dataRevision!==revision)throw Error("Je tafel is ondertussen gewijzigd. Niets vervangen; probeer opnieuw.");
     const restored=copy(payload.state);restored.basis=copy(payload.basis);restored.tableName=payload.tableName;restored.localTableId=crypto.randomUUID();
     personalTableSwitching=true;
-    try{localStorage.setItem(KEY,JSON.stringify(restored));if(window.ThreeBWorkingCopy?.enabled&&!await window.ThreeBWorkingCopy.flush())throw Error("De tafel kon niet op dit apparaat worden bewaard. De vorige reservekopie is behouden.");}catch(error){personalTableSwitching=false;throw error;}
-    let notice="Tafel geladen uit "+source+". Reservekopie van je vorige tafel: "+backup.name+". Via Mijn tafel → Reservekopieën kun je die downloaden.";
+    try{localStorage.setItem(KEY,JSON.stringify(restored));if(window.ThreeBWorkingCopy?.enabled&&!await window.ThreeBWorkingCopy.flush())throw Error("De tafel kon niet op dit apparaat worden bewaard. Je eerdere gegevens zijn behouden.");}catch(error){personalTableSwitching=false;throw error;}
+    let notice="Tafel geopend uit "+source+".";
     try{window.dispatchEvent(new Event("threeb-personal-table-replaced"));afterBackup?.();}
     catch(_){notice+=" De online koppeling kon niet worden onthouden; kies zo nodig de tafel opnieuw via Mijn tafels.";}
     try{sessionStorage.setItem("3b-json-import-notice",notice);}catch(_){}
@@ -281,9 +281,9 @@
     if(window.ThreeBDatabaseWorkspace?.required){$("tableFileStatus").textContent="De geopende SQLite-database is de bron.";return;}
     const id=$("tableBasisSelect").value;if(id===state.basis.id)return;
     const selected=(window.THREEB_BASES||[]).find(item=>item.id===id);if(!selected)return;
-    if(!confirm("Andere meetbasis kiezen? Je huidige tafel wordt vervangen. Eerst bewaren we automatisch een lokale reservekopie. Doorgaan?")){fillTableBasis();return;}
+    if(!confirm("Andere meetbasis kiezen? Je huidige tafel wordt vervangen. Download eerst JSON als je die apart wilt bewaren. Doorgaan?")){fillTableBasis();return;}
     // Een nieuwe basis start met een nieuwe configuratie, zodat oude afwijkingen niet stilzwijgend meegaan.
-    try{const backup=await window.ThreeBVersionSafety.archive(tableFilePayload(),"voor-basiswissel");sessionStorage.setItem("3b-json-import-notice","Meetbasis gewijzigd. Reservekopie vorige tafel: "+backup.name+".");localStorage.removeItem(KEY);if(window.ThreeBWorkingCopy?.enabled&&!await window.ThreeBWorkingCopy.flush())throw Error("De nieuwe basis kon niet veilig worden klaargezet.");sessionStorage.setItem("3b-next-basis",JSON.stringify({basis:selected,tableName:state.tableName||""}));window.dispatchEvent(new Event("threeb-personal-table-replaced"));location.reload();}catch(error){$("tableFileStatus").textContent=error.message;}
+    try{const backup=await window.ThreeBVersionSafety.archive(tableFilePayload(),"voor-basiswissel");sessionStorage.setItem("3b-json-import-notice","Meetbasis gewijzigd.");localStorage.removeItem(KEY);if(window.ThreeBWorkingCopy?.enabled&&!await window.ThreeBWorkingCopy.flush())throw Error("De nieuwe basis kon niet veilig worden klaargezet.");sessionStorage.setItem("3b-next-basis",JSON.stringify({basis:selected,tableName:state.tableName||""}));window.dispatchEvent(new Event("threeb-personal-table-replaced"));location.reload();}catch(error){$("tableFileStatus").textContent=error.message;}
   }
   function courseTable(){return ["groot","klein"].includes(ui.courseTable)?ui.courseTable:ui.editTable;}
   function courseTargetPoint(table,position){const line=data(table)[position.line||"romp"],a=bandBall(line.from,line.to,table,C.ballDiameterMm/20),b=bandBall(line.to,line.from,table,C.ballDiameterMm/20),fraction=Math.max(0,Math.min(1,Number(position.fraction)||.5));return{x:a.x+(b.x-a.x)*fraction,y:a.y+(b.y-a.y)*fraction};}

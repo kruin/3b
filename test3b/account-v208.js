@@ -73,7 +73,7 @@
       try { data = text ? JSON.parse(text) : null; } catch (_) { throw Error('Onleesbaar antwoord van online opslag.'); }
       if (!response.ok) {
         const conflict = data?.code === '40001';
-        const error = Error(conflict ? 'Nieuwere online versie: niets overschreven. Open die versie of bewaar als nieuwe tafel.' :
+        const error = Error(conflict ? 'Deze tafel is online bijgewerkt. Open de online tafel of bewaar je werkkopie als een nieuwe tafel.' :
           response.status === 429 ? 'Te veel aanmeldpogingen. Wacht even en probeer opnieuw.' :
           /email_address_not_authorized/.test(data?.code || '') ? 'E-mailverzending is nog niet ingericht voor dit adres.' :
           /otp_expired|otp_disabled/.test(data?.code || '') ? 'De code is ongeldig of verlopen. Vraag een nieuwe code aan.' :
@@ -168,13 +168,13 @@
     const dialog = document.createElement('dialog');dialog.id = 'personalAccount';
     dialog.setAttribute('aria-labelledby','personalAccountTitle');
     dialog.innerHTML = '<header><h2 id="personalAccountTitle">Mijn tafels</h2><button type="button" data-close aria-label="Sluiten">×</button></header>' +
-      '<section data-save-help><p><strong>Aanmelden bewaart je metingen niet automatisch.</strong> Kies in Mijn tafels zelf <strong>Bewaar online</strong> en wacht op de bevestiging <strong>Online bewaard</strong>.</p><a href="doc/bewaren.html?v=v208-r192" target="_blank" rel="noopener">Waar staan mijn gegevens? · bewaren en terugvinden</a></section><p data-save-state role="status"></p>' +
+      '<section data-save-help><p><strong>Aanmelden bewaart je metingen niet automatisch.</strong> Kies in Mijn tafels zelf <strong>Bewaar online</strong> en wacht op de bevestiging <strong>Online bewaard</strong>.</p><a href="doc/bewaren.html?v=v208-r193" target="_blank" rel="noopener">Waar staan mijn gegevens? · bewaren en terugvinden</a></section><p data-save-state role="status"></p>' +
       '<div data-login><p>Eenmalig aanmelden met een code uit je e-mail.</p>' +
       '<button type="button" data-space-switch hidden>Afmelden en ander account gebruiken</button><form data-email-form><label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" required></label>' +
       '<label class="account-shared"><input data-shared type="checkbox"> Dit is een gedeeld apparaat</label><small>Op je eigen apparaat blijf je aangemeld. Op een gedeeld apparaat alleen in dit tabblad.</small>' +
       '<button type="submit">Stuur aanmeldcode</button></form>' +
       '<form data-code-form hidden><label>Code uit je e-mail<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required></label><button type="submit">Aanmelden</button></form>' +
-      '<details><summary>Over bewaren</summary><p>De demo werkt zonder aanmelding. Voor de cursus meld je je aan. Kruin beheert de dienst; andere U zien alleen hun eigen tafels. Geen nieuwsbrief.</p><button type="button" data-download>Download reservekopie (.json)</button></details></div>' +
+      '<details><summary>Over bewaren</summary><p>De demo werkt zonder aanmelding. Voor de cursus meld je je aan. Kruin beheert de dienst; andere U zien alleen hun eigen tafels. Geen nieuwsbrief.</p><button type="button" data-download>Download JSON</button><button type="button" data-import>Open JSON</button></details></div>' +
       '<div data-signed-in hidden><p data-identity></p><section data-space-entry hidden><a data-space-link>Mijn persoonlijke ingang openen</a><button type="button" data-space-qr>QR · mijn ingang</button><p data-space-description></p></section><div data-remember-choice hidden><p>Je aanmelding geldt nu alleen voor dit tabblad.</p><button type="button" data-migrate-remember>Blijf aangemeld op dit apparaat</button><button type="button" data-keep-tab>Alleen dit tabblad</button></div><div data-home>' +
       '<button type="button" data-last><span>Verder met laatste tafel</span><strong data-last-name>Nog geen online tafel</strong></button>' +
       '<div class="account-choices"><button type="button" data-refresh>Tafel kiezen</button><button type="button" data-create>Nieuwe tafel</button></div>' +
@@ -183,10 +183,10 @@
       '<form data-create-form hidden><h3>Nieuwe tafel</h3><label>Naam<input data-new-name maxlength="120" required></label>' +
       '<label>Begin met<select data-new-source><option value="kruin">Kruins tafel</option><option value="browser">Huidige tafel · browserkopie</option></select></label>' +
       '<label data-new-size-label>Grootte<select data-new-size><option value="klein">Klein</option><option value="groot">Groot</option></select></label>' +
-      '<p data-new-source-note>Kruin-basis, zonder eigen metingen.</p><p>Je huidige browsertafel krijgt eerst een reservekopie. De brontafel blijft behouden.</p><button type="submit">Maak nieuwe tafel</button><button type="button" data-create-cancel>Terug</button></form>' +
+      '<p data-new-source-note>Kruin-basis, zonder eigen metingen.</p><p>De nieuwe tafel vervangt je huidige werkkopie. Download eerst JSON als je die apart wilt bewaren.</p><button type="submit">Maak nieuwe tafel</button><button type="button" data-create-cancel>Terug</button></form>' +
       '<details data-more><summary>Meer opties</summary><button type="button" data-new>Bewaar huidige tafel als nieuwe kopie</button><button type="button" data-persist hidden>Blijf aangemeld op dit apparaat</button>' +
-      '<button type="button" data-logout>Afmelden</button><button type="button" data-download>Download reservekopie (.json)</button>' +
-      '<p>Afmelden wist je browsertafel niet. Iedere online bewaaractie houdt de vorige revisie vast. Download belangrijke tafels ook als JSON.</p></details></div>' +
+      '<button type="button" data-logout>Afmelden</button><button type="button" data-download>Download JSON</button><button type="button" data-import>Open JSON</button>' +
+      '<p>Afmelden wist je browsertafel niet. Download je tafel als JSON als je ook een eigen bestand wilt.</p></details></div>' +
       '<p role="status" aria-live="polite" data-status></p><button type="button" data-course-retry hidden>Probeer cursus opnieuw</button>';
     const style = document.createElement('style');style.textContent = '#personalAccount{box-sizing:border-box;width:min(600px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;background:#faf8ef;color:#173b30;border:2px solid #176f4f;border-radius:12px;padding:16px;font:16px system-ui}#personalAccount::backdrop{background:#0008}#personalAccount header{display:flex;justify-content:space-between;align-items:center}#personalAccount h2{font-size:22px}#personalAccount label{display:grid;gap:4px;margin:12px 0}#personalAccount input{box-sizing:border-box;max-width:100%;min-height:44px;font:inherit}#personalAccount button{min-height:44px;font:inherit;margin:4px;padding:8px 12px}#personalAccount section{border-top:1px solid #aab;padding:10px 0}#personalAccount [data-status]{overflow-wrap:anywhere}#personalAccount [hidden]{display:none!important}';
     style.textContent+='#personalAccount .account-shared{display:flex;align-items:center;gap:8px;min-height:44px}#personalAccount .account-shared input{width:22px;min-height:22px;height:22px}#personalAccount [data-last]{display:grid;text-align:left;width:100%;background:#176f4f;color:white}#personalAccount [data-last] strong{font-size:20px;overflow-wrap:anywhere;min-width:0}#personalAccount [data-binding],#personalAccount [data-tables] p{overflow-wrap:anywhere}#personalAccount select{font:inherit;min-height:44px;max-width:100%;width:100%;min-width:0;box-sizing:border-box}#personalAccount [data-identity]{font-size:14px;overflow-wrap:anywhere}#personalAccount h3{font-size:18px;margin:8px 0}#personalAccount .account-choices{display:flex;gap:4px;flex-wrap:wrap}';
@@ -251,10 +251,10 @@
       }
       $('[data-persist]').hidden=!user||client.isPersistent();$('[data-remember-choice]').hidden=!user||!client.needsRememberChoice();showBinding();showLast();return true;
     }
-    function renderSaveState(){const el=$('[data-save-state]');if(!el)return;el.textContent=savedHere&&binding?'Online bewaard · '+binding.name+' · revisie '+binding.revision+'. Bewaar opnieuw na wijzigingen.':navigator.onLine===false?'Offline. Bewaar nieuwe metingen als JSON. Online bewaren kan weer met verbinding; wijzigingen worden niet automatisch verzonden.':window.ThreeBStoragePressure?.active?'Browseropslag vol. Bewaar je tafel online of download JSON vóór je dit tabblad sluit.':'Je werkt op dit apparaat. Kies Bewaar online voor een eigen online kopie; opnieuw na wijzigingen.';}
+    function renderSaveState(){const el=$('[data-save-state]');if(!el)return;el.textContent=savedHere&&binding?'Online bewaard · '+binding.name+'. Bewaar opnieuw na wijzigingen.':navigator.onLine===false?'Offline. Bewaar nieuwe metingen als JSON. Online bewaren kan weer met verbinding; wijzigingen worden niet automatisch verzonden.':window.ThreeBStoragePressure?.active?'Browseropslag vol. Bewaar je tafel online of download JSON vóór je dit tabblad sluit.':'Je werkt op dit apparaat. Kies Bewaar online voor een eigen online kopie; opnieuw na wijzigingen.';}
     function showBinding(){
       renderSaveState();
-      $('[data-binding]').textContent=binding?binding.name+' · online revisie '+binding.revision:
+      $('[data-binding]').textContent=binding?binding.name:
         'Deze browsertafel is nog niet online gekoppeld.';
     }
     function lastRow(){const last=readPref('last');return ownedRows.find(r=>r.id===last?.id)||ownedRows.find(r=>r.id===binding?.id)||ownedRows[0]||null;}
@@ -274,34 +274,28 @@
       if (bytes(payload) > MAX_BYTES) throw Error('Tafelbestand is te groot.');
       return window.ThreeBFiles.decode(new TextEncoder().encode(JSON.stringify(payload)).buffer,'online.json');
     }
-    function download(payload, revision) {
-      const a = document.createElement('a'), url = URL.createObjectURL(new Blob([JSON.stringify(payload,null,2)+'\n'],{type:'application/json'}));
-      a.href = url;a.download = window.ThreeBVersionSafety.filename(payload,'json','online-revisie-'+revision);
-      a.click();setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
     async function save(asNew) {
-      unchanged();if(navigator.onLine===false)throw Error('Je bent offline. Download tijdelijk een JSON-reservekopie. Kies zelf Bewaar online zodra je weer verbinding hebt.');const local = adapter.payload(), name = $('[data-table-name]').value.trim();
+      unchanged();if(navigator.onLine===false)throw Error('Je bent offline. Download tijdelijk een JSON-bestand. Kies zelf Bewaar online zodra je weer verbinding hebt.');const local = adapter.payload(), name = $('[data-table-name]').value.trim();
       if (!name) throw Error('Geef deze tafel eerst een naam.');
       local.tableName = name;const payload = JSON.parse(await window.ThreeBFiles.encode(local,'json'));
       const target = asNew ? null : binding;
       if (target) {
         const remote = await client.read(target.id);
-        if (remote.revision !== target.revision) throw Error('Nieuwere online versie: niets overschreven. Open die versie of bewaar als nieuwe tafel.');
+        if (remote.revision !== target.revision) throw Error('Deze tafel is online bijgewerkt. Open de online tafel of bewaar je werkkopie als een nieuwe tafel.');
         const old = await decode(remote.payload);
-        const check = window.ThreeBVersionSafety.assess(old,payload);
-        if (!confirm(['Online vervangen: '+target.name+' · revisie '+target.revision,
-          ...check.warnings,'De vorige online versie blijft als reservekopie bewaard. Doorgaan?'].join('\n'))) return;
-      } else if (!confirm('Bewaar '+name+' als nieuwe privétafel bij dit account?')) return;
+        const check = window.ThreeBVersionSafety.assess(payload,old);
+        if (check.warnings.length&&!confirm(['Online tafel bijwerken: '+target.name,...check.warnings,'Doorgaan?'].join('\n'))) return;
+      }
       unchanged();
       const result = await client.save(target?.id || null,target?.revision || 0,payload);
       bind({id:result.id,revision:result.revision,name:result.name});
       window.ThreeBWorkingCopy?.markOnline(payload.state?.fileVersionData?.signature);savedHere=true;renderSaveState();
-      const savedMessage='Online bewaard · '+result.name+' · revisie '+result.revision+'. Je browserkopie is behouden.';
+      const savedMessage='Online bewaard · '+result.name+'.';
       status(savedMessage);try{await list();}catch(_){status(savedMessage+' De lijst kon nog niet worden vernieuwd.');}
     }
     async function openTable(row){
       unchanged();const doc=await client.read(row.id),payload=await decode(doc.payload);
-      await adapter.restore(payload,'online '+doc.name+' · revisie '+doc.revision,()=>{
+      await adapter.restore(payload,'online '+doc.name,()=>{
         bind({id:doc.id,revision:doc.revision,name:doc.name},true);
       });
     }
@@ -311,16 +305,10 @@
       for(const row of ownedRows){
         const section=document.createElement('section'),text=document.createElement('p');
         section.dataset.tableId=row.id;
-        text.textContent=row.name+' · revisie '+row.revision+' · '+new Date(row.updated_at).toLocaleString('nl-NL',{timeZone:'Europe/Amsterdam'})+' (NL)';section.append(text);
+        text.textContent=row.name+' · '+new Date(row.updated_at).toLocaleString('nl-NL',{timeZone:'Europe/Amsterdam'})+' (NL)';section.append(text);
         const button=(label,action)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>run(action);section.append(b);};
         button('Open deze tafel',()=>openTable(row));
-        button('Reservekopieën',async()=>{
-          const records=await client.history(row.id),versions=document.createElement('div');section.querySelector('[data-versions]')?.remove();versions.dataset.versions='';
-          for(const record of records){
-            const b=document.createElement('button');b.type='button';b.textContent='Download revisie '+record.revision+' · '+new Date(record.saved_at).toLocaleString('nl-NL',{timeZone:'Europe/Amsterdam'});
-            b.onclick=()=>run(async()=>{const v=await client.version(row.id,record.revision);download(await decode(v.payload),record.revision);status('Download aangeboden. Bewaar het JSON-bestand.');});versions.append(b);
-          }section.append(versions);
-        });target.append(section);
+        target.append(section);
       }
     }
     async function createTable(){
@@ -338,9 +326,9 @@
         }else{
           const selected=ownedRows.find(row=>row.id===source);if(!selected)throw Error('Kies een eigen tafel als beginpunt.');
           const doc=await client.read(selected.id);original=await decode(doc.payload);
-          description=doc.name+' · online revisie '+doc.revision;
+          description=doc.name;
           origin={kind:'online',tableId:doc.id,name:doc.name,revision:doc.revision,dataRevision:original.dataRevision||original.state.fileVersionData?.dataRevision};
-          if(doc.revision!==selected.revision)warnings.push('De brontafel is bijgewerkt: de nieuwste online revisie '+doc.revision+' wordt gekopieerd.');
+          if(doc.revision!==selected.revision)warnings.push('De brontafel is bijgewerkt. De huidige online tafel wordt gekopieerd.');
         }
         warnings.push(...window.ThreeBVersionSafety.assess(original,adapter.payload()).warnings);
         draft=JSON.parse(JSON.stringify(original));const now=new Date().toISOString();
@@ -351,7 +339,7 @@
         draft.provenance={...draft.provenance,forkedFrom:draft.state.personalTableOrigin};
         delete draft.integrity;delete draft.dataRevision;
       }
-      if(!confirm(['Nieuwe tafel '+name+' beginnen met '+description+'?',...warnings,'De brontafel blijft behouden. De huidige browsertafel krijgt eerst een reservekopie.'].join('\n')))return;
+      if(!confirm(['Nieuwe tafel '+name+' beginnen met '+description+'?',...warnings,'De brontafel blijft behouden. Je huidige werkkopie wordt vervangen.'].join('\n')))return;
       unchanged();const payload=JSON.parse(await window.ThreeBFiles.encode(draft,'json'));
       const doc=await client.save(null,0,payload);
       try{
@@ -376,20 +364,20 @@
     $('[data-last]').onclick=()=>run(async()=>{
       unchanged();const row=lastRow();if(!row)return;
       if(binding?.id===row.id){
-        if(row.revision!==binding.revision){status('Er is een nieuwere online revisie. Je browsertafel is behouden. Kies via Tafel kiezen welke versie je wilt openen.');$('[data-tables]').hidden=false;return;}
+        if(row.revision!==binding.revision){status('Deze tafel is online bijgewerkt. Je werkkopie is behouden. Open de online tafel via Tafel kiezen.');$('[data-tables]').hidden=false;return;}
         rememberLast(row);dialog.close();
       }else await openTable(row);
     });
     function showNewSource(){
       const source=$('[data-new-source]').value;
       $('[data-new-size-label]').hidden=source!=='kruin';
-      $('[data-new-source-note]').textContent=source==='kruin'?'Kruin-basis, zonder eigen metingen.':source==='browser'?'Grootte, metingen en instellingen uit je huidige browsertafel gaan mee.':'Grootte, metingen en instellingen uit de nieuwste online revisie gaan mee. Edits die alleen in de browser staan gaan niet mee.';
+      $('[data-new-source-note]').textContent=source==='kruin'?'Kruin-basis, zonder eigen metingen.':source==='browser'?'Grootte, metingen en instellingen uit je huidige browsertafel gaan mee.':'Grootte, metingen en instellingen uit de online tafel gaan mee. Edits die alleen in de browser staan gaan niet mee.';
     }
     $('[data-new-source]').onchange=showNewSource;
     $('[data-create]').onclick=()=>run(async()=>{
       unchanged();await list();
       const sources=$('[data-new-source]');sources.replaceChildren();
-      for(const [value,label]of [['kruin','Kruins tafel'],['browser','Eigen · huidige browsertafel'],...ownedRows.map(row=>[row.id,'Eigen · '+row.name+' · online revisie '+row.revision])]){
+      for(const [value,label]of [['kruin','Kruins tafel'],['browser','Eigen · huidige browsertafel'],...ownedRows.map(row=>[row.id,'Eigen · '+row.name])]){
         const option=document.createElement('option');option.value=value;option.textContent=label;sources.append(option);
       }
       $('[data-home]').hidden=true;$('[data-create-form]').hidden=false;
@@ -401,6 +389,7 @@
     const keepOnDevice=()=>run(async()=>{const kept=await client.persist();if(!kept){status('Browseropslag vol: je aanmelding blijft alleen in dit tabblad.');return;}rememberWorking();const row=binding||lastRow();if(row)rememberLast(row);$('[data-persist]').hidden=true;$('[data-remember-choice]').hidden=true;status('Je blijft op dit apparaat aangemeld. Afmelden kan via Meer opties.');});
     $('[data-persist]').onclick=keepOnDevice;$('[data-migrate-remember]').onclick=keepOnDevice;
     $('[data-keep-tab]').onclick=()=>run(async()=>{await client.keepTab();$('[data-remember-choice]').hidden=true;status('De aanmelding blijft alleen in dit tabblad bewaard.');});
+    for(const button of dialog.querySelectorAll('[data-import]'))button.onclick=()=>run(async()=>{unchanged();const input=document.getElementById('importTableFile');if(!input)throw Error('Open JSON is nog niet beschikbaar.');input.click();});
     for(const button of dialog.querySelectorAll('[data-download]'))button.onclick=()=>run(async()=>{unchanged();const result=await adapter.download();if(!result?.ok)throw Error(result?.error||'Download niet gelukt.');status('Download aangeboden: '+result.name);});
     $('[data-logout]').onclick=()=>run(async()=>{unbind();try{await client.logout();status('Afgemeld. Je lokale tafel blijft behouden.');}
       finally{showUser(null);window.dispatchEvent(new Event('threeb-course-signed-out'));}});
