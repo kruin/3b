@@ -1,0 +1,23 @@
+/* Quota fallback: keep persisted bytes untouched, buffer changes for this page, warn visibly. */
+(() => {
+ 'use strict';
+ const stores=[],version='v208-r190',kruin=new URLSearchParams(location.hash.slice(1)).get('owner')==='kruin';let notice,scheduled=false;
+ const quota=e=>e?.name==='QuotaExceededError'||e?.code===22||e?.code===1014;
+ const active=()=>stores.some(s=>s.pending.size>0);
+ function place(){scheduled=false;if(!active()){notice?.remove();const status=document.getElementById('saveState');if(status?.textContent==='Alleen in dit tabblad · browseropslag vol')status.textContent='Browserkopie bewaard';return;}if(!document.body)return;
+  if(!notice){notice=document.createElement('aside');notice.id='storagePressureNotice';notice.setAttribute('role','status');notice.innerHTML='<strong>Browseropslag vol</strong><p>Nieuwe wijzigingen staan voorlopig alleen in dit tabblad. Sluit of herlaad het niet voordat je jouw tafel als JSON hebt gedownload of online hebt bewaard. Bestaande browserkopieën zijn niet gewist.</p><nav><button type="button" data-quota-download>Download mijn tafel (.json)</button><button type="button" data-quota-retry>Opslag opnieuw proberen</button></nav><p data-quota-status></p>';notice.querySelector('[data-quota-download]').onclick=()=>{const b=document.getElementById('downloadTableFile');if(b)b.click();else notice.querySelector('[data-quota-status]').textContent='De tafel is nog niet beschikbaar om te downloaden. Houd dit tabblad open.';};notice.querySelector('[data-quota-retry]').onclick=()=>{retry();if(active())notice.querySelector('[data-quota-status]').textContent='Nog onvoldoende browserruimte. Download je tafel of bewaar online.';};}
+  const target=document.activeElement?.closest('dialog[open]')||[...document.querySelectorAll('dialog[open]')].at(-1)||document.body;if(notice.parentElement!==target)target.prepend(notice);
+  const status=document.getElementById('saveState');if(status&&status.textContent!=='Alleen in dit tabblad · browseropslag vol')status.textContent='Alleen in dit tabblad · browseropslag vol';
+ }
+ function queue(){if(scheduled)return;scheduled=true;if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>requestAnimationFrame(place),{once:true});else requestAnimationFrame(place);}
+ function wrap(native,{kind,prefix}={}){
+  if(kruin||kind!=='localStorage')return native;
+  const pending=new Map(),store={native,pending,prefix};stores.push(store);
+  const keys=()=>{const result=new Set(Array.from({length:native.length},(_,i)=>native.key(i)).filter(Boolean));for(const [k,v]of pending)if(v===null)result.delete(k);else result.add(k);return [...result];};
+  return Object.freeze({get length(){return keys().length;},key(i){return keys()[i]??null;},getItem(k){k=String(k);return pending.has(k)?pending.get(k):native.getItem(k);},setItem(k,v){k=String(k);v=String(v);if(pending.size){pending.set(k,v);queue();return;}try{native.setItem(k,v);}catch(e){if(!quota(e))throw e;pending.set(k,v);queue();}},removeItem(k){k=String(k);if(pending.size){pending.set(k,null);queue();}else native.removeItem(k);},clear(){if(pending.size){for(const k of keys())pending.set(k,null);queue();}else native.clear();}});
+ }
+ function retry(){for(const s of stores){const entries=[...s.pending].sort((a,b)=>Number(b[0].endsWith('3b-canonical-west-v2'))-Number(a[0].endsWith('3b-canonical-west-v2')));for(const [k,v]of entries){try{if(v===null)s.native.removeItem(k);else s.native.setItem(k,v);s.pending.delete(k);}catch(e){if(!quota(e))throw e;break;}}}queue();window.dispatchEvent(new Event('threeb-storage-pressure'));return !active();}
+ window.ThreeBQuotaStorage=Object.freeze({wrap});window.ThreeBStoragePressure=Object.freeze({get active(){return active();},get pendingCount(){return stores.reduce((n,s)=>n+s.pending.size,0);},retry,isQuota:quota});
+ const start=()=>{new MutationObserver(()=>{if(active())queue();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['open']});};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ const style=document.createElement('style');style.textContent='body #storagePressureNotice{display:block!important;box-sizing:border-box;background:#fff3d4;color:#173b30;border:2px solid #a87a22;border-radius:8px;padding:10px 12px;margin:8px;font:15px/1.4 system-ui;text-align:left;position:relative;z-index:2147483000}#storagePressureNotice p{margin:6px 0!important}#storagePressureNotice nav{display:flex;gap:6px;flex-wrap:wrap}#storagePressureNotice button{font:inherit;min-height:44px;padding:7px 10px;border:1px solid #78988b;border-radius:6px;background:white;color:#173b30}';document.head.append(style);
+})();

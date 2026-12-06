@@ -43,7 +43,7 @@
       const current=stored();
       if(!current||session&&(current.value.refresh_token===session.refresh_token||current.value.access_token===session.access_token)){
         stores.tab.removeItem(key);stores.tab.removeItem(oldKey);knownId=null;
-        if(!fixedStorage){stores.device.removeItem(key);stores.device.setItem(marker,'1');}
+        if(!fixedStorage){stores.device.removeItem(key);try{stores.device.setItem(marker,'1');}catch(error){if(!window.ThreeBStoragePressure?.isQuota(error))throw error;}}
       }
       session=null;ready=false;
     }
@@ -53,10 +53,10 @@
         expires_at:s.expires_at||Math.floor(Date.now()/1000)+Number(s.expires_in||3600),
         user:{id:s.user.id,email:s.user.email}};
       if(keepChoice)saved.rememberChoicePending=true;
-      const nextMode=fixedStorage?'tab':selectedMode;
-      stores[nextMode].setItem(key,JSON.stringify(saved));
+      let nextMode=fixedStorage?'tab':selectedMode;
+      try{stores[nextMode].setItem(key,JSON.stringify(saved));}catch(error){if(nextMode!=='device'||!window.ThreeBStoragePressure?.isQuota(error))throw error;nextMode='tab';saved.rememberChoicePending=true;stores.tab.setItem(key,JSON.stringify(saved));}
       if(!fixedStorage)stores[nextMode==='device'?'tab':'device'].removeItem(key);
-      stores.tab.removeItem(oldKey);if(!fixedStorage)stores.device.setItem(marker,'1');session=saved;mode=nextMode;knownId=saved.user.id;ready=true;
+      stores.tab.removeItem(oldKey);if(!fixedStorage)try{stores.device.setItem(marker,'1');}catch(error){if(!window.ThreeBStoragePressure?.isQuota(error))throw error;}session=saved;mode=nextMode;knownId=saved.user.id;ready=true;
     }
     async function request(path, {method = 'GET', body, token} = {}) {
       const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 20000);
@@ -124,7 +124,7 @@
       async verifyCode(email,token,options={}){remember(await request('/auth/v1/verify',
         {method:'POST',body:{email,token,type:'email'}}),options.remember===false?'tab':'device');return {...session.user};},
       isPersistent:()=>!fixedStorage&&mode==='device'&&!!session,
-      async persist(){await identity();remember(session,'device');},
+      async persist(){await identity();remember(session,'device');return mode==='device';},
       async keepTab(){await identity();remember(session,'tab');},
       needsRememberChoice:()=>!!session?.rememberChoicePending,
       identity,
@@ -174,7 +174,7 @@
       '<button type="submit">Stuur aanmeldcode</button></form>' +
       '<form data-code-form hidden><label>Code uit je e-mail<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required></label><button type="submit">Aanmelden</button></form>' +
       '<details><summary>Over bewaren</summary><p>De demo werkt zonder aanmelding. Voor de cursus meld je je aan. Je browser houdt de werkende tafel. Met Bewaar online bewaar je die bij je account. Kruin beheert de dienst; andere U zien alleen hun eigen tafels. Geen nieuwsbrief.</p><button type="button" data-download>Download reservekopie (.json)</button></details></div>' +
-      '<div data-signed-in hidden><p data-identity></p><section data-space-entry hidden><a data-space-link>Mijn persoonlijke ingang openen</a><button type="button" data-space-qr>QR · mijn ingang</button><p data-space-description></p></section><div data-remember-choice hidden><p>Je oude aanmelding geldt alleen voor dit tabblad.</p><button type="button" data-migrate-remember>Blijf aangemeld op dit apparaat</button><button type="button" data-keep-tab>Alleen dit tabblad</button></div><div data-home>' +
+      '<div data-signed-in hidden><p data-identity></p><section data-space-entry hidden><a data-space-link>Mijn persoonlijke ingang openen</a><button type="button" data-space-qr>QR · mijn ingang</button><p data-space-description></p></section><div data-remember-choice hidden><p>Je aanmelding geldt nu alleen voor dit tabblad.</p><button type="button" data-migrate-remember>Blijf aangemeld op dit apparaat</button><button type="button" data-keep-tab>Alleen dit tabblad</button></div><div data-home>' +
       '<button type="button" data-last><span>Verder met laatste tafel</span><strong data-last-name>Nog geen online tafel</strong></button>' +
       '<div class="account-choices"><button type="button" data-refresh>Tafel kiezen</button><button type="button" data-create>Nieuwe tafel</button></div>' +
       '<div data-tables hidden></div><section data-current><h3>Nu op tafel</h3><p data-binding></p>' +
@@ -390,7 +390,7 @@
     });
     $('[data-create-cancel]').onclick=()=>{$('[data-create-form]').hidden=true;$('[data-home]').hidden=false;};
     $('[data-create-form]').onsubmit=event=>{event.preventDefault();run(createTable);};
-    const keepOnDevice=()=>run(async()=>{await client.persist();rememberWorking();const row=binding||lastRow();if(row)rememberLast(row);$('[data-persist]').hidden=true;$('[data-remember-choice]').hidden=true;status('Je blijft op dit apparaat aangemeld. Afmelden kan via Meer opties.');});
+    const keepOnDevice=()=>run(async()=>{const kept=await client.persist();if(!kept){status('Browseropslag vol: je aanmelding blijft alleen in dit tabblad.');return;}rememberWorking();const row=binding||lastRow();if(row)rememberLast(row);$('[data-persist]').hidden=true;$('[data-remember-choice]').hidden=true;status('Je blijft op dit apparaat aangemeld. Afmelden kan via Meer opties.');});
     $('[data-persist]').onclick=keepOnDevice;$('[data-migrate-remember]').onclick=keepOnDevice;
     $('[data-keep-tab]').onclick=()=>run(async()=>{await client.keepTab();$('[data-remember-choice]').hidden=true;status('De aanmelding blijft alleen in dit tabblad bewaard.');});
     for(const button of dialog.querySelectorAll('[data-download]'))button.onclick=()=>run(async()=>{unchanged();const result=await adapter.download();if(!result?.ok)throw Error(result?.error||'Download niet gelukt.');status('Download aangeboden: '+result.name);});

@@ -13,7 +13,8 @@ const spaceLocked=Boolean(space&&(space.portal||space.invalid||spaceId&&!matches
 const recoveryCourse=userCourse&&new URLSearchParams(location.search).get('herstel')==='cursus';
 const testUser=new URLSearchParams(location.search).get('testUser')==='klk'&&new URLSearchParams(location.hash.slice(1)).get('owner')==='user',testPrefix='3b:u-test-klk:',isolatedUser=userCourse||testUser||Boolean(spaceId),selectedPrefix=recoveryCourse?'3b:herstelcursus-v1:'+(spaceId||'user')+':':testUser?testPrefix:spaceId?'3b:u-space:'+spaceId+':':userCourse?userCoursePrefix:'';
 window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:selectedPrefix,recoveryCourse,testUser:testUser?'klk':null,spaceId:spaceId||null,spaceLocked});
-  function isolated(native) {
+  function isolated(native,kind) {
+    native=window.ThreeBQuotaStorage?.wrap(native,{kind,prefix:selectedPrefix})||native;
     const prefix=selectedPrefix;
     const keys=()=>Array.from({length:native.length},(_,i)=>native.key(i)).filter(k=>k&&k.startsWith(prefix)&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')&&!k.startsWith('3b:u-space:')&&!k.startsWith('3b:herstelcursus-v1:')));
     return Object.freeze({
@@ -45,6 +46,6 @@ window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:selectedPrefix,rec
     window.addEventListener?.('storage',event=>{if(!spaceId||event.key!==sessionKey)return;const who=raw=>{try{return JSON.parse(raw)?.user?.id;}catch(_){return null;}};if(who(event.oldValue)!==who(event.newValue))location.reload();});
     window.addEventListener?.('threeb-course-signed-out',()=>{if(spaceId)location.reload();});
     window.THREEB_ACCOUNT_STORAGE=Object.freeze({device:authOnly(nativeLocal),tab:authOnly(nativeTab)});
-    for(const name of ['localStorage','sessionStorage'])Object.defineProperty(window,name,{value:spaceLocked?memory():isolated(window[name]),configurable:false});
+    for(const name of ['localStorage','sessionStorage'])Object.defineProperty(window,name,{value:spaceLocked?memory():isolated(window[name],name),configurable:false});
   }
 })();
