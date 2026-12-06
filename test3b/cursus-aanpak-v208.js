@@ -2,8 +2,8 @@
 (() => {
  'use strict';
  const steps=[
-  ['Kijken en proberen','Met Kruins voorbeeld ontdek je de waaier, parallellen en de weg van de bal.'],
-  ['Zelf spelen en meten','Aan jouw tafel, met jouw afstoot. Je begint met één spoor en werkt lijn voor lijn.'],
+  ['Kijken en proberen','Kies en bekijk een spoor met Kruins voorbeeld. De eerste lijn, de Neus, ligt dan vast.'],
+  ['Zelf spelen en meten','Eerst Romp V en A meten. Daarna Kop A precies vastleggen en de rest controleren. Op jouw tafel, met jouw afstoot, lijn voor lijn.'],
   ['Controleren en bewaren','Herhaal je stoot, vergelijk je metingen en verbeter ze. Bewaar ook een tussenstand; daarna ga je verder.']
  ];
  function kruin({expanded=false}={}){const card=document.createElement('details');card.className='kruin-intro';card.open=expanded;const summary=document.createElement('summary');summary.textContent='Wie is Kruin?';const text=document.createElement('p');text.textContent='Kruin beheert De Waaier en verzamelt de voorbeeldmetingen. Je begint met zijn tafel en afstoot. Daarna speel en meet je zelf, op jouw tafel.';card.append(summary,text);return card;}
