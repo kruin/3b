@@ -168,7 +168,7 @@
     const dialog = document.createElement('dialog');dialog.id = 'personalAccount';
     dialog.setAttribute('aria-labelledby','personalAccountTitle');
     dialog.innerHTML = '<header><h2 id="personalAccountTitle">Mijn tafels</h2><button type="button" data-close aria-label="Sluiten">×</button></header>' +
-      '<section data-save-help><p><strong>Aanmelden bewaart je metingen niet automatisch.</strong> Kies in Mijn tafels zelf <strong>Bewaar online</strong> en wacht op de bevestiging <strong>Online bewaard</strong>.</p><a href="doc/bewaren.html?v=v208-r191" target="_blank" rel="noopener">Waar staan mijn gegevens? · bewaren en terugvinden</a></section><p data-save-state role="status"></p>' +
+      '<section data-save-help><p><strong>Aanmelden bewaart je metingen niet automatisch.</strong> Kies in Mijn tafels zelf <strong>Bewaar online</strong> en wacht op de bevestiging <strong>Online bewaard</strong>.</p><a href="doc/bewaren.html?v=v208-r192" target="_blank" rel="noopener">Waar staan mijn gegevens? · bewaren en terugvinden</a></section><p data-save-state role="status"></p>' +
       '<div data-login><p>Eenmalig aanmelden met een code uit je e-mail.</p>' +
       '<button type="button" data-space-switch hidden>Afmelden en ander account gebruiken</button><form data-email-form><label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" required></label>' +
       '<label class="account-shared"><input data-shared type="checkbox"> Dit is een gedeeld apparaat</label><small>Op je eigen apparaat blijf je aangemeld. Op een gedeeld apparaat alleen in dit tabblad.</small>' +
@@ -295,7 +295,7 @@
       unchanged();
       const result = await client.save(target?.id || null,target?.revision || 0,payload);
       bind({id:result.id,revision:result.revision,name:result.name});
-      savedHere=true;renderSaveState();
+      window.ThreeBWorkingCopy?.markOnline(payload.state?.fileVersionData?.signature);savedHere=true;renderSaveState();
       const savedMessage='Online bewaard · '+result.name+' · revisie '+result.revision+'. Je browserkopie is behouden.';
       status(savedMessage);try{await list();}catch(_){status(savedMessage+' De lijst kon nog niet worden vernieuwd.');}
     }

@@ -1,7 +1,7 @@
 /* Startup recovery keeps the original table snapshot; no authentication data is exported. */
 (() => {
  'use strict';
- const version='v208-r191',params=new URLSearchParams(location.search),owner=new URLSearchParams(location.hash.slice(1)).get('owner'),key='3b-canonical-west-v2';
+ const version='v208-r192',params=new URLSearchParams(location.search),owner=new URLSearchParams(location.hash.slice(1)).get('owner'),key='3b-canonical-west-v2';
  if(owner==='kruin')return;
  let snapshot=null;try{snapshot=localStorage.getItem(key);}catch(_){}
  let ready=false,failed=false,problem='',timer,dialog;
@@ -10,7 +10,7 @@
  const reserveName='3b-reserve-'+stamp()+'-browsertafel-'+context()+'-'+version+'-voor-opstartherstel';
  const route=course=>{const u=new URL(window.THREEB_TEST_ENVIRONMENT?'https://kruin.github.io/3b/':'./',location.href);u.searchParams.set('v',version);u.hash='owner=user';if(course){u.searchParams.set('cursus','waaier');u.searchParams.set('uCourse','1');u.searchParams.set('herstel','cursus');if(window.ThreeBUserSpace?.id)u.searchParams.set('ruimte',window.ThreeBUserSpace.id);}else u.searchParams.set('demo','1');return u.href;};
  function show(error){
-  if(ready||failed||owner==='kruin')return;failed=true;clearTimeout(timer);problem=error?.message||String(error||'Het opstarten is niet voltooid.');
+  if(ready||failed||owner==='kruin')return;window.ThreeBWorkingCopy?.presented();failed=true;clearTimeout(timer);problem=error?.message||String(error||'Het opstarten is niet voltooid.');
   if(snapshot!==null)try{localStorage.setItem(reserveName,snapshot);}catch(_){}
   const mount=()=>{if(ready||dialog)return;dialog=document.createElement('dialog');dialog.id='startupRecovery';dialog.setAttribute('aria-labelledby','startupRecoveryTitle');dialog.innerHTML='<h1 id="startupRecoveryTitle">De Waaier kon niet starten</h1><p>Je bestaande tafel wordt niet gewist. Je kunt de demo openen of de cursus in een aparte herstelkopie starten.</p><nav><a data-demo>Open demo</a><a data-course>Start cursus · herstelkopie</a><button type="button" data-retry>Opnieuw laden</button></nav><p data-backup-note></p><button type="button" data-download>Download browserreservekopie</button><details><summary>Technische melding</summary><pre></pre></details><small>'+version+'</small>';
    dialog.querySelector('[data-demo]').href=route(false);dialog.querySelector('[data-course]').href=route(true);dialog.querySelector('pre').textContent=problem;
@@ -20,7 +20,7 @@
    document.body.append(dialog);dialog.addEventListener('cancel',e=>e.preventDefault());dialog.showModal();
   };if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
  }
- window.ThreeBStartup=Object.freeze({ready(){ready=true;clearTimeout(timer);dialog?.close();},failed:show});
+ window.ThreeBStartup=Object.freeze({capture(){if(!failed)try{snapshot=localStorage.getItem(key);}catch(_){}},ready(){ready=true;window.ThreeBWorkingCopy?.presented();clearTimeout(timer);dialog?.close();},failed:show});
  window.addEventListener('unhandledrejection',e=>show(e.reason));
  window.addEventListener('error',e=>{if(e.error)show(e.error);else if(e.target?.tagName==='SCRIPT')show(new Error('Een appbestand kon niet laden: '+new URL(e.target.src).pathname.split('/').pop()));},true);
  function watch(){timer=setTimeout(()=>{if(!ready)show(new Error('De app heeft het opstarten niet binnen 12 seconden voltooid.'));},12000);}

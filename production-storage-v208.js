@@ -14,8 +14,9 @@ const recoveryCourse=userCourse&&new URLSearchParams(location.search).get('herst
 const testUser=new URLSearchParams(location.search).get('testUser')==='klk'&&new URLSearchParams(location.hash.slice(1)).get('owner')==='user',testPrefix='3b:u-test-klk:',isolatedUser=userCourse||testUser||Boolean(spaceId),selectedPrefix=recoveryCourse?'3b:herstelcursus-v1:'+(spaceId||'user')+':':testUser?testPrefix:spaceId?'3b:u-space:'+spaceId+':':userCourse?userCoursePrefix:'';
 window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:selectedPrefix,recoveryCourse,testUser:testUser?'klk':null,spaceId:spaceId||null,spaceLocked});
   function isolated(native,kind) {
-    native=window.ThreeBQuotaStorage?.wrap(native,{kind,prefix:selectedPrefix})||native;
     const prefix=selectedPrefix;
+    const owns=k=>k.startsWith(prefix)&&(prefix?true:k.startsWith('3b-'))&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')&&!k.startsWith('3b:u-space:')&&!k.startsWith('3b:herstelcursus-v1:'));
+    native=kind==='localStorage'&&new URLSearchParams(location.hash.slice(1)).get('owner')!=='kruin'&&window.ThreeBWorkingCopy?window.ThreeBWorkingCopy.create(native,{prefix,owns}):window.ThreeBQuotaStorage?.wrap(native,{kind,prefix})||native;
     const keys=()=>Array.from({length:native.length},(_,i)=>native.key(i)).filter(k=>k&&k.startsWith(prefix)&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')&&!k.startsWith('3b:u-space:')&&!k.startsWith('3b:herstelcursus-v1:')));
     return Object.freeze({
       get length(){return keys().length;},
