@@ -156,7 +156,7 @@
     };
   }
   function install(adapter) {
-    if (window.THREEB_DESKTOP_MOBILE_PREVIEW) return;
+    if (window.THREEB_DESKTOP_MOBILE_PREVIEW || window.THREEB_DEMO) return;
     const owner = new URLSearchParams(location.hash.slice(1)).get('owner') === 'kruin';
     // Test belongs to Kruin. Public personal accounts are offered only on production.
     if (owner || window.THREEB_TEST_ENVIRONMENT || !config().enabled) return;

@@ -2,6 +2,9 @@
 (() => {
 'use strict';
 window.THREEB_PRODUCTION_TOOLS=true;
+// A demo starts fresh and never reads or writes personal browser/authentication storage.
+if(new URLSearchParams(location.search).get('demo')==='1'){window.THREEB_DEMO=true;window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:'3b:demo:',demo:true,spaceId:null,spaceLocked:false});for(const name of ['localStorage','sessionStorage'])Object.defineProperty(window,name,{value:memory(),configurable:false});return;}
+
 const userCoursePrefix='3b:u-course:',userCourse=new URLSearchParams(location.search).get('uCourse')==='1'&&new URLSearchParams(location.hash.slice(1)).get('owner')==='user';
 const space=window.ThreeBUserSpace,spaceId=space?.id,spaceScope=new URL('.',location.href).pathname;
 const sessionKey='3b-account-session-v2:https://kxeifjlsvzhseddfhucd.supabase.co:'+spaceScope;
