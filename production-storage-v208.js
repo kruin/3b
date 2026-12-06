@@ -10,11 +10,12 @@ const space=window.ThreeBUserSpace,spaceId=space?.id,spaceScope=new URL('.',loca
 const sessionKey='3b-account-session-v2:https://kxeifjlsvzhseddfhucd.supabase.co:'+spaceScope;
 const matchesSpace=()=>{for(const store of [window.sessionStorage,window.localStorage]){try{const session=JSON.parse(store.getItem(sessionKey));if(session?.user?.id)return session.user.id===spaceId;}catch(_){}}return false;};
 const spaceLocked=Boolean(space&&(space.portal||space.invalid||spaceId&&!matchesSpace()));
-const testUser=new URLSearchParams(location.search).get('testUser')==='klk'&&new URLSearchParams(location.hash.slice(1)).get('owner')==='user',testPrefix='3b:u-test-klk:',isolatedUser=userCourse||testUser||Boolean(spaceId),selectedPrefix=testUser?testPrefix:spaceId?'3b:u-space:'+spaceId+':':userCourse?userCoursePrefix:'';
-window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:selectedPrefix,testUser:testUser?'klk':null,spaceId:spaceId||null,spaceLocked});
+const recoveryCourse=userCourse&&new URLSearchParams(location.search).get('herstel')==='cursus';
+const testUser=new URLSearchParams(location.search).get('testUser')==='klk'&&new URLSearchParams(location.hash.slice(1)).get('owner')==='user',testPrefix='3b:u-test-klk:',isolatedUser=userCourse||testUser||Boolean(spaceId),selectedPrefix=recoveryCourse?'3b:herstelcursus-v1:'+(spaceId||'user')+':':testUser?testPrefix:spaceId?'3b:u-space:'+spaceId+':':userCourse?userCoursePrefix:'';
+window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:selectedPrefix,recoveryCourse,testUser:testUser?'klk':null,spaceId:spaceId||null,spaceLocked});
   function isolated(native) {
     const prefix=selectedPrefix;
-    const keys=()=>Array.from({length:native.length},(_,i)=>native.key(i)).filter(k=>k&&k.startsWith(prefix)&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')&&!k.startsWith('3b:u-space:')));
+    const keys=()=>Array.from({length:native.length},(_,i)=>native.key(i)).filter(k=>k&&k.startsWith(prefix)&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')&&!k.startsWith('3b:u-space:')&&!k.startsWith('3b:herstelcursus-v1:')));
     return Object.freeze({
       get length(){return keys().length;},
       key(i){return keys()[i]?.slice(prefix.length)??null;},

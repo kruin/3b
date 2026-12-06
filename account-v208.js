@@ -186,7 +186,7 @@
       '<details data-more><summary>Meer opties</summary><button type="button" data-new>Bewaar huidige tafel als nieuwe kopie</button><button type="button" data-persist hidden>Blijf aangemeld op dit apparaat</button>' +
       '<button type="button" data-logout>Afmelden</button><button type="button" data-download>Download reservekopie (.json)</button>' +
       '<p>Afmelden wist je browsertafel niet. Iedere online bewaaractie houdt de vorige revisie vast. Download belangrijke tafels ook als JSON.</p></details></div>' +
-      '<p role="status" aria-live="polite" data-status></p>';
+      '<p role="status" aria-live="polite" data-status></p><button type="button" data-course-retry hidden>Probeer cursus opnieuw</button>';
     const style = document.createElement('style');style.textContent = '#personalAccount{box-sizing:border-box;width:min(600px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;background:#faf8ef;color:#173b30;border:2px solid #176f4f;border-radius:12px;padding:16px;font:16px system-ui}#personalAccount::backdrop{background:#0008}#personalAccount header{display:flex;justify-content:space-between;align-items:center}#personalAccount h2{font-size:22px}#personalAccount label{display:grid;gap:4px;margin:12px 0}#personalAccount input{box-sizing:border-box;max-width:100%;min-height:44px;font:inherit}#personalAccount button{min-height:44px;font:inherit;margin:4px;padding:8px 12px}#personalAccount section{border-top:1px solid #aab;padding:10px 0}#personalAccount [data-status]{overflow-wrap:anywhere}#personalAccount [hidden]{display:none!important}';
     style.textContent+='#personalAccount .account-shared{display:flex;align-items:center;gap:8px;min-height:44px}#personalAccount .account-shared input{width:22px;min-height:22px;height:22px}#personalAccount [data-last]{display:grid;text-align:left;width:100%;background:#176f4f;color:white}#personalAccount [data-last] strong{font-size:20px;overflow-wrap:anywhere;min-width:0}#personalAccount [data-binding],#personalAccount [data-tables] p{overflow-wrap:anywhere}#personalAccount select{font:inherit;min-height:44px;max-width:100%;width:100%;min-width:0;box-sizing:border-box}#personalAccount [data-identity]{font-size:14px;overflow-wrap:anywhere}#personalAccount h3{font-size:18px;margin:8px 0}#personalAccount .account-choices{display:flex;gap:4px;flex-wrap:wrap}';
     document.head.append(style);document.body.append(dialog);
@@ -194,7 +194,7 @@
     const $ = s => dialog.querySelector(s), status = text => $('[data-status]').textContent = text;
     const suffix=config().url+':'+location.pathname.replace(/index\.html$/,''),bindingKey='3b-account-document-v1:'+suffix;
     let binding=null,userId=null,email='',busy=false,cooldownUntil=0,cooldownTimer,ownedRows=[],coursePending=null;
-    function continueCourse(){if(!coursePending)return false;const next=coursePending;coursePending=null;dialog.close();dialog.dataset.purpose='tables';$('#personalAccountTitle').textContent='Mijn tafels';next();return true;}
+    function continueCourse(){if(!coursePending)return false;const next=coursePending;coursePending=null;dialog.close();dialog.dataset.purpose='tables';$('#personalAccountTitle').textContent='Mijn tafels';try{next();$('[data-course-retry]').hidden=true;}catch(error){coursePending=next;dialog.dataset.purpose='course';$('#personalAccountTitle').textContent='Cursus starten';$('[data-course-retry]').hidden=false;if(!dialog.open)dialog.showModal();throw error;}return true;}
     window.ThreeBCourseAccess={allowed:()=>Boolean(userId&&client.hasSession()),request(next){coursePending=next;entry.click();},cancel(){coursePending=null;}};
     const prefStore=()=>client.isPersistent()?localStorage:sessionStorage;
     const prefKey=kind=>'3b-account-'+kind+'-v2:'+suffix+':'+userId;
@@ -408,6 +408,7 @@
       $('[data-table-name]').value=adapter.payload().tableName || binding?.name || '';
 
     });};
+    $('[data-course-retry]').onclick=()=>run(async()=>continueCourse());
     window.openThreeBPersonalAccount=()=>entry.click();
     const ready=()=>{
       if(!mountEntries()){const observer=new MutationObserver(()=>{if(mountEntries())observer.disconnect();});observer.observe(document.body,{childList:true,subtree:true});}

@@ -1924,4 +1924,5 @@ const centralStep=panelStepState();$("centralTrackMinus").disabled=!centralStep.
     render();
   }
 
+  window.ThreeBStartup?.ready();
 })();
