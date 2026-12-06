@@ -3761,7 +3761,7 @@ window.installThreeBLklLesson=adapter=>{
     const isOwn=data.source==='own-draft'||data.source==='measurement-preview';
     $('lklLessonSource').textContent=isOwn?'Eigen spoor · '+c.track+(status.complete?'':' · in opbouw'):'Kruins voorbeeld · '+c.track;
     if(activeCourse==='VIJF'){
-      $('lklExerciseText').textContent=['Speel jouw VIJF tot hoogstens half Been. Noteer Romp V en A.','Leg de aankomstrichting bij Noord fysiek vast. Verleng naar A op de stiplijn; R is het bandcontact. Nog onzeker? Bewaar de tussenstand.','Controleer Neus A van dezelfde afstoot.','Speel opnieuw. Controleer de aankomst op Zuid en bewaar je tafel.'][c.phase];
+      $('lklExerciseText').textContent=['Speel jouw '+c.track+' tot hoogstens half Been. Noteer Romp V en A.','Leg de aankomstrichting bij Noord fysiek vast. Verleng naar A op de stiplijn; R is het bandcontact. Nog onzeker? Bewaar de tussenstand.','Controleer Neus A van dezelfde afstoot.','Speel opnieuw. Controleer de aankomst op Zuid en bewaar je tafel.'][c.phase];
       $('lklApproach').textContent='';$('coursePatternScope').textContent='';
       $('courseKopExplanation').hidden=c.phase!==1;
       $('courseProfileMal').textContent='De precieze opstelling met pionnen of profielmal wordt nog beproefd.';
