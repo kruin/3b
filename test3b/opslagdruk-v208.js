@@ -1,7 +1,7 @@
 /* Quota fallback: keep persisted bytes untouched, buffer changes for this page, warn visibly. */
 (() => {
  'use strict';
- const external=[],stores=[],version='v208-r204',kruin=new URLSearchParams(location.hash.slice(1)).get('owner')==='kruin';let notice,scheduled=false,conflict=false;
+ const external=[],stores=[],version='v208-r205',kruin=new URLSearchParams(location.hash.slice(1)).get('owner')==='kruin';let notice,scheduled=false,conflict=false;
  const quota=e=>e?.name==='QuotaExceededError'||e?.code===22||e?.code===1014;
  const active=()=>stores.some(s=>s.pending.size>0)||external.some(s=>s.failed);
  function place(){scheduled=false;if(!active()){notice?.remove();const status=document.getElementById('saveState');if(status?.textContent==='Alleen in dit tabblad · browseropslag vol')status.textContent='Browserkopie bewaard';return;}if(!document.body)return;
