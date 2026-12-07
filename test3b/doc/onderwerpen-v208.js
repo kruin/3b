@@ -5,7 +5,7 @@
   const kruin=(doc?(query.get('owner')||hash.get('owner')):hash.get('owner'))==='kruin';
   document.documentElement.dataset.kruinTopics=kruin?'on':'off';
   if(!kruin){const style=document.createElement('style');style.textContent='[data-kruin-topic="bochtjes"],[data-kruin-topic="bandstoten"]{display:none!important}';document.head.append(style);}
-  if(doc&&document.documentElement.dataset.kruinOnlyTopic==='verkorte-vierbander'&&!kruin){const u=new URL('../',location.href);u.search=new URLSearchParams({entry:'table',v:'v208-r202'});u.hash='owner=user';location.replace(u.href);return;}
+  if(doc&&document.documentElement.dataset.kruinOnlyTopic==='verkorte-vierbander'&&!kruin){const u=new URL('../',location.href);u.search=new URLSearchParams({entry:'table',v:'v208-r203'});u.hash='owner=user';location.replace(u.href);return;}
   if(doc&&document.documentElement.dataset.kruinOnlyTopic==='bochtjes'&&!kruin){
     const target=new URL('../',location.href);target.search=new URLSearchParams({cursus:'les',les:'6',leerspoor:'VIJF',v:version});target.hash='owner=user';location.replace(target.href);return;
   }
