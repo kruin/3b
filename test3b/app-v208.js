@@ -1955,5 +1955,6 @@ const centralStep=panelStepState();$("centralTrackMinus").disabled=!centralStep.
     const focus=window.ThreeBCurrentFocus(),editor=document.getElementById('spoorScreen')?.open;
     return {...focus,returning:!!previousState,owner:ownerActive()?'Kruin':'U',tableName:ownerActive()?'Kruins werktafel':state.tableName||'Mijn tafel',compare:ui.tableMode==='beide',editor:!!editor,lineLabel:editor?document.getElementById('editorLineSelect')?.selectedOptions[0]?.textContent:focus.label};
   }});
+  window.ThreeBMenuHint?.install();
   window.ThreeBStartup?.ready();
 })();

@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const params=new URLSearchParams(location.search),isDemo=params.get('demo')==='1',ns='http://www.w3.org/2000/svg';
- const url=(course=false)=>{const u=new URL(window.THREEB_TEST_ENVIRONMENT?'https://kruin.github.io/3b/':window.ThreeBUserSpace?.base||'./',location.href);u.searchParams.set('v',window.THREEB_RELEASE?.version||'v208-r208');if(course){u.searchParams.set('cursus','waaier');u.searchParams.set('uCourse','1');}else u.searchParams.set('demo','1');u.hash='owner=user';return u.href;};
+ const url=(course=false)=>{const u=new URL(window.THREEB_TEST_ENVIRONMENT?'https://kruin.github.io/3b/':window.ThreeBUserSpace?.base||'./',location.href);u.searchParams.set('v',window.THREEB_RELEASE?.version||'v208-r209');if(course){u.searchParams.set('cursus','waaier');u.searchParams.set('uCourse','1');}else u.searchParams.set('demo','1');u.hash='owner=user';return u.href;};
  function entryUrl(){const u=new URL(url());u.searchParams.set('terug','werk');return u.href;}
  function start(){const a=document.createElement('a');a.href=entryUrl();a.target='_blank';a.rel='noopener';a.click();}
  function entrances(){
