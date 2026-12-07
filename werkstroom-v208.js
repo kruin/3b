@@ -14,6 +14,7 @@
     const fingerprint=(line,o=read())=>JSON.stringify([o.geometry,line.key==='neus'?o.strokeLengthCm:null,line.startBall,point(line.V),point(line.A)]);
     const ordered=o=>o?.selectedPattern==='LKL'?[...['romp','kop','neus','nek','kruis','been'].map(key=>o.lines.find(l=>l.key===key)).filter(Boolean),...o.lines.filter(l=>!['romp','kop','neus','nek','kruis','been'].includes(l.key))]:o?.lines||[];
     function progress(){return adapter.workProgress?.()||{};}
+    window.ThreeBWorkflowMarks=()=>{const o=dialog.open?read():adapter.read(),marks=dialog.open?done:progress().done||{};return {table:o.table,track:o.spoor,direction:o.direction,lines:o.lines.map(line=>({label:line.label,checked:!isDirty()&&marks[line.key]===fingerprint(line,o)}))};};
     function store(){adapter.saveWorkProgress?.({mode:'lkl-romp-kop-v1',currentLine:current,done:{...done}});}
     function guard(){if(lock||isSaving())return false;if(isDirty()){status('Bewaar of herlaad eerst deze lijn.',true);return false;}return true;}
     function context(){const o=dialog.open?read():adapter.read(),key=dialog.open?current:progress().currentLine,line=o?.lines.find(l=>l.key===key)||ordered(o)[0];return {table:o?.table,track:o?.spoor,line:line?.key,label:line?.label||'Neus',name:adapter.workTableName?.()||'Mijn tafel',doneCount:(o?.lines||[]).filter(l=>(dialog.open?done:progress().done)?.[l.key]===fingerprint(l,o)).length,lineCount:o?.lines.length||0};}

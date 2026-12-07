@@ -1,0 +1,46 @@
+/* Read-only inventory of recorded evidence in the open table; no inferred approvals. */
+(()=>{'use strict';
+const lines={neus:'Neus',kop:'Kop',nek:'Nek',romp:'Romp',kruis:'Kruis',been:'Been'},sizes={klein:'Klein',groot:'Groot'};
+function summarize(s){
+ const groups=new Map(),kruin=s.owner==='kruin',origin=window.ThreeBValueOrigin;
+ const id=(table,track,direction='west',pattern='LKL')=>[table,pattern,track,direction].join('|');
+ const patternFor=track=>track.startsWith('ZESZEVEN_7_')?'Zevenbander':track.startsWith('ZESZEVEN')?'Zesbander':'LKL';
+ function group(table,track,direction='west',pattern=patternFor(track)){const key=id(table,track,direction,pattern);if(!groups.has(key))groups.set(key,{key,table,track,direction,pattern,points:new Map(),observations:[],tasks:[]});return groups.get(key);}
+ function owns(p){const owner=p?.inputOwner||p?.editOwner;if(owner)return owner===(kruin?'kruin':'user');return kruin?/^(kruin)(_|$)/.test(p?.source||'')||p?.source==='measured':p?.source==='user';}
+ function entry(p,line,side){if(!p||p.kind==='acquit'||!Number.isFinite(p.value)||!owns(p)||origin?.kind(p)!=='manual'||p.sourceConflict)return null;return {line,side,band:p.band,value:p.value,measured:p.measurement===true,approved:p.status==='approved',at:p.measurement===true?p.measuredAt||null:p.status==='approved'?p.approvedAt||null:null};}
+ function route(table,track,raw,direction='west',pattern=patternFor(track),draft=false){if(!raw)return;let g;
+  for(const [line,pair]of Object.entries(raw)){const contact=pair?.to?.inputMethod==='contact'&&pair.to.manualContact;if(contact&&owns(pair.to)&&Number.isFinite(contact.value)){g??=group(table,track,direction,pattern);g.points.set(line+':R',{line,side:'R',band:contact.band,value:contact.value,measured:contact.measurement===true,approved:false,at:contact.measuredAt||null,draft});}
+  for(const [side,field]of [['V','from'],['A','to'],['R','R']]){if(!lines[line])continue;const e=entry(pair?.[field],line,side);if(!e)continue;g??=group(table,track,direction,pattern);g.points.set(line+':'+side,{...e,draft});}}
+ }
+ for(const store of [s.data,s.variantData])for(const [table,tracks]of Object.entries(store||{}))for(const [track,r]of Object.entries(tracks||{})){if(store===s.variantData)groups.get(id(table,track,'west',patternFor(track)))?.points.clear();route(table,track,r);}
+ function parse(key){const m=key.match(/^omb:([+-]?\d+):(klein|groot):([^:]+)(:oost)?$/);if(!m)return null;const track=m[3].match(/^(.+?)([+-]\d+)?$/),offset=Number(m[1])+Number(track[2]||0);return {table:m[2],track:track[1]+(offset?(offset>0?'+':'')+offset:''),direction:m[4]?'oost':'west'};}
+ for(const store of [s.startAcquitRoutes,s.lklUserDrafts])for(const [key,r]of Object.entries(store||{}).sort(([a],[b])=>Number(a.startsWith('omb:0:'))-Number(b.startsWith('omb:0:')))){const c=parse(key);if(!c)continue;
+  // A newer draft replaces old evidence for that route, including cleared fields.
+  const keyId=id(c.table,c.track,c.direction,patternFor(c.track)),existing=groups.get(keyId);if(existing)existing.points.clear();route(c.table,c.track,r,c.direction,patternFor(c.track),store===s.lklUserDrafts);
+ }
+ for(const [key,directions]of Object.entries(s.spoorDirectionalMeasurements||{})){const [table,track]=key.split(':');const raw=Object.fromEntries(Object.entries(directions.oost?.lines||{}).map(([line,p])=>[line,{from:p.V,to:p.A}]));route(table,track,raw,'oost');}
+ for(const [table,record]of Object.entries(s.klkRecords||{}))for(const [track,item]of Object.entries(record?.tracks||{})){const raw={};for(const [label,pair]of Object.entries(item.route||{})){const line=Object.keys(lines).find(k=>label.toLowerCase().startsWith(k));if(line)raw[line]=pair;}route(table,track,raw,'oost','KLK');}
+ if(kruin)for(const m of s.observations||[]){if(!sizes[m.table]||!lines[m.line]||!Number.isFinite(m.value))continue;group(m.table,m.track,m.direction||'west').observations.push({...m});}
+ const current=s.currentMarks;if(current)for(const row of current.lines||[])if(row.checked)group(current.table,current.track,current.direction).tasks.push(row.label);
+ return [...groups.values()].map(g=>{
+  const points=[...g.points.values()],required=g.pattern==='LKL'?[['romp','V'],['romp','A'],['kop','A'],['neus','A']]:[],missing=required.filter(([line,side])=>!g.points.get(line+':'+side)?.measured).map(([line,side])=>lines[line]+' '+side);
+  const enteredMissing=required.filter(([line,side])=>!g.points.has(line+':'+side)).map(([line,side])=>lines[line]+' '+side),concept=points.some(p=>p.draft);return {...g,points,missing,concept,basisEntered:required.length>0&&!enteredMissing.length,basisComplete:required.length>0&&!missing.length,next:g.pattern!=='LKL'?'Meet de gekozen lijn en controleer de stoot aan tafel.':enteredMissing.length?'Volgende meetstap: '+enteredMissing[0]+'. Meet aan tafel en noteer de waarde in de editor.':missing.length?'Je basis is ingevoerd. Controleer dit spoor aan tafel; de meetstatus is nog niet afzonderlijk vastgelegd.':concept?'De meetankers staan nog als concept. Controleer dit spoor eerst in de editor.':'Herhaal dit spoor aan tafel met dezelfde afstoot en hetzelfde tempo.'};
+ }).filter(g=>g.points.length||g.observations.length||g.tasks.length).sort((a,b)=>a.table.localeCompare(b.table)||a.pattern.localeCompare(b.pattern)||a.track.localeCompare(b.track,'nl',{numeric:true})||a.direction.localeCompare(b.direction));
+}
+window.ThreeBMeasurementHistory={summarize,render(snapshot){
+ const el=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;},root=el('section'),groups=summarize(snapshot);root.id='measurementHistory';root.append(el('h3','Wat heb ik vastgelegd?'),el('p','In de geopende tafel: '+snapshot.tableName+'. Andere online tafels verschijnen hier nadat je ze opent.'));
+ const explanation=el('details');explanation.append(el('summary','Gemeten, goedgekeurd of afgevinkt?'),el('p','Zelf gemeten = uitdrukkelijk als meting vastgelegd. Goedgekeurde invoer = akkoord met die waarde; dat is niet automatisch een meetbevestiging. Afgevinkt = de lijntaak afgerond bij de huidige waarden. Kruins voorbeeldlijnen en berekeningen tellen niet als eigen metingen.'));root.append(explanation);
+ if(snapshot.dirty)root.append(el('p','Je hebt onbewaarde editorinvoer. Hieronder staan de eerder bewaarde waarden; die invoer telt pas na bewaren mee.'));
+ if(!groups.length)root.append(el('p','Hier zijn nog geen eigen metingen of goedgekeurde eigen invoer gevonden. Begin met één lijn; bij LKL eerst Romp meten.'));
+ const ready=groups.filter(g=>g.basisComplete&&!g.concept),entered=groups.filter(g=>g.basisEntered&&!g.basisComplete&&!g.concept),playing=el('section');playing.append(el('h3','Welke sporen kan ik spelen?'),el('p',ready.length?'Eigen LKL-meetbasis compleet: '+ready.map(g=>sizes[g.table]+' '+g.track+(g.direction==='oost'?' · naar Oost':' · naar West')).join(', ')+'. Gebruik deze als uitgangspunt en controleer de herhaalbaarheid aan tafel.':'Nog geen spoor met een volledig als eigen meting bevestigde LKL-meetbasis gevonden. Je kunt wel oefenen en verder meten.'),el('p','Herhaal aan tafel met dezelfde afstoot en hetzelfde tempo. Speelbetrouwbaarheid is nog niet afzonderlijk vastgelegd; Kruis en Been blijven berekend.'));
+ if(entered.length)playing.append(el('p','Eigen basis ingevoerd, meetbevestiging nog onvolledig: '+entered.map(g=>sizes[g.table]+' '+g.track).join(', ')+'. Neem deze sporen mee voor controle aan tafel.'));
+ const fmt=p=>(p.band||'band onbekend')+' '+p.value.toLocaleString('nl-NL',{maximumFractionDigits:3});const date=v=>v&&Number.isFinite(Date.parse(v))?new Date(v).toLocaleString('nl-NL',{timeZone:'Europe/Amsterdam'}):'datum niet vastgelegd';
+ for(const g of groups){const card=el('details');card.dataset.historyTrack=g.track;card.dataset.historyTable=g.table;card.append(el('summary',sizes[g.table]+' · '+g.pattern+' · '+g.track+' · '+(g.direction==='oost'?'naar Oost':'naar West')+' · '+g.points.filter(p=>p.measured).length+' meetwaarden bevestigd'));
+  card.append(el('p',g.next));const list=el('ul');for(const p of g.points){const status=p.measured?'zelf gemeten · bevestigd':p.approved?'goedgekeurde invoer · meetbevestiging ontbreekt':'eigen invoer · meetbevestiging ontbreekt';list.append(el('li',lines[p.line]+' '+p.side+' · '+fmt(p)+' — '+status+(p.draft?' · concept':'')+(['kruis','been'].includes(p.line)?' · bronwaarde/controle; actieve lijn berekend':'')+' · '+date(p.at)));}card.append(list);
+  if(g.tasks.length)card.append(el('p','Afgevinkt bij de huidige lijnwaarden: '+g.tasks.join(', ')+'.'));
+  if(g.observations.length){card.append(el('h4','Meetlog · losse waarnemingen'),el('p','Deze waarnemingen vervangen de actieve lijnwaarden niet.'));const log=el('ul');for(const m of [...g.observations].sort((a,b)=>Date.parse(b.measuredAt)-Date.parse(a.measuredAt)))log.append(el('li',date(m.measuredAt)+' · '+lines[m.line]+' '+m.kind+' · '+fmt(m)+(m.note?' · '+m.note:'')));card.append(log);}
+  root.append(card);
+ }
+ root.append(playing);root.append(el('p','Dit overzicht toont de huidige bewaarde waarden en een eventueel aanwezig meetlog. Van oudere invoer zonder log zijn de vorige waarden en meetdatum niet bekend. Afvinkjes van andere sporen worden pas na controle bij het openen van dat spoor getoond.'));return root;
+}};
+})();

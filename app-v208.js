@@ -1944,6 +1944,7 @@ const centralStep=panelStepState();$("centralTrackMinus").disabled=!centralStep.
     render();
   }
 
+  window.ThreeBProgressSnapshot=()=>copy({owner:ownerActive()?'kruin':'user',tableName:ownerActive()?'Kruins werktafel':state.tableName||'Mijn tafel',data:state.data,variantData:state.variantData,startAcquitRoutes:state.startAcquitRoutes,lklUserDrafts:state.lklUserDrafts,spoorDirectionalMeasurements:state.spoorDirectionalMeasurements,klkRecords:state.klkRecords,observations:ownerActive()?window.ThreeBDatabaseWorkspace?.measurements||[]:[],currentMarks:window.ThreeBWorkflowMarks?.(),dirty:Boolean(window.hasThreeBSpoorChanges?.())});
   window.ThreeBOrientation?.install({get:()=>{
     const focus=window.ThreeBCurrentFocus(),editor=document.getElementById('spoorScreen')?.open;
     return {...focus,returning:!!previousState,owner:ownerActive()?'Kruin':'U',tableName:ownerActive()?'Kruins werktafel':state.tableName||'Mijn tafel',compare:ui.tableMode==='beide',editor:!!editor,lineLabel:editor?document.getElementById('editorLineSelect')?.selectedOptions[0]?.textContent:focus.label};
