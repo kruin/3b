@@ -1,7 +1,7 @@
 /* Startup recovery keeps the original table snapshot; no authentication data is exported. */
 (() => {
  'use strict';
- const version='v208-r206',params=new URLSearchParams(location.search),owner=new URLSearchParams(location.hash.slice(1)).get('owner'),key='3b-canonical-west-v2';
+ const version='v208-r207',params=new URLSearchParams(location.search),owner=new URLSearchParams(location.hash.slice(1)).get('owner'),key='3b-canonical-west-v2';
  if(owner==='kruin')return;
  let snapshot=null;try{snapshot=localStorage.getItem(key);}catch(_){}
  let ready=false,failed=false,problem='',timer,dialog;
