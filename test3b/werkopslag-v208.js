@@ -1,7 +1,7 @@
 /* One durable working slot per U context. Public bases are stored once; JSON files remain self-contained. */
 (() => {
  'use strict';
- const facades=[],clone=x=>JSON.parse(JSON.stringify(x)),version='v208-r200';let dbPromise,publicHashes,loadingNotice;const classified=new Map();
+ const facades=[],clone=x=>JSON.parse(JSON.stringify(x)),version='v208-r201';let dbPromise,publicHashes,loadingNotice;const classified=new Map();
  const req=q=>new Promise((resolve,reject)=>{q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);});
  const complete=t=>new Promise((resolve,reject)=>{t.oncomplete=()=>resolve();t.onabort=t.onerror=()=>reject(t.error||Error('De browser heeft bewaren afgebroken.'));});
  const hash=async text=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))].map(x=>x.toString(16).padStart(2,'0')).join('');
