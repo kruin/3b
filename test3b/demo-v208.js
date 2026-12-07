@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const params=new URLSearchParams(location.search),isDemo=params.get('demo')==='1',ns='http://www.w3.org/2000/svg';
- const url=(course=false)=>{const u=new URL(window.THREEB_TEST_ENVIRONMENT?'https://kruin.github.io/3b/':'./',location.href);u.searchParams.set('v',window.THREEB_RELEASE?.version||'v208-r201');if(course){u.searchParams.set('cursus','waaier');u.searchParams.set('uCourse','1');}else u.searchParams.set('demo','1');u.hash='owner=user';return u.href;};
+ const url=(course=false)=>{const u=new URL(window.THREEB_TEST_ENVIRONMENT?'https://kruin.github.io/3b/':'./',location.href);u.searchParams.set('v',window.THREEB_RELEASE?.version||'v208-r202');if(course){u.searchParams.set('cursus','waaier');u.searchParams.set('uCourse','1');}else u.searchParams.set('demo','1');u.hash='owner=user';return u.href;};
  async function start(){if(window.hasThreeBSpoorChanges?.()){window.ThreeBVersionSafety?.notify?.('Bewaar of herlaad eerst je spoorwijzigingen.');return;}if(window.ThreeBWorkingCopy?.enabled&&!await window.ThreeBWorkingCopy.flush()&&window.ThreeBWorkingCopy.unsavedMeasurements){window.ThreeBVersionSafety?.notify('Bewaar je metingen eerst als JSON of online.');return;}location.assign(url());}
  let adapter,host,svg,phase=0,numberMode='zero',fan='VIJF',parallel='VIJF',fanTried=new Set(),parallelTried=new Set(),south=new Set(['VIJF']),cache=new Map(),playing=false,elapsed=0,last=0,frame=0,ball=null,pathParts=[],pauseButton,meetbeeld;
  const names={neus:'Neus',kop:'Kop',nek:'Nek',romp:'Romp',kruis:'Kruis',been:'Half Been'},colors={neus:'#ffdc68',kop:'#79d7e0',nek:'#c3a0e8',romp:'#f4a5b2',kruis:'#ed88b6',been:'#d2dd68'},$=id=>host.querySelector('#'+id);
