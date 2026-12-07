@@ -1,13 +1,13 @@
 {
-  "version": "v208-r198",
+  "version": "v208-r199",
   "date": "2026-12-07",
   "channel": "production",
   "compatibilityBase": "v208-r15",
   "name": "De Waaier",
   "measurementRevision": "0fa077d2713c4ea145f18124ca580acd880830fe03ff731a46638d2f18a7e2cd",
-  "appSourceCommit": "67c011550fdf85747a5b7da0a32cf110b4c4ad61",
+  "appSourceCommit": "c38a2e2e5a84ab85f06a47c44c143f424fb8d586",
   "measurementReference": "test-Kruin",
   "measurementSourceDbSha": "12ba50dfc56df76793fb8b516ed49657c1cf470e",
-  "testVersion": "v208-r198",
+  "testVersion": "v208-r199",
   "measurementUpdateSource": "Kruin: bevestigd in gesprek op 2 december 2026"
 }
