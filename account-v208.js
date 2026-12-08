@@ -79,7 +79,7 @@
           /otp_expired|otp_disabled/.test(data?.code || '') ? 'De code is ongeldig of verlopen. Vraag een nieuwe code aan.' :
           response.status === 401 || response.status === 403 ? 'Geen toegang. Meld je opnieuw aan; je lokale tafel blijft behouden.' :
           'Online actie mislukt. Controleer de projectinrichting; je lokale tafel blijft behouden.');
-        error.conflict = conflict;error.status = response.status;throw error;
+        error.conflict = conflict;error.status = response.status;error.authCode=data?.code||data?.error_code||'';throw error;
       }
       return data;
     }
@@ -107,7 +107,7 @@
             session.user={id:user.id,email:user.email};ready=true;
           }
           return {...session.user};
-        }catch(error){if(error.status===400||error.status===401||error.status===403)clear();throw error;}
+        }catch(error){if(['refresh_token_not_found','refresh_token_already_used','session_not_found','session_expired','user_not_found','user_banned'].includes(error.authCode))clear();throw error;}
       };
       const locks=window.navigator?.locks;
       refreshPromise=(locks?locks.request('3b-account-refresh:'+suffix,check):check()).finally(()=>{refreshPromise=null;});
@@ -117,7 +117,7 @@
       const user=await identity(),space=window.ThreeBUserSpace;
       if(space?.invalid||space?.id&&space.id!==user.id)throw Error('Deze persoonlijke ingang hoort bij een ander account. Meld je aan met het juiste e-mailadres.');
       try { return await request('/rest/v1/' + path, {...options,token:session.access_token}); }
-      catch (error) { if (error.status === 401) clear();throw error; }
+      catch (error) { if (error.status === 401) ready=false;throw error; }
     }
     return {
       async sendCode(email) { await request('/auth/v1/otp', {method:'POST',body:{email,create_user:true}}); },
