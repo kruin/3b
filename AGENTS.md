@@ -25,3 +25,8 @@ De gebruiker heeft expliciet gevraagd de instructeursaanpak voor Kruin en gevord
 
 - U+ ligt stil op verzoek van Kruin. Werk aan patronen, tafel en metingen; breid U+ niet verder uit zonder nieuwe opdracht.
 - KLK is bereikbaar als gewoon U-patroon. Eigen KLK-reeksen horen in de huidige tafelstaat (klkRecords), per Klein/Groot gescheiden; Test-U blijft apart. Neem KLK mee in gewone tafel-JSON/online bewaren en in gegevensrevisies.
+
+
+## Verplichte publicatieregel: cache en versies
+
+Voor alle apps (3B inclusief cursus/demo, GraphLite, Drievoet, OpenGraph en toekomstige apps): genereer bij publicatie automatisch een unieke release-ID of inhoudshash voor gewijzigde browserresources, inclusief dynamische imports, CSS, configuratie en data. Zorg dat HTML en eventuele service-worker/update-manifesten revalideren; voorkom gemengde releases. Controleer in de publicatie-regressietest alle lokale resourceverwijzingen en blokkeer publicatie bij ontbrekende of verouderde identificaties. Test een upgrade met een eerder gevulde browsercache zonder Ctrl+F5. Bewaar bestaande gebruikersdata. Een gewone heropening of F5 na deployment moet volstaan. Rapporteer niet als geïmplementeerd voordat de publicatiepipeline en upgrade-test werkelijk zijn gecontroleerd.
