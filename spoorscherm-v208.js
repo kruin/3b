@@ -3081,7 +3081,7 @@ window.installThreeBLklLesson=adapter=>{
     function labelAt(p){return band==='west'?{x:p.x-6,y:p.y+3,'text-anchor':'end'}:band==='oost'?{x:p.x+6,y:p.y+3,'text-anchor':'start'}:band==='noord'?{x:p.x,y:p.y-7,'text-anchor':'middle'}:{x:p.x,y:p.y+11,'text-anchor':'middle'};}
     if(!existing)for(let v=0;v<=maximum;v+=10){const p=SpoorGeometry.point({band,value:v},g);add('circle',{cx:p.x,cy:p.y,r:1.8,fill:'#fff8dc',stroke:'#382918','stroke-width':.5,'data-diamond':v});if(Math.abs(v-value)>=4||Math.abs(v-value)<1e-8){const active=Math.abs(v-value)<1e-8;add('text',{...labelAt(p),'font-size':8.5,style:'fill:'+(active?'#ffdc62':'#fff8dc')+';stroke:#593c21;stroke-width:1.5px','data-number':v,...(active?{class:'active-diamond-label'}:{})},String(v));}}
     const p=SpoorGeometry.point(reference,g);add('circle',{cx:p.x,cy:p.y,r:3,fill:'none',stroke:'#ffdc62','stroke-width':1.3,class:'active-diamond'});if(Math.abs(value-Math.round(value/10)*10)>1e-8)add('text',{...(band==='west'?{x:p.x+6,y:p.y+3,'text-anchor':'start'}:band==='oost'?{x:p.x-6,y:p.y+3,'text-anchor':'end'}:band==='noord'?{x:p.x,y:p.y+10,'text-anchor':'middle'}:{x:p.x,y:p.y-6,'text-anchor':'middle'}),'font-size':8.5,style:'fill:#ffdc62;stroke:#593c21;stroke-width:1.5px',class:'active-diamond-label'},SpoorScreenFormat.format(value));
-    const anchor=referenceOverride?(reference===data.route[part.key]?.from?part.from:part.fullTo||part.to):part.key==='romp'?part.from:part.fullTo||part.to;add('line',{x1:anchor.x,y1:anchor.y,x2:p.x,y2:p.y,stroke:'#ffdc62','stroke-width':.7,'stroke-dasharray':'2 2',class:'diamond-reference'});
+
     $('lklDiamondCaption').textContent=names[part.key]+' · '+({west:'West',oost:'Oost',noord:'Noord',zuid:'Zuid'}[band])+' · '+SpoorScreenFormat.format(value);$('lklDiamondCaption').hidden=false;
   }
   const progressRow=document.createElement('div');progressRow.className='course-progress-row';$('lklLessonProgress').before(progressRow);const tableToggle=document.createElement('button');tableToggle.id='courseTableToggle';tableToggle.type='button';progressRow.append($('lklLessonProgress'),tableToggle);
@@ -3164,6 +3164,24 @@ window.installThreeBLklLesson=adapter=>{
   function readLessonData(){if(lesson===14){const track=measurementCase().track;return readMeasurementData(track);}if(lesson===6)return southArrivals()[Math.min(index,Math.max(0,southArrivals().length-1))]||adapter.lesson1Data(activeCourse);if(lesson===10||lesson===11)return adapter.comparisonData(lesson===11?'ACHT':'VIJF').find(row=>row.table===(adapter.tableTextSettings?.().courseTable||'klein'));if(lesson===5)return correctionData(courseTrack())||adapter.lesson1Data(correctionCase().base);const result=lesson===1?adapter.lesson2Data(courseTrack()):adapter.lesson1Data(courseTrack());if(lesson===1)result.rompChoices=result.rompChoices.filter(choice=>choice.track==='VIJF');if(lesson!==15&&lesson!==13&&lesson!==12&&lesson!==3&&lesson!==2&&lesson!==6&&lesson!==7&&lesson!==8&&lesson!==9&&lesson!==5&&!result.journey.length)throw Error(lesson===3?'Het Kruis is nog niet berekenbaar.':'Het Karkas van VIJF is nog onvolledig.');return result;}
   const angleSketch=document.createElement('div');angleSketch.id='lklCrossAngle';angleSketch.hidden=true;angleSketch.innerHTML='<svg viewBox="0 0 150 105" width="150" height="105" style="width:150px;height:105px;max-width:100%" role="img" aria-label="45 graden: gelijke horizontale en verticale verplaatsing"><path d="M15 85H100V0" fill="none" stroke="#80988a" stroke-dasharray="4 4"/><path d="M15 85L100 0" stroke="#9b356c" stroke-width="4"/><text x="42" y="76" fill="#173b30" font-size="18">45°</text><path d="M89 85V74H100" fill="none" stroke="#80988a"/></svg><p class="hint">45°: horizontaal en verticaal even ver.</p>';$('lklExerciseTitle').after(angleSketch);
   function field(){const g=data.geometry;svg.replaceChildren();window.ThreeBUniformBalls.courseFrame(svg,g,data.table||'klein');el('rect',{x:0,y:0,width:g.widthCm,height:g.heightCm,fill:'#176548',stroke:'#f7df98','stroke-width':1.4});$('lklDiamondCaption').hidden=true;drawAllCourseDiamonds(g);}
+  function extendCourseLine(part,source=data,stroke=colors[part.key]){
+    const pair=source.route?.[part.key],g=source.geometry;
+    if(!pair||!g)return;
+    const dx=part.to.x-part.from.x,dy=part.to.y-part.from.y;
+    for(const [side,anchor]of [['from',part.from],['to',part.to]]){
+      const ref=pair[side];
+      if(!['west','oost','noord','zuid'].includes(ref?.band)||ref.value==null)continue;
+      const vertical=ref.band==='west'||ref.band==='oost',delta=vertical?dx:dy;
+      if(Math.abs(delta)<1e-8)continue;
+      const outside=ref.band==='west'||ref.band==='noord'?-g.dotOffsetCm:(vertical?g.widthCm:g.heightCm)+g.dotOffsetCm;
+      const scale=(outside-(vertical?anchor.x:anchor.y))/delta;
+      if(side==='from'?scale>=0:scale<=0)continue;
+      const x=anchor.x+scale*dx,y=anchor.y+scale*dy;
+      if(vertical?(y<0||y>g.heightCm):(x<0||x>g.widthCm))continue;
+      el('line',{x1:anchor.x,y1:anchor.y,x2:x,y2:y,stroke,'stroke-width':.85,
+        'data-part':part.key,'data-course-stiplijn':side,'data-stiplijn-band':ref.band,'pointer-events':'none'});
+    }
+  }
   function courseEndpointLabels(p){
     const prefs=adapter.tableTextSettings?.()||{showEndpoints:true,endpointSize:15};if(!prefs.showEndpoints)return;
     const pair=data.route[p.key],dx=p.to.x-p.from.x,dy=p.to.y-p.from.y,len=Math.hypot(dx,dy);if(!pair||!len)return;
@@ -3175,7 +3193,7 @@ window.installThreeBLklLesson=adapter=>{
   }
   const canConfigureCourse=()=>!!window.ThreeBParallelDisplay?.isKruin();
   const parallelAttrs=(track,part)=>window.ThreeBParallelDisplay?.attrs(track,part,colors[part]||'#e6d9ad')||{stroke:colors[part]||'#e6d9ad'};
-  function courseSegment(p,thin=false,track=null){const line=el('line',{x1:p.from.x,y1:p.from.y,x2:p.to.x,y2:p.to.y,stroke:thin?'#f5d680':colors[p.key],'stroke-width':thin?.7:3.5,...(thin?{'stroke-dasharray':'3 2',opacity:.7}:{}),...(track?parallelAttrs(track,p.key):{})});line.dataset.part=p.key;line.dataset.reference=String(thin);if(!thin){courseEndpointLabels(p);const q=lerp(p.from,p.to,.5);el('text',{'data-part':p.key,x:q.x+2,y:q.y-4,'font-size':7.5},names[p.key]);}}
+  function courseSegment(p,thin=false,track=null,source=data){const line=el('line',{x1:p.from.x,y1:p.from.y,x2:p.to.x,y2:p.to.y,stroke:thin?'#f5d680':colors[p.key],'stroke-width':thin?.7:3.5,...(thin?{'stroke-dasharray':'3 2',opacity:.7}:{}),...(track?parallelAttrs(track,p.key):{})});line.dataset.part=p.key;line.dataset.reference=String(thin);extendCourseLine(p,source,line.getAttribute('stroke'));if(!thin){courseEndpointLabels(p);const q=lerp(p.from,p.to,.5);el('text',{'data-part':p.key,x:q.x+2,y:q.y-4,'font-size':7.5},names[p.key]);}}
   function numberedBall(p,n,color,cls,label){const red=n===3,circle=el('circle',{cx:p.x,cy:p.y,r:data.radiusCm,fill:color,stroke:'#222','stroke-width':.5,class:cls,'aria-label':label==='W'?'Wit (W, bal 1)':red?'Rood':'Bal '+n});el('text',{x:red?p.x+data.radiusCm+3:p.x,y:p.y,'dominant-baseline':'middle','font-size':red?5.2:4.5,'text-anchor':red?'start':'middle',class:red?'rood-label':'ball-number',style:red?'fill:white;stroke:#176548;stroke-width:1':'fill:#17271f;stroke:none'},label||(red?'Rood':String(n)));return circle;}
   function stepDemo(){
     stop();if(lesson===3||lesson===6){$('repeatLklLine').hidden=true;d.dataset.demo='still';return;}$('repeatLklLine').hidden=false;$('repeatLklLine').textContent='Demo opnieuw';
@@ -3311,8 +3329,8 @@ window.installThreeBLklLesson=adapter=>{
     if(data.excluded){const unknown=data.actualPattern==='?';$('lklGeometryNotice').textContent=unknown?data.trackLabel+': het bandverloop is nog niet te bepalen. Controleer Neus, Kop en Romp in de gebruikte meetbasis.':data.trackLabel+' valt buiten LKL ('+data.actualPattern+'). De tafel blijft leeg.';el('text',{x:data.geometry.widthCm/2,y:data.geometry.heightCm/2,'text-anchor':'middle','font-size':6.5},unknown?'Meetbasis nog onvolledig':'Geen passend LKL-spoor');return;}
     if(data.unavailable)$('lklGeometryNotice').textContent=data.track==='VIJF-2'?'Bij VIJF−2 valt de opgeslagen Romp-lijn bij de hoek buiten de opgegeven band. Hier zie je daarom alleen het berekenbare voorste deel; de meetwaarden blijven behouden.':'Het vervolg vanaf '+names[data.unavailable]+' is nog niet geldig of bepaald. Ik toon alleen het beschikbare Spoor.';
     const prefs=window.ThreeBParallelDisplay?.get()||{mode:'step'},base=adapter.lesson1Data('VIJF');d.dataset.parallelMode=prefs.mode;d.dataset.parallelStage=String(parallelBuildStage);
-    if(prefs.mode==='all'&&view!=='arrivals'){for(const track of parallelTracks){if(track===data.track)continue;const choice=adapter.lesson1Data(track);if(choice.excluded)continue;for(const part of parallelParts(choice)){if(view==='framework'&&!['neus','romp'].includes(part.key))continue;el('line',{x1:part.from.x,y1:part.from.y,x2:part.to.x,y2:part.to.y,'stroke-width':.85,opacity:.72,...parallelAttrs(track,part.key),'data-parallel-comparison':track});}}}
-    else if(view==='framework')for(const p of parallelParts(base).filter(p=>['neus','romp'].includes(p.key)))courseSegment(p,true,base.track);
+    if(prefs.mode==='all'&&view!=='arrivals'){for(const track of parallelTracks){if(track===data.track)continue;const choice=adapter.lesson1Data(track);if(choice.excluded)continue;for(const part of parallelParts(choice)){if(view==='framework'&&!['neus','romp'].includes(part.key))continue;el('line',{x1:part.from.x,y1:part.from.y,x2:part.to.x,y2:part.to.y,'stroke-width':.85,opacity:.72,...parallelAttrs(track,part.key),'data-parallel-comparison':track});extendCourseLine(part,choice);}}}
+    else if(view==='framework')for(const p of parallelParts(base).filter(p=>['neus','romp'].includes(p.key)))courseSegment(p,true,base.track,base);
     for(const p of parallelParts(data)){
       if(view==='arrivals'&&p.fraction===1)drawKarkasDiamonds(p,data.geometry,data.route[p.key]?.to);else if(view!=='arrivals'&&['neus','romp'].includes(p.key))drawKarkasDiamonds(p,data.geometry);
       if(view==='arrivals'){
@@ -3805,7 +3823,7 @@ window.installThreeBLklLesson=adapter=>{
     $('lklRouteSequence').replaceChildren();for(const key of order){const chip=document.createElement('button');chip.type='button';chip.textContent=names[key]+(key==='been'&&data.pattern==='LKL'?' (45%)':'');chip.dataset.line=key;const target=data.journey.findIndex(p=>p.key===key);chip.disabled=target<0;chip.setAttribute('aria-label','Toon '+names[key]);chip.onclick=()=>{if(target>=0){index=target;render();}};if(key===part.key)chip.setAttribute('aria-current','step');$('lklRouteSequence').append(chip);}
     svg.replaceChildren();window.ThreeBUniformBalls.courseFrame(svg,g,data.table||'klein');el('rect',{x:0,y:0,width:g.widthCm,height:g.heightCm,fill:'#176548',stroke:'#f7df98','stroke-width':1.4});
     $('lklDiamondCaption').hidden=true;drawAllCourseDiamonds(g);if(!guidedUser||referenceView)drawKarkasDiamonds(part,g);
-    for(let n=0;n<=index;n++){const p=data.journey[n],current=n===index;const line=el('line',{x1:p.from.x,y1:p.from.y,x2:current?p.from.x:p.to.x,y2:current?p.from.y:p.to.y,stroke:colors[p.key],'stroke-width':current?3.5:2.5,opacity:current?1:.6});line.dataset.part=p.key;if(!guidedUser||referenceView)courseEndpointLabels(p);if(current)lineNode=line;const mid=lerp(p.from,p.to,.5);if(!guidedUser||referenceView||current)el('text',{'data-part':p.key,x:mid.x+2,y:mid.y+(p.key==='been'?12:-4),'font-size':7.5},p.runOut&&p.key==='been'?'Half Been':names[p.key]);}
+    for(let n=0;n<=index;n++){const p=data.journey[n],current=n===index;const line=el('line',{x1:p.from.x,y1:p.from.y,x2:current?p.from.x:p.to.x,y2:current?p.from.y:p.to.y,stroke:colors[p.key],'stroke-width':current?3.5:2.5,opacity:current?1:.6});line.dataset.part=p.key;extendCourseLine(p);if(!guidedUser||referenceView)courseEndpointLabels(p);if(current)lineNode=line;const mid=lerp(p.from,p.to,.5);if(!guidedUser||referenceView||current)el('text',{'data-part':p.key,x:mid.x+2,y:mid.y+(p.key==='been'?12:-4),'font-size':7.5},p.runOut&&p.key==='been'?'Half Been':names[p.key]);}
     const body=data.journey.find(p=>p.key==='romp');if(body){const target=lerp(body.from,body.to,.55);el('circle',{cx:target.x,cy:target.y,r:data.radiusCm,fill:'#f34d4d',stroke:'#222','stroke-width':.4,class:'lesson-target'});el('text',{x:target.x+data.radiusCm+3,y:target.y,'font-size':5.2,class:'rood-label',style:'fill:white;stroke:#176548;stroke-width:1'},'Rood');}
     ballNode=el('circle',{r:data.radiusCm,fill:'#fff',stroke:'#222','stroke-width':.5,class:'lesson-ball'});position(0);if(d.open){info.scrollTop=0;d.scrollTop=0;roll();}remember();
   }
@@ -3935,7 +3953,48 @@ window.installThreeBLklLesson=adapter=>{
     editorReturn.hidden=!(startedCourse&&lesson===14&&!referenceView);
     if(activeCourse==='VIJF'&&lesson===14&&!referenceView){$('courseSaveDraft').hidden=false;$('courseNextPattern').hidden=true;}
   }
+  function previousCourseTrack(){
+    if(![2,6,14].includes(lesson))return null;
+    const track=courseTrack(),match=track?.match(/^(.+?)([+-]\d+)$/);
+    if(!match)return null;
+    const offset=Number(match[2]),previous=offset-Math.sign(offset);
+    const target=match[1]+(previous>0?'+'+previous:previous||'');
+    const tracks=lesson===2?parallelTracks:lesson===6?southArrivals().map(row=>row.track):measurementTracks;
+    const position=tracks.indexOf(target);
+    if(position<0)return null;
+    return {target,index:lesson===14?position*4:position};
+  }
+  function courseShortcuts(host){
+    const nav=document.createElement('nav');
+    nav.className='course-shortcuts';
+    nav.setAttribute('aria-label','Cursusnavigatie');
+    nav.innerHTML='<button type="button" data-course-start>Start cursus</button><button type="button" data-course-prev-track>Vorig spoor</button><button type="button" data-course-list>Lessenoverzicht</button>';
+    nav.querySelector('[data-course-start]').onclick=()=>{leaveReference();openLesson(courseOrder[0]);};
+    nav.querySelector('[data-course-prev-track]').onclick=()=>{
+      const previous=previousCourseTrack();
+      if(!previous)return;
+      index=previous.index;
+      checked=false;
+      data=readLessonData();
+      render();
+    };
+    nav.querySelector('[data-course-list]').onclick=openCourseContents;
+    host.prepend(nav);
+    return nav.querySelector('[data-course-prev-track]');
+  }
+  const courseTrackShortcuts=[courseShortcuts($('lklStepNavigation')),courseShortcuts(stage)];
+  style.textContent+=`
+    #lklLesson1 .course-shortcuts{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;}
+    #lklLesson1 #lklStepNavigation .course-shortcuts button,#lklLesson1 .lkl-course-stage .course-shortcuts button{margin:0;padding:4px;font-size:12px;min-height:44px;white-space:normal;}
+    #lklLesson1 .lkl-course-stage>.course-shortcuts{display:none;}
+    #lklLesson1.course-fullscreen .lkl-course-stage>.course-shortcuts{display:grid;position:absolute;z-index:3;top:6px;left:6px;right:58px;}
+  `;
   function stepNavigation(){
+    const previousTrack=previousCourseTrack();
+    for(const button of courseTrackShortcuts){
+      button.disabled=!previousTrack;
+      button.title=previousTrack?'Ga naar '+previousTrack.target:'Geen vorig spoor in dit scherm';
+    }
     d.dataset.ownStage=!referenceView&&[0,1,6,15].includes(lesson)?'example':'edit';
     $('lklCourseBasis').hidden=lesson!==0||index!==0;
     renderVijfSupport();
