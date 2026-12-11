@@ -25,8 +25,8 @@
     // Older tab sessions remain tab-only until U explicitly chooses to remember them.
     if(!stored()&&(fixedStorage||!stores.device.getItem(marker))){
       const legacy=fixedStorage||sessionStorage;
-      const old=parse(legacy.getItem(oldAlias))||parse(legacy.getItem(oldKey))||parse(stores.tab.getItem(oldKey));
-      if(old){old.rememberChoicePending=true;stores.tab.setItem(key,JSON.stringify(old));stores.tab.removeItem(oldKey);legacy.removeItem(oldKey);legacy.removeItem(oldAlias);}
+      const old=parse(stores.tab.getItem(oldAlias))||parse(stores.tab.getItem(oldKey))||parse(legacy.getItem(oldAlias))||parse(legacy.getItem(oldKey));
+      if(old){old.rememberChoicePending=true;stores.tab.setItem(key,JSON.stringify(old));stores.tab.removeItem(oldKey);stores.tab.removeItem(oldAlias);legacy.removeItem(oldKey);legacy.removeItem(oldAlias);}
     }
     adopt();
     function changed(){const e=Error('De aanmelding is in een ander tabblad gewijzigd. Open Mijn tafels opnieuw.');e.accountChanged=true;return e;}
@@ -170,9 +170,9 @@
     dialog.setAttribute('aria-labelledby','personalAccountTitle');
     dialog.innerHTML = '<header><h2 id="personalAccountTitle">Mijn tafels · online</h2><button type="button" data-close aria-label="Sluiten">×</button></header>' +
       '<section data-save-help><p data-online-location>Je tafelbestand (JSON) staat na online bewaren privé bij je account in De Waaier.</p><p><a data-online-link>Mijn online tafels · vaste link</a> <button type="button" data-copy-online-link>Kopieer link</button></p><p><strong>Aanmelden bewaart je metingen niet automatisch.</strong> Kies <strong>Bewaar online</strong> en wacht op <strong>Online bewaard</strong>.</p><a data-saving-document href="doc/bewaren.html?v=v208-r209" target="_blank" rel="noopener">Waar staan mijn gegevens? · bewaren en terugvinden</a></section><p data-save-state role="status"></p>' +
-      '<div data-login><p>Eenmalig aanmelden met een code uit je e-mail.</p>' +
+      '<div data-login><p>Meld je aan met een code uit je e-mail. Scan je de QR met je telefoon? Open de cursus in de browser die je daar normaal gebruikt.</p>' +
       '<button type="button" data-space-switch hidden>Afmelden en ander account gebruiken</button><form data-email-form><label>E-mailadres<input name="email" type="email" autocomplete="email" maxlength="254" required></label>' +
-      '<label class="account-shared"><input data-shared type="checkbox"> Dit is een gedeeld apparaat</label><small>Op je eigen apparaat blijf je aangemeld. Op een gedeeld apparaat alleen in dit tabblad.</small>' +
+      '<label class="account-shared"><input data-shared type="checkbox"> Dit is een gedeeld apparaat</label><small>Op je eigen apparaat onthoudt deze browser je aanmelding. Vink dit aan om alleen in dit tabblad aangemeld te blijven.</small>' +
       '<button type="submit">Stuur aanmeldcode</button></form>' +
       '<form data-code-form hidden><label>Code uit je e-mail<input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" minlength="6" maxlength="10" required></label><button type="submit">Aanmelden</button></form>' +
       '<details><summary>Over bewaren</summary><p>De demo werkt zonder aanmelding. Voor de cursus meld je je aan. Kruin beheert de dienst; andere U zien alleen hun eigen tafels. Geen nieuwsbrief.</p><button type="button" data-download>Download JSON</button><button type="button" data-import>Open JSON</button></details></div>' +
@@ -358,7 +358,7 @@
     };
     $('[data-code-form]').onsubmit=event=>{event.preventDefault();run(async()=>{
       const user=await client.verifyCode(email,$('[name=code]').value.trim(),{remember:!$('[data-shared]').checked});$('[name=code]').value='';if(!showUser(user))return;
-      if(continueCourse())return;status('Aangemeld. Kies laatste, kiezen of nieuw. Er is niets vervangen.');await list();
+      if(continueCourse())return;status(client.isPersistent()?'Aangemeld. Deze browser onthoudt je aanmelding.':'Aangemeld voor dit tabblad.');await list();
     });};
     const workLabel=()=>{const klk=window.ThreeBKLKCase?.context?.();if(klk){$('[data-resume-work]').textContent='Verder met KLK · '+klk.track+' · '+klk.label;return;}const c=window.ThreeBEditorTask?.context();$('[data-resume-work]').textContent=c?.track?'Verder met '+c.track+' · '+c.label+' · '+c.doneCount+'/'+c.lineCount+' ✓':'Verder met mijn spoor';};
     window.addEventListener('threeb-editor-task',workLabel);window.addEventListener('threeb-klk-context',workLabel);workLabel();
@@ -405,11 +405,25 @@
       return run(async()=>{
       for(const id of ['cleanConfigDialog','demoCourseWelcome'])document.getElementById(id)?.close();
       dialog.dataset.purpose=coursePending?'course':'tables';$('#personalAccountTitle').textContent=coursePending?'Cursus · aanmelden':window.ThreeBUserSpace&&(window.ThreeBUserSpace.id||window.ThreeBUserSpace.portal)?'Mijn ruimte · online':'Mijn tafels · online';
-      if(!dialog.open)dialog.showModal();status('');showUser(null);if(client.hasSession()){if(!showUser(await client.identity()))return;if(continueCourse())return;await list();}
+      if(coursePending&&client.hasSession()){
+        try{
+          const user=await client.identity();
+          if(showUser(user)){continueCourse();return;}
+          if(!dialog.open)dialog.showModal();
+          return;
+        }catch(error){
+          if(!dialog.open)dialog.showModal();
+          $('[data-course-retry]').hidden=!client.hasSession();
+          throw error;
+        }
+      }
+      if(!dialog.open)dialog.showModal();
+      status('');showUser(null);
+      if(client.hasSession()){if(!showUser(await client.identity()))return;if(continueCourse())return;await list();}
       $('[data-table-name]').value=adapter.payload().tableName || binding?.name || '';
 
     });};
-    $('[data-course-retry]').onclick=()=>run(async()=>continueCourse());
+    $('[data-course-retry]').onclick=()=>entry.click();
     window.openThreeBPersonalAccount=()=>entry.click();
     const ready=()=>{
       if(!mountEntries()){const observer=new MutationObserver(()=>{if(mountEntries())observer.disconnect();});observer.observe(document.body,{childList:true,subtree:true});}
