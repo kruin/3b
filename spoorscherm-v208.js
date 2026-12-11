@@ -3828,7 +3828,22 @@ window.installThreeBLklLesson=adapter=>{
   function openLesson(number=0){if(number===15&&lesson===6)comparisonTrack=data.track;if(number===14&&lesson===15)measurementTracks[0]=comparisonTrack;if(!isReferenceLesson(number)&&!referenceView&&!courseAccess(()=>openLesson(number)))return;if(isReferenceLesson(number)&&!referenceView){openReferenceLesson(number);return;}if(number===12&&activeCourse==='VIJF')number=0;if(!courseOrder.includes(number)&&!isReferenceLesson(number)&&!(number===4&&activeCourse==='VIJF')){location.assign(courseUrl(lessonCourse(number),number));return;}if(number===6)southSourceCache.clear();if(number===5)correctionChoice.pattern=activeCourse;if(document.getElementById('spoorScreen')?.open){alert('Sluit eerst het spoorscherm; je meetinvoer blijft behouden.');return;}try{syncCourseScreen();if(number===5)for(const track of Object.keys(correctionStages)){correctionRevealed[track]=false;correctionRompShown[track]=false;correctionStages[track]=0;}practiceActive=false;if(number!==lesson)southPhase=number===6&&activeCourse!=='VIJF'?1:0;lesson=number;adapter.setCourseScope?.(true,courseScopeTracks());document.body.classList.remove('course-table-linked');restoreCanvas();adapter.refreshCourseTable?.();stop();startedCourse=true;lesson=number;if(lesson===2)parallelView='whole';index=0;checked=false;data=readLessonData();render();if(!d.open)d.showModal();info.scrollTop=0;d.scrollTop=0;setMode(referenceView?'reference':'course');setBridge();remember('lesson');roll();}catch(e){alert('De les kan niet starten: '+e.message);}}
   window.openThreeBChapter2=()=>openLesson(courseChapters.find(chapter=>chapter.number===2).lessons[0]);window.openThreeBChapter3=()=>{const chapter=courseChapters.find(chapter=>chapter.number===3);if(chapter)openLesson(chapter.lessons[0]);else openCourseContents();};window.openThreeBChapter4=()=>{const chapter=courseChapters.find(chapter=>chapter.number===4);if(chapter)openLesson(chapter.lessons[0]);else openCourseContents();};window.openThreeBLaterViaTwo=()=>openLesson(4);
   function resumeLesson(){if(!referenceView&&!courseAccess(resumeLesson))return;if(lesson===6)southSourceCache.clear();if(document.getElementById('spoorScreen')?.open){alert('Sluit eerst het spoorscherm; je meetinvoer blijft behouden.');return;}const oldProgress=progress;practiceActive=false;adapter.setCourseScope?.(true,courseScopeTracks());document.body.classList.remove('course-table-linked');restoreCanvas();adapter.refreshCourseTable?.();data=readLessonData();render();if(!d.open)d.showModal();if(lesson===0){progress=oldProgress;position(progress);roll();}setMode('course');setBridge();remember('lesson');}
-  function launchCourse(){chooser.close();document.getElementById('closeExplanation')?.click();if(startedCourse)resumeLesson();else openLesson(0);}
+  function launchCourse(){
+    chooser.close();
+    document.getElementById('closeExplanation')?.click();
+    const url=new URL(location.href);
+    const fromDemo=activeCourse==='VIJF'&&url.searchParams.get('van')==='demo';
+    if(fromDemo){
+      url.searchParams.delete('van');
+      history.replaceState(history.state,'',url);
+      const arrivalsLesson=6;
+      if(!startedCourse||courseOrder.indexOf(lesson)<courseOrder.indexOf(arrivalsLesson)){
+        openLesson(arrivalsLesson);
+        return;
+      }
+    }
+    if(startedCourse)resumeLesson();else openLesson(0);
+  }
   const systemIntro=window.ThreeBMeetsysteemIntro?.create({owner:adapter.inputOwner(),setup:()=>adapter.measurementSetup?.(),chooseSetup:table=>adapter.saveMeasurementSetup?.(table),geometry:()=>adapter.courseIntroGeometry(),route:(track='VIJF',table=null)=>adapter.lesson1Data(track,table),onContinue:({parallel=false,foundation=false,table='klein'}={})=>{if(foundation){window.ThreeBTableText.update({courseTable:table});chooser.close();document.getElementById('closeExplanation')?.click();if(activeCourse==='VIJF')openLesson(0);else location.assign(courseUrl('VIJF',0));return;}if(parallel)launchCourse();else{chooser.close();document.getElementById('closeExplanation')?.click();openLesson(0);}},onClose:independent});
   // Demo is public; course entry uses the existing verified email account.
   function courseAccess(next){
