@@ -3644,25 +3644,19 @@ window.installThreeBLklLesson=adapter=>{
   const correctionParallelSettings=window.ThreeBParallelDisplay?.controls('correctionParallelSettings',{course:false});if(correctionParallelSettings)correctionSettings.append(correctionParallelSettings);
   function renderCorrectionSettings(){
     if(parallelSettings)parallelSettings.hidden=!canConfigureCourse()||lesson!==2||!parallelConfigOpen;
-    if(lesson===2){correctionSettings.hidden=true;screenConfig.setAttribute('aria-label','Parallelweergave instellen');screenConfig.setAttribute('aria-controls','courseParallelSettings');screenConfig.setAttribute('aria-expanded',String(parallelConfigOpen));return;}
+    if(lesson===2){correctionSettings.hidden=true;return;}
     const context=correctionContext();if(lastCorrectionContext!==context){correctionConfigOpen=false;lastCorrectionContext=context;}
     correctionHome.after(correctionSettings);correctionSettings.hidden=!canConfigureCourse()||lesson===3||!correctionConfigOpen;correctionSettings.dataset.context=context;
     $('courseCorrectionTitle').textContent='Correcties · '+(context==='viaBal2'?'via bal 2':'losbander');
     $('courseCorrectionDraft').value=typeof correctionDrafts[context]==='string'?correctionDrafts[context]:'';
     $('courseCorrectionStatus').textContent=$('courseCorrectionDraft').value?'Concept bewaard · nog niet toegepast.':'Invulling volgt · geen correctieregels ingevuld.';
-    screenConfig.setAttribute('aria-label','Lesinstellingen · '+(context==='viaBal2'?'via bal 2':'losbander'));
-    screenConfig.setAttribute('aria-controls',lesson===3?'kzAlternativeConfig':'courseCorrectionSettings');
-    if(lesson!==3)screenConfig.setAttribute('aria-expanded',String(correctionConfigOpen));
   }
   $('courseCorrectionDraft').oninput=event=>{correctionDrafts[correctionContext()]=event.target.value;try{localStorage.setItem(correctionDraftKey,JSON.stringify(correctionDrafts));$('courseCorrectionStatus').textContent=event.target.value?'Concept bewaard · nog niet toegepast.':'Invulling volgt · geen correctieregels ingevuld.';}catch(_){$('courseCorrectionStatus').textContent='Kon dit concept niet bewaren.';}};
   style.textContent+=`#lklLesson1 #courseCorrectionSettings[hidden]{display:none}#lklLesson1 #courseCorrectionSettings{padding:8px 0;min-width:0}#lklLesson1 #courseCorrectionSettings h3{margin:6px 0;font-size:16px}#lklLesson1 #courseCorrectionDraft{display:block;box-sizing:border-box;width:100%;max-width:100%;min-height:100px;margin-top:6px;font:inherit}#lklLesson1 #courseCorrectionStatus{font-size:13px}`;
-  const screenConfig=document.createElement('button');screenConfig.id='courseScreenConfig';screenConfig.dataset.kruinOnly='true';screenConfig.type='button';screenConfig.textContent='⚙';screenConfig.setAttribute('aria-label','Kruisinstellingen');screenConfig.setAttribute('aria-controls','kzAlternativeConfig');
-  d.querySelector('header').insertBefore(screenConfig,$('closeLklLesson'));
-  screenConfig.onclick=()=>{if(!canConfigureCourse())return;if(lesson===2){parallelConfigOpen=!parallelConfigOpen;renderCorrectionSettings();if(parallelConfigOpen)parallelSettings?.scrollIntoView({block:'nearest'});return;}if(lesson!==3){correctionConfigOpen=!correctionConfigOpen;renderCorrectionSettings();if(correctionConfigOpen){correctionSettings.scrollIntoView({block:'nearest'});$('courseCorrectionDraft').focus({preventScroll:true});}return;}const config=$('kzAlternativeConfig');if(!config)return;config.open=!config.open;kzConfigOpen=config.open;screenConfig.setAttribute('aria-expanded',String(config.open));if(config.open){config.scrollIntoView({block:'nearest'});$('kzAlternativeLimit').focus({preventScroll:true});}};
   const kzExplanation=document.createElement('details');kzExplanation.id='kzExplanation';kzExplanation.innerHTML='<summary>Meer uitleg</summary>';info.append(kzExplanation);kzExplanation.ontoggle=()=>{if(!kzExplanation.open)info.scrollTop=0;};
   const lineValuesHelp=document.createElement('a');lineValuesHelp.id='lklLineValuesHelp';lineValuesHelp.href=courseUrl(activeCourse,13);lineValuesHelp.target='_blank';lineValuesHelp.rel='noopener';lineValuesHelp.textContent='Stipwaarden: begin en eind van een lijn ↗';lineValuesHelp.style.cssText='display:inline-flex;align-items:center;min-height:44px;color:#176f4f';kzExplanation.append(lineValuesHelp);
   const kzExplanationNodes=['lklFixedQuestions','lklExerciseTitle','lklExerciseText','lklApproach','lklAnimationStatus','lklGeometryNotice','lklCourseSimulationNote','lklLessonSource','lklCourseBasis'].map(id=>{const node=$(id),marker=document.createComment('course explanation');node.before(marker);return {node,marker};});
-  style.textContent+=`#lklLesson1 #courseScreenConfig{min-width:44px;min-height:44px;margin:0;padding:4px}#lklLesson1 #courseScreenConfig[hidden],#lklLesson1 #kzExplanation[hidden]{display:none}#lklLesson1 #kzExplanation>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}#lklLesson1 #kzAlternativeConfig>summary{display:none}#lklLesson1 #kzAlternativeConfig[open]{padding:8px;border:1px solid #78988b;border-radius:6px}`;
+  style.textContent+=`#lklLesson1 #openCourseCardConfig{min-width:44px;min-height:44px;margin:0;padding:4px}#lklLesson1 #openCourseCardConfig[hidden],#lklLesson1 #kzExplanation[hidden]{display:none}#lklLesson1 #kzExplanation>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}#lklLesson1 #kzAlternativeConfig>summary{display:none}#lklLesson1 #kzAlternativeConfig[open]{padding:8px;border:1px solid #78988b;border-radius:6px}`;
   const kzCases=new Map();
   const kzPositions=new Map(),kzPresetIndices=new Map();let kzSelected=null,kzPointer=null,kzMultipleActive=false;
   function kzContact(part,center,D){
@@ -3754,14 +3748,14 @@ window.installThreeBLklLesson=adapter=>{
     doubles.prepend(results);
     if(matches.length>2||kzMultipleActive&&table==='groot'){const note=document.createElement('p');note.id='kzMultipleExplanation';const x=Math.round(center.x/g.widthCm*400)/10,y=Math.round((1-center.y/g.heightCm)*800)/10;note.textContent='Uitweiding · Rood ('+x+';'+y+'): '+matches.length+' kandidaatsporen. Vergelijk ze met de knoppen: Neus en vervolg van elk spoor horen bij elkaar. Kijk ook of Wit bij die Neus past.';results.before(note);}
 
-    const config=document.createElement('details');config.id='kzAlternativeConfig';config.dataset.kruinOnly='true';config.hidden=!canConfigureCourse();config.open=kzConfigOpen;screenConfig.setAttribute('aria-expanded',String(kzConfigOpen));
+    const config=document.createElement('details');config.id='kzAlternativeConfig';config.dataset.kruinOnly='true';config.hidden=!canConfigureCourse();config.open=kzConfigOpen;
     const summary=document.createElement('summary');summary.textContent='⚙ Config · alternatieve paden';summary.style.cssText='cursor:pointer;padding:8px 0';config.append(summary);
     const setting=document.createElement('label');setting.textContent='Toon dunne, klikbare lijnen bij ';setting.style.cssText='display:block;margin:6px 0';
     const limit=document.createElement('select');limit.id='kzAlternativeLimit';limit.setAttribute('aria-label','Aantal alternatieve paden');limit.style.cssText='max-width:100%;min-height:44px;font:inherit';
     for(const [value,text]of [['0','Uit'],...Array.from({length:10},(_,i)=>[String(i+1),'maximaal '+(i+1)+(i?' alternatieven':' alternatief')]),['all','alle aantallen']])limit.add(new Option(text,value));
     limit.value=Number.isFinite(kzAlternativeLimit)?String(kzAlternativeLimit):'all';setting.append(limit);config.append(setting);
     const note=document.createElement('p');note.textContent='Boven dit aantal blijven de alternatieve lijnen verborgen. De spoorknoppen blijven beschikbaar.';config.append(note);
-    config.ontoggle=()=>{kzConfigOpen=config.open;screenConfig.setAttribute('aria-expanded',String(config.open));};
+    config.ontoggle=()=>{kzConfigOpen=config.open;};
     limit.onchange=()=>{kzAlternativeLimit=limit.value==='all'?Infinity:Number(limit.value);kzConfigOpen=true;try{localStorage.setItem(kzAlternativeSettingKey,limit.value);}catch(_){}render();};
     config.append(correctionSettings);correctionSettings.hidden=false;results.after(config);
     if(kzAlternativeLimit>0&&!showAlternatives){const alert=document.createElement('p');alert.dataset.kzAlternativesAlert='true';alert.setAttribute('role','status');alert.style.cssText='padding:8px;border:2px solid #b86e00;border-radius:6px;font-weight:bold';alert.textContent=alternatives.length+' alternatieve paden. Kies een spoor via de knoppen.'+(canConfigureCourse()?' Ingesteld maximum voor dunne lijnen: '+kzAlternativeLimit+'.':'');results.after(alert);}
@@ -3898,7 +3892,7 @@ window.installThreeBLklLesson=adapter=>{
   const meetbeeldHost=document.createElement('section');meetbeeldHost.id='courseMeetbeeld';$('lklExerciseText').after(meetbeeldHost);const meetbeeld=window.ThreeBMeetbeeld.mount({svg,host:meetbeeldHost});
   meetbeeldHost.querySelector('details p').textContent='De Neus is de vaste referentielijn. De lijngegevens vermelden de herkomst. Met Mijn metingen, Toon rekenmodel en Toon Kruins lijnen kies je wat je op tafel ziet.';
   function renderMeetbeeld(){const table=adapter.tableTextSettings?.().courseTable||'klein',ref=adapter.lesson1Data(comparisonTrack,table),own=adapter.courseDraftData?.(comparisonTrack,table);data=own||ref;quietStep();d.dataset.line='metingen-berekening';d.dataset.track=comparisonTrack;$('lklExerciseTitle').textContent='Hetzelfde spoor, twee weergaven';$('lklExerciseText').textContent='Schakel de berekening aan en uit. Je spoor en meetwaarden blijven gelijk.';$('lklLessonSource').textContent=(own?'Eigen metingen':'Kruins voorbeeld')+' · '+comparisonTrack;meetbeeld.show(ref,own);}
-  function render(){d.classList.toggle('meetbeeld-lesson',lesson===15);if(lesson!==15)meetbeeld.hide();document.getElementById('southParallelOverview')?.remove();document.getElementById('openArrivalInventory')?.remove();measurementPanel.hidden=lesson!==14;kopMeasurementViews.hidden=lesson!==14;if(lesson!==2)parallelStages.hidden=true;if(lesson!==5)correctionDrag=null;if(lesson!==3){kzPointer=null;svg.style.touchAction='';svg.style.cursor='';svg.removeAttribute('tabindex');svg.onpointerdown=svg.onpointermove=svg.onpointerup=svg.onpointercancel=svg.onkeydown=null;}renderCorrectionSettings();renderCorrectionSetup();screenConfig.hidden=lesson===15||lesson===6||lesson===13||lesson===10||lesson===11||lesson===12||!canConfigureCourse();comparisonPanel.hidden=lesson!==10&&lesson!==11;lineLearningPanel.hidden=lesson!==6&&lesson!==13;lineLearningPanel.replaceChildren();southTrackNav.hidden=lesson!==6||activeCourse==='VIJF';correctionReveal.hidden=lesson!==5;kzExplanation.hidden=lesson!==3;for(const {node,marker}of kzExplanationNodes){if(lesson===3)kzExplanation.append(node);else marker.after(node);}d.dataset.kzActive=String(lesson===3);doubles.hidden=lesson!==3;targetControls.hidden=lesson!==5;targetDock.hidden=lesson!==5;correctionRule.hidden=lesson!==5;correctionPatternNav.hidden=lesson!==5&&lesson!==9;correctionAimNav.hidden=lesson!==5||correctionCase().kind==='bibu';bibuLineNav.hidden=lesson!==9;parallelNames.hidden=lesson!==2;viaTwo.hidden=lesson!==4;d.dataset.chapter=String(chapterOf(lesson));angleSketch.hidden=lesson!==3;$('lklCourseSimulationNote').textContent=lesson===6?'Je ziet dezelfde speelbal op vijf mogelijke aankomstplekken: vijf afzonderlijke afstoten.':lesson===3?'Je bekijkt de Romp, het Kruis en de uitloop over het Been van één afstoot.':'Dit is een weergave van het actieve Spoor, geen voorspelling van snelheid. Rood staat alvast op de Romp; bal 2 en de volledige carambole komen later.';$('previousLklLesson').textContent=lesson===0?'← Waaier en stipwaarden':'← Vorige les';$('previousLklExercise').textContent=lesson===0&&index===0?'← Introductie':'← Vorige stap';document.getElementById('openParallelExamples')?.toggleAttribute('hidden',lesson!==2||index>=parallelTracks.length);d.dataset.track=data.track;d.dataset.coursePattern=activeCourse;d.dataset.table=data.table||'klein';if(lesson!==3){delete d.dataset.caseIndex;delete d.dataset.onTrack;delete d.dataset.checked;}if(lesson!==2)delete d.dataset.view;parallelViews.hidden=lesson!==2;checkExercise.hidden=true;delete d.dataset.reverseStep;if(lesson===southOverviewLesson){renderVijfSouthOverview();remember();return;}if(lesson===15){renderMeetbeeld();remember();return;}if(lesson===14){renderMeasurementLesson();return;}if(lesson===13){renderLineLearning();remember();return;}if(lesson===12){renderPatternCourse();remember();return;}if(lesson===11){renderComparisonEight();remember();return;}if(lesson===10){renderComparison();remember();return;}if(lesson===9){renderBibuLesson(bibuExamples[index]);stepDemo();remember();return;}if(lesson===8){renderKarkasLesson();stepDemo();remember();return;}if(lesson===7){renderNoseLesson();stepDemo();remember();return;}if(lesson===6){renderSouthArrivals();remember();return;}if(lesson===5){renderCorrectionLesson();if(!correctionGridUpdating)stepDemo();remember();return;}if(lesson===4){renderViaTwo();stepDemo();remember();return;}if(lesson===3){renderCross();stepDemo();remember();return;}if(lesson===1){renderBackwards();stepDemo();remember();return;}if(lesson===2){renderParallel();stepDemo();remember();return;}$('lklRoll').hidden=false;$('repeatLklLine').hidden=false;$('lklApproach').replaceChildren(Object.assign(document.createElement('a'),{href:courseUrl(activeCourse,13),textContent:'Uitleg: lijnen · V, R en A'}));$('nextLklExercise').textContent='Volgende stap →';stop();progress=0;const part=data.journey[index],g=data.geometry;d.dataset.lesson=String(lesson+2);d.dataset.line=part.key;d.dataset.source=data.source;d.dataset.pattern=data.pattern;d.dataset.endpoint=JSON.stringify(data.journey.at(-1));d.dataset.signature=JSON.stringify(data.route);$('lklLessonTitle').textContent=lessons[lesson].title;$('lklLessonProgress').textContent=`Stap ${index+1} van ${data.journey.length} · ${data.trackLabel} · ${data.pattern} · ${data.tableLabel||'Klein'}`;$('lklLessonSource').textContent='Kruins tafel · metingen van Kruin';$('lklExerciseTitle').textContent=`${index+1}. ${part.runOut&&part.key==='been'?'Half Been':names[part.key]}`;$('lklExerciseText').textContent=['Zesbander','Zevenbander'].includes(data.pattern)?(part.key==='neus'?'Dit is de '+data.pattern+', met eigen meetwaarden. Ik volg de bal opnieuw vanaf de Neus.':part.key==='hiel'?'De 6–7-bander doorloopt de hele Hiel tot de volgende band. Daarna volgt de ingestelde extra uitloop.':part.key==='uitloop'?'Na de Hiel rolt de bal nog '+data.runOutCm+' cm door. Deze uitloop is instelbaar per basisspoor en tafel.':part.key==='romp'?'Na de Nek volgt de Romp. Bij 6–7 banden zijn Neus en Been de karkasankers.':part.key==='been'?'Na het Kruis volgt het Been. In dit afzonderlijke patroon is Been een Karkasanker; het vervolg loopt door over de Hiel.':explanations[part.key]):explanations[part.key];$('courseRunOutConfig').hidden=data.pattern!=='Zevenbander';$('courseRunOutCm').value=data.runOutCm;$('harderLkl').hidden=true;$('lklGeometryNotice').textContent=data.unavailable?'Het vervolg vanaf '+names[data.unavailable]+' is in deze configuratie niet geldig of nog niet bepaald. Ik teken daar geen verzonnen lijn.':'';$('previousLklExercise').disabled=index===0&&!systemIntro;$('nextLklExercise').disabled=index===data.journey.length-1;$('previousLklLesson').disabled=lesson===0&&!systemIntro;$('nextLklLesson').disabled=nextLesson()===undefined;
+  function render(){restoreCardSettings();d.classList.toggle('meetbeeld-lesson',lesson===15);if(lesson!==15)meetbeeld.hide();document.getElementById('southParallelOverview')?.remove();document.getElementById('openArrivalInventory')?.remove();measurementPanel.hidden=lesson!==14;kopMeasurementViews.hidden=lesson!==14;if(lesson!==2)parallelStages.hidden=true;if(lesson!==5)correctionDrag=null;if(lesson!==3){kzPointer=null;svg.style.touchAction='';svg.style.cursor='';svg.removeAttribute('tabindex');svg.onpointerdown=svg.onpointermove=svg.onpointerup=svg.onpointercancel=svg.onkeydown=null;}renderCorrectionSettings();renderCorrectionSetup();comparisonPanel.hidden=lesson!==10&&lesson!==11;lineLearningPanel.hidden=lesson!==6&&lesson!==13;lineLearningPanel.replaceChildren();southTrackNav.hidden=lesson!==6||activeCourse==='VIJF';correctionReveal.hidden=lesson!==5;kzExplanation.hidden=lesson!==3;for(const {node,marker}of kzExplanationNodes){if(lesson===3)kzExplanation.append(node);else marker.after(node);}d.dataset.kzActive=String(lesson===3);doubles.hidden=lesson!==3;targetControls.hidden=lesson!==5;targetDock.hidden=lesson!==5;correctionRule.hidden=lesson!==5;correctionPatternNav.hidden=lesson!==5&&lesson!==9;correctionAimNav.hidden=lesson!==5||correctionCase().kind==='bibu';bibuLineNav.hidden=lesson!==9;parallelNames.hidden=lesson!==2;viaTwo.hidden=lesson!==4;d.dataset.chapter=String(chapterOf(lesson));angleSketch.hidden=lesson!==3;$('lklCourseSimulationNote').textContent=lesson===6?'Je ziet dezelfde speelbal op vijf mogelijke aankomstplekken: vijf afzonderlijke afstoten.':lesson===3?'Je bekijkt de Romp, het Kruis en de uitloop over het Been van één afstoot.':'Dit is een weergave van het actieve Spoor, geen voorspelling van snelheid. Rood staat alvast op de Romp; bal 2 en de volledige carambole komen later.';$('previousLklLesson').textContent=lesson===0?'← Waaier en stipwaarden':'← Vorige les';$('previousLklExercise').textContent=lesson===0&&index===0?'← Introductie':'← Vorige stap';document.getElementById('openParallelExamples')?.toggleAttribute('hidden',lesson!==2||index>=parallelTracks.length);d.dataset.track=data.track;d.dataset.coursePattern=activeCourse;d.dataset.table=data.table||'klein';if(lesson!==3){delete d.dataset.caseIndex;delete d.dataset.onTrack;delete d.dataset.checked;}if(lesson!==2)delete d.dataset.view;parallelViews.hidden=lesson!==2;checkExercise.hidden=true;delete d.dataset.reverseStep;if(lesson===southOverviewLesson){renderVijfSouthOverview();remember();return;}if(lesson===15){renderMeetbeeld();remember();return;}if(lesson===14){renderMeasurementLesson();return;}if(lesson===13){renderLineLearning();remember();return;}if(lesson===12){renderPatternCourse();remember();return;}if(lesson===11){renderComparisonEight();remember();return;}if(lesson===10){renderComparison();remember();return;}if(lesson===9){renderBibuLesson(bibuExamples[index]);stepDemo();remember();return;}if(lesson===8){renderKarkasLesson();stepDemo();remember();return;}if(lesson===7){renderNoseLesson();stepDemo();remember();return;}if(lesson===6){renderSouthArrivals();remember();return;}if(lesson===5){renderCorrectionLesson();if(!correctionGridUpdating)stepDemo();remember();return;}if(lesson===4){renderViaTwo();stepDemo();remember();return;}if(lesson===3){renderCross();stepDemo();remember();return;}if(lesson===1){renderBackwards();stepDemo();remember();return;}if(lesson===2){renderParallel();stepDemo();remember();return;}$('lklRoll').hidden=false;$('repeatLklLine').hidden=false;$('lklApproach').replaceChildren(Object.assign(document.createElement('a'),{href:courseUrl(activeCourse,13),textContent:'Uitleg: lijnen · V, R en A'}));$('nextLklExercise').textContent='Volgende stap →';stop();progress=0;const part=data.journey[index],g=data.geometry;d.dataset.lesson=String(lesson+2);d.dataset.line=part.key;d.dataset.source=data.source;d.dataset.pattern=data.pattern;d.dataset.endpoint=JSON.stringify(data.journey.at(-1));d.dataset.signature=JSON.stringify(data.route);$('lklLessonTitle').textContent=lessons[lesson].title;$('lklLessonProgress').textContent=`Stap ${index+1} van ${data.journey.length} · ${data.trackLabel} · ${data.pattern} · ${data.tableLabel||'Klein'}`;$('lklLessonSource').textContent='Kruins tafel · metingen van Kruin';$('lklExerciseTitle').textContent=`${index+1}. ${part.runOut&&part.key==='been'?'Half Been':names[part.key]}`;$('lklExerciseText').textContent=['Zesbander','Zevenbander'].includes(data.pattern)?(part.key==='neus'?'Dit is de '+data.pattern+', met eigen meetwaarden. Ik volg de bal opnieuw vanaf de Neus.':part.key==='hiel'?'De 6–7-bander doorloopt de hele Hiel tot de volgende band. Daarna volgt de ingestelde extra uitloop.':part.key==='uitloop'?'Na de Hiel rolt de bal nog '+data.runOutCm+' cm door. Deze uitloop is instelbaar per basisspoor en tafel.':part.key==='romp'?'Na de Nek volgt de Romp. Bij 6–7 banden zijn Neus en Been de karkasankers.':part.key==='been'?'Na het Kruis volgt het Been. In dit afzonderlijke patroon is Been een Karkasanker; het vervolg loopt door over de Hiel.':explanations[part.key]):explanations[part.key];$('courseRunOutConfig').hidden=data.pattern!=='Zevenbander';$('courseRunOutCm').value=data.runOutCm;$('harderLkl').hidden=true;$('lklGeometryNotice').textContent=data.unavailable?'Het vervolg vanaf '+names[data.unavailable]+' is in deze configuratie niet geldig of nog niet bepaald. Ik teken daar geen verzonnen lijn.':'';$('previousLklExercise').disabled=index===0&&!systemIntro;$('nextLklExercise').disabled=index===data.journey.length-1;$('previousLklLesson').disabled=lesson===0&&!systemIntro;$('nextLklLesson').disabled=nextLesson()===undefined;
     $('lklRouteSequence').replaceChildren();for(const key of order){const chip=document.createElement('button');chip.type='button';chip.textContent=names[key]+(key==='been'&&data.pattern==='LKL'?' (45%)':'');chip.dataset.line=key;const target=data.journey.findIndex(p=>p.key===key);chip.disabled=target<0;chip.setAttribute('aria-label','Toon '+names[key]);chip.onclick=()=>{if(target>=0){index=target;render();}};if(key===part.key)chip.setAttribute('aria-current','step');$('lklRouteSequence').append(chip);}
     svg.replaceChildren();window.ThreeBUniformBalls.courseFrame(svg,g,data.table||'klein');el('rect',{x:0,y:0,width:g.widthCm,height:g.heightCm,fill:'#176548',stroke:'#f7df98','stroke-width':1.4});
     $('lklDiamondCaption').hidden=true;drawAllCourseDiamonds(g);if(!guidedUser||referenceView)drawKarkasDiamonds(part,g);
@@ -3912,7 +3906,7 @@ window.installThreeBLklLesson=adapter=>{
   editorReturn.onclick=()=>{if(window.hasThreeBSpoorChanges?.()||document.querySelector('#spoorScreen input:invalid')){document.getElementById('spoorScreenStatus').textContent='Bewaar eerst je invoer of kies Herlaad; je meetstap blijft behouden.';return;}document.getElementById('closeSpoorScreen')?.click();resumeLesson();};
   const checkpointKey='3b-vijf-course-progress-v2';
   const bridge=document.createElement('nav');bridge.id='courseBridge';bridge.hidden=true;bridge.setAttribute('aria-label','Cursus en tafel');bridge.innerHTML='<button type="button" id="returnToVijfLesson">← Terug naar mijn les</button><button type="button" id="checkVijfOnTable" hidden>Toon Karkas</button><button type="button" id="cycleVijfView" hidden>View: spoor</button>';document.body.append(bridge);
-  function remember(view){if(!data)return;stepNavigation();linkNamedTerms(d);if(referenceView||!checkpointReady||!startedCourse)return;try{localStorage.setItem(checkpointKey+':'+activeCourse,JSON.stringify({practiceFlowVersion:1,vijfSouthSteps:true,comparisonTrack,measurementTrack:measurementTracks[0],together:together.open,measurementSource,southReviews:[...southReviewSignatures].map(([key,signature])=>({key,signature})),course:activeCourse,lesson,index,clockMinutes:correctionClockMinutes,clockDirections:correctionClockDirections,correctionRevealed,correctionRompShown,correctionStages,correctionChoice,track:courseTrack(),checked,parallelView,fraction:progress,view:view||(practiceActive?'table':'lesson')}));}catch(_){} }
+  function remember(view){if(!data)return;stepNavigation();linkNamedTerms(d);if(cardConfig.open)mountCardSettings();if(referenceView||!checkpointReady||!startedCourse)return;try{localStorage.setItem(checkpointKey+':'+activeCourse,JSON.stringify({practiceFlowVersion:1,vijfSouthSteps:true,comparisonTrack,measurementTrack:measurementTracks[0],together:together.open,measurementSource,southReviews:[...southReviewSignatures].map(([key,signature])=>({key,signature})),course:activeCourse,lesson,index,clockMinutes:correctionClockMinutes,clockDirections:correctionClockDirections,correctionRevealed,correctionRompShown,correctionStages,correctionChoice,track:courseTrack(),checked,parallelView,fraction:progress,view:view||(practiceActive?'table':'lesson')}));}catch(_){} }
   function setBridge(){const hasCourse=referenceReturn?referenceReturn.startedCourse:startedCourse;document.getElementById('resumeCourseMain')?.toggleAttribute('hidden',!hasCourse);document.getElementById('courseContentsMain')?.toggleAttribute('hidden',!hasCourse&&adapter.inputOwner?.()!=='kruin');bridge.hidden=!startedCourse||d.open;bridge.setAttribute('aria-label','Terug naar cursus');const back=document.getElementById('returnToVijfLesson');back.textContent=lesson===14?'← Hervat · '+['Romp','Kop A','Neus','Zuidcontrole'][measurementCase().phase]:'← Terug naar '+lessons[lesson].title.replace(/^(?:H\d+|Les \d+) · /,'');back.setAttribute('aria-label','Terug naar '+lessons[lesson].title+', stap '+(index+1));const check=document.getElementById('checkVijfOnTable');check.hidden=true;document.getElementById('cycleVijfView').hidden=!practiceActive||lesson!==2||index>=parallelTracks.length;document.getElementById('cycleVijfView').textContent='View: '+({whole:'Spoor',framework:'Karkas',arrivals:'Aankomst'}[parallelView]);check.textContent=checked?'Volgende oefening →':'Toon Karkas';}
   function restoreCanvas(){svg.classList.remove('table-svg','course-linked-svg');svg.removeAttribute('style');delete svg.dataset.viewTable;delete svg.dataset.desktopAngle;for(const text of svg.querySelectorAll('text')){text.style.removeProperty('transform');text.style.removeProperty('transform-box');text.style.removeProperty('transform-origin');}stage.prepend(svg);}
   function fitLinked(){if(!practiceActive||d.open)return;adapter.fitCourseTable?.();const angle=Number(svg.dataset.desktopAngle)||0;for(const text of svg.querySelectorAll('text')){text.style.transformBox='fill-box';text.style.transformOrigin='center';text.style.transform=angle?'rotate('+(-angle)+'deg)':'';}window.ThreeBUniformBalls.apply(svg); }
@@ -4133,6 +4127,7 @@ window.installThreeBLklLesson=adapter=>{
   const courseApproach=window.ThreeBCourseApproach.create();courseApproach.id='courseContentsApproach';contentsDialog.querySelector('nav[aria-label="Lessen"]').before(courseApproach);
   const extensionConfig=document.createElement('details');
   extensionConfig.id='courseExtensionConfig';
+  extensionConfig.hidden=true;
   extensionConfig.innerHTML='<summary>Config</summary><label>Lijnverlenging <select><option value="current">Alleen huidige lijn</option><option value="all">Alle lijnen</option></select></label><p>De lijnen zijn doorgetrokken. Bij de lijngegevens zie je of een waarde gemeten, berekend of een referentie is.</p>';
   const extensionSelect=extensionConfig.querySelector('select');
   extensionSelect.value=allCourseExtensions?'all':'current';
@@ -4142,6 +4137,104 @@ window.installThreeBLklLesson=adapter=>{
     if(data)showCourseExtensions();
   };
   contentsDialog.querySelector('#courseCatalogMenu').after(extensionConfig);
+  const cardConfig=document.createElement('dialog');
+  cardConfig.id='courseCardConfig';
+  cardConfig.setAttribute('aria-labelledby','courseCardConfigTitle');
+  cardConfig.innerHTML='<header><h2 id="courseCardConfigTitle">Config · deze kaart</h2><button type="button" data-close-course-config>Sluiten</button></header><label>Tafel <select data-card-table><option value="klein">Klein</option><option value="groot">Groot</option></select></label><div data-card-settings></div><button type="button" data-all-config>Alle Config</button>';
+  d.append(cardConfig);
+  const cardSettings=cardConfig.querySelector('[data-card-settings]');
+  const cardTable=cardConfig.querySelector('[data-card-table]');
+  const movedCardSettings=new Map();
+  function moveCardSetting(node){
+    if(!node||node.hidden||cardSettings.contains(node))return;
+    const home=document.createComment('config op kaart');
+    node.before(home);
+    movedCardSettings.set(node,home);
+    cardSettings.append(node);
+  }
+  function restoreCardSettings(){
+    for(const [node,home]of movedCardSettings)home.replaceWith(node);
+    movedCardSettings.clear();
+    cardSettings.querySelector('a.south-band-link')?.remove();
+  }
+  function mountCardSettings(){
+    if(!data)return;
+    cardTable.value=data.table;
+    extensionConfig.hidden=false;
+    extensionConfig.open=true;
+    moveCardSetting(extensionConfig);
+    moveCardSetting(measurementChoice);
+    moveCardSetting(courseDrawingControl);
+    moveCardSetting($('courseRunOutConfig'));
+    if(lesson===5)moveCardSetting(correctionSetup);
+    if(lesson===15)moveCardSetting(meetbeeldHost.querySelector('label.meetbeeld-reference-toggle'));
+    if(lesson===2)moveCardSetting(parallelSettings);
+    if(lesson===3){
+      const alternatives=$('kzAlternativeConfig');
+      if(alternatives)alternatives.open=true;
+      moveCardSetting(alternatives);
+    }else if([4,5].includes(lesson))moveCardSetting(correctionSettings);
+    if(lesson===southOverviewLesson&&!cardSettings.querySelector('a.south-band-link')){
+      const link=southBandLink();
+      link.href+='#config';
+      link.textContent='Config · halven op West en Zuid';
+      cardSettings.append(link);
+    }
+  }
+  function openCardConfig(){
+    if(cardConfig.open)return;
+    if(lesson===2)parallelConfigOpen=true;
+    if([4,5].includes(lesson))correctionConfigOpen=true;
+    if([2,4,5].includes(lesson))renderCorrectionSettings();
+    mountCardSettings();
+    cardConfig.showModal();
+  }
+  function closeCardConfig(){
+    restoreCardSettings();
+    extensionConfig.open=false;
+    extensionConfig.hidden=true;
+    parallelConfigOpen=false;
+    correctionConfigOpen=false;
+    kzConfigOpen=false;
+    if(parallelSettings)parallelSettings.hidden=true;
+    const alternatives=$('kzAlternativeConfig');
+    if(alternatives)alternatives.open=false;
+    else correctionSettings.hidden=true;
+  }
+  cardTable.onchange=()=>{if(data&&cardTable.value!==data.table)tableToggle.click();};
+  cardConfig.querySelector('[data-close-course-config]').onclick=()=>cardConfig.close();
+  cardConfig.querySelector('[data-all-config]').onclick=()=>window.ThreeBOpenGeneralConfig?.();
+  cardConfig.addEventListener('close',closeCardConfig);
+  d.addEventListener('close',()=>{if(cardConfig.open)cardConfig.close();});
+  const courseConfigButton=document.createElement('button');
+  courseConfigButton.type='button';
+  courseConfigButton.id='openCourseCardConfig';
+  courseConfigButton.textContent='Config';
+  courseConfigButton.onclick=openCardConfig;
+  d.querySelector('header').insertBefore(courseConfigButton,$('closeLklLesson'));
+  const fullscreenConfig=courseConfigButton.cloneNode(true);
+  fullscreenConfig.id='openFullscreenCourseConfig';
+  fullscreenConfig.onclick=openCardConfig;
+  stage.querySelector('.course-shortcuts').append(fullscreenConfig);
+  const configFromContents=courseConfigButton.cloneNode(true);
+  configFromContents.id='openCourseConfigFromContents';
+  configFromContents.onclick=()=>{
+    contentsDialog.close();
+    if(!d.open){if(startedCourse)resumeLesson();else openLesson(courseOrder[0]);}
+    if(d.open)openCardConfig();
+  };
+  extensionConfig.before(configFromContents);
+  style.textContent+=`
+    #courseCardConfig{box-sizing:border-box;width:min(510px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;border:1px solid #176548;border-radius:10px;background:#faf8ef;color:#173b30;padding:14px;font:16px/1.45 system-ui;}
+    #courseCardConfig::backdrop{background:#0005}
+    #lklLesson1 #courseCardConfig header{height:auto;min-height:44px}
+    #courseCardConfig label{display:block;min-height:44px;margin:6px 0}
+    #courseCardConfig select{min-height:44px;font:inherit;max-width:100%}
+    #courseCardConfig [data-all-config]{margin-top:12px}
+    #courseCardConfig #courseExtensionConfig>summary{display:none}
+    #lklLesson1.course-fullscreen>dialog[open]{display:block!important}
+    #lklLesson1.course-fullscreen .lkl-course-stage>.course-shortcuts{grid-template-columns:repeat(4,minmax(0,1fr));}
+  `;
   if(activeCourse==='VIJF')extensionConfig.after(southBandLink());
   document.body.append(contentsDialog);contentsDialog.querySelector('#closeCourseContents').onclick=()=>contentsDialog.close();
   function openCourseContents(){if(!courseAccess(openCourseContents))return;leaveReference();if(document.getElementById('spoorScreen')?.open){alert('Sluit eerst het spoorscherm; je meetinvoer blijft behouden.');return;}syncCourseScreen();stop();chooser.close();document.getElementById('cleanConfigDialog')?.close();const resume=contentsDialog.querySelector('#resumeCourseFromContents');resume.hidden=!startedCourse;if(startedCourse)resume.textContent='Verder · '+lessons[lesson].title;resume.onclick=()=>{contentsDialog.close();resumeLesson();};if(!contentsDialog.open)contentsDialog.showModal();const current=startedCourse?chapterOf(lesson):courseChapters[0].number;for(const chapter of contentsDialog.querySelectorAll('.course-chapter'))chapter.open=Number(chapter.dataset.courseChapter)===(current||1);contentsDialog.scrollTop=0;}
@@ -4433,11 +4526,21 @@ window.installThreeBCleanConfig=function(){
   bindDrag(gear,gearKey,true);bindDrag(dialog.querySelector('header'),dialogKey,false);
   function syncMenu(){const admin=window.ThreeBParallelDisplay?.isKruin();for(const id of ['generalDisplayConfig','generalAdminConfig']){const section=get(id);section.dataset.kruinOnly='true';section.hidden=!admin;}get('cleanConfigMore').querySelector('summary').textContent=admin?'⚙ Algemene Config':'Spelen en meten';const open=dialog.open,more=get('cleanConfigMore').open;gear.textContent=open?'×':'☰';gear.setAttribute('aria-expanded',String(open));gear.setAttribute('aria-controls','cleanConfigDialog');gear.setAttribute('aria-label',open?'Menu sluiten':'Spoor en cursus openen');gear.title=open?'Menu sluiten · versleep naar een vrije plek':'Spoor en cursus · versleep naar een vrije plek';get('closeCleanConfig').textContent=more?'←':'×';get('closeCleanConfig').setAttribute('aria-label',more?'Terug naar menu':'Menu sluiten');get('cleanConfigTitle').textContent=more?(admin?'Instellingen':'Spelen en meten'):'⠿';}
   function openConfig(){if(dialog.open){dialog.close();syncMenu();return;}reconcile();get('cleanConfigMore').open=false;dialog.scrollTop=0;dialog.show();syncMenu();fitDialog();gear.focus({preventScroll:true});}
-  function backFromSettings(){if(get('cleanConfigMore').open){get('cleanConfigMore').open=false;dialog.scrollTop=0;syncMenu();fitDialog();gear.focus({preventScroll:true});}else dialog.close();}
+  window.ThreeBOpenGeneralConfig=()=>{
+    if(dialog.open)dialog.close();
+    reconcile();
+    get('cleanConfigMore').open=true;
+    dialog.scrollTop=0;
+    dialog.showModal();
+    syncMenu();
+    fitDialog();
+  };
+  function backFromSettings(){if(dialog.matches(':modal')){dialog.close();return;}if(get('cleanConfigMore').open){get('cleanConfigMore').open=false;dialog.scrollTop=0;syncMenu();fitDialog();gear.focus({preventScroll:true});}else dialog.close();}
   dialog.addEventListener('close',()=>{syncMenu();gear.focus({preventScroll:true});});
   get('cleanConfigMore').addEventListener('toggle',()=>{syncMenu();fitDialog();if(dialog.open)get(get('cleanConfigMore').open?'closeCleanConfig':'bandMenu').focus({preventScroll:true});});syncMenu();
   document.addEventListener('pointerdown',()=>{suppressGearClick=false;},true);
   document.addEventListener('click',e=>{if(suppressGearClick&&e.detail!==0){suppressGearClick=false;e.preventDefault();e.stopImmediatePropagation();}},true);
+  if(new URLSearchParams(location.search).get('instellingen')==='1')requestAnimationFrame(()=>window.ThreeBOpenGeneralConfig());
   gear.onclick=e=>{e.preventDefault();e.stopPropagation();suppressGearClick=false;openConfig();};get('closeCleanConfig').onclick=backFromSettings;get('closeSelectionMenu')?.addEventListener('click',()=>dialog.close());dialog.addEventListener('click',e=>{if(e.target===dialog){const b=dialog.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)dialog.close();}});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.open&&!document.querySelector('dialog:modal')){e.preventDefault();backFromSettings();}});
   dialog.addEventListener('toggle',()=>requestAnimationFrame(fitDialog),true);
