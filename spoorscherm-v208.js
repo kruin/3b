@@ -3057,9 +3057,6 @@ window.installThreeBLklLesson=adapter=>{
   style.textContent+='#lklLesson1.course-fullscreen[open]{display:block!important;padding:0;gap:0;background:#76502c}#lklLesson1.course-fullscreen>:not(.lkl-lesson-layout){display:none!important}#lklLesson1.course-fullscreen .lkl-lesson-layout{display:block!important;width:100%;height:100%;margin:0;padding:0;gap:0}#lklLesson1.course-fullscreen .lkl-course-info,#lklLesson1.course-fullscreen #lklDiamondCaption{display:none!important}#lklLesson1.course-fullscreen .lkl-course-stage{display:block!important;width:100%;height:100%;margin:0;padding:0}#lklLesson1.course-fullscreen #lklLessonTable{width:100%;height:100%;max-height:none;border-radius:0;pointer-events:auto;touch-action:none}#lklLesson1.course-fullscreen #courseFullscreen{top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right))}';
   style.textContent+=`#courseBridge{position:fixed;right:8px;top:calc(var(--threeb-test-banner-height,0px) + 6px);z-index:1200;display:flex;gap:4px;max-width:calc(100vw - 16px)}#courseBridge[hidden],#courseBridge button[hidden]{display:none!important}#courseBridge button{min-height:44px;min-width:0;white-space:normal;border:0;border-radius:5px;background:#173b30e6;color:white;font:600 13px system-ui;padding:6px 8px}#svgMount #lklLessonTable{position:absolute;background:transparent}#lklLesson1 #lessonToIndependent{font-size:14px;min-height:44px;flex-shrink:0}#lklLesson1 #closeLklLesson{font-size:22px;min-width:44px;padding:4px;margin:0}#lklLesson1 #vijfParallelViews{display:flex;flex-wrap:wrap;gap:4px}#lklLesson1 #vijfParallelViews[hidden],#lklLesson1 #checkVijfExercise[hidden]{display:none!important}#lklLesson1 [data-vijf-view][aria-pressed=true]{background:#176f4f;color:white}`;
   style.textContent+='#courseFullscreenNavigation[hidden]{display:none!important}#courseFullscreenNavigation{position:absolute;left:8px;right:8px;z-index:3;display:flex;justify-content:center;gap:8px;height:44px;padding:0;margin-bottom:env(safe-area-inset-bottom,0px);pointer-events:auto}#courseFullscreenNavigation button{min-height:44px;height:44px;min-width:100px;max-width:45%;margin:0;padding:6px 14px;font:600 15px system-ui;background:#faf8eff5;color:#173b30;border:1px solid #b6c7bd;border-radius:7px}';
-  style.textContent+=`
-    #lklLesson1 svg *, #lklLessonTable *, #meetsysteemIntro svg * { stroke-dasharray:none!important; }
-  `;
   style.textContent+='.course-progress-row{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}.course-progress-row>p{margin:0!important;min-width:0;flex:1}.course-progress-row>button{flex-shrink:0;margin:0!important;font-size:14px!important;padding:6px 8px!important}';document.head.append(style);
   function el(tag,attrs={},label){const n=document.createElementNS(ns,tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(label)n.textContent=label;svg.append(n);return n;}
   const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
@@ -3313,7 +3310,7 @@ window.installThreeBLklLesson=adapter=>{
     #lklLesson1[data-line="zuid-overzicht"] .lkl-course-stage{grid-template-rows:minmax(0,1fr);}
     #lklLesson1[data-line="zuid-overzicht"] #southParallelOverview{overflow:auto;align-self:start;}
     .south-band-link{display:flex;align-items:center;min-height:44px;color:#15634e;text-decoration:underline;}
-    #lklLesson1[data-course-pattern="VIJF"][data-line="aankomsten-zuid"] [data-detail-extension]{stroke-dasharray:none!important;opacity:1!important;}
+    #lklLesson1[data-course-pattern="VIJF"][data-line="aankomsten-zuid"] [data-detail-extension]{opacity:1!important;}
   `;
   function southBandLink(){
     const link=document.createElement('a');

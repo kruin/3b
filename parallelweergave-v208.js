@@ -21,10 +21,10 @@
     if(!isKruin())return null;
     const box=document.createElement('fieldset');box.id=id;box.dataset.kruinOnly='true';
     const legend=document.createElement('legend');legend.textContent='Parallelle Neuzen en sporen';box.append(legend);
-    const fields=[['coding','Kleur en arcering',[['track','Per spoor · Neus en vervolg gelijk'],['uniform','Alle parallelsporen gelijk'],['part','Per lijnsoort · oorspronkelijke kleuren']]]];
+    const fields=[['coding','Lijnkleur',[['track','Per spoor · Neus en vervolg gelijk'],['uniform','Alle parallelsporen gelijk'],['part','Per lijnsoort · oorspronkelijke kleuren']]]];
     if(course)fields.push(['mode','Tegelijk in H2',[['step','Eén spoor · stap voor stap'],['all','Alle beschikbare sporen samen']]],['build','Opbouw in H2',[['whole','Volledig spoor'],['stages','Neus → Romp → volledig spoor']]]);
     for(const [name,title,options]of fields){const label=document.createElement('label');label.textContent=title+' ';const select=document.createElement('select');select.dataset.parallelSetting=name;select.setAttribute('aria-label',title);for(const [value,text]of options)select.add(new Option(text,value));label.append(select);box.append(label);}
-    const note=document.createElement('p');note.textContent=course?'Stap voor stap helpt bij volgen; samen helpt bij vergelijken. Kleur én lijnpatroon houden Neus en spoor bij elkaar.':'De Neus door Wit houdt dezelfde kleur en arcering als zijn referentiespoor. De correctie blijft een aparte richtkeuze.';note.style.fontSize='13px';box.append(note);
+    const note=document.createElement('p');note.textContent=course?'Stap voor stap helpt bij volgen; samen helpt bij vergelijken. Kleur houdt Neus en spoor bij elkaar.':'De Neus door Wit houdt dezelfde kleur als zijn referentiespoor. De correctie blijft een aparte richtkeuze.';note.style.fontSize='13px';box.append(note);
     const sync=()=>{const p=get();for(const select of box.querySelectorAll('[data-parallel-setting]'))select.value=p[select.dataset.parallelSetting];};
     box.onchange=e=>{if(e.target.dataset.parallelSetting)set({[e.target.dataset.parallelSetting]:e.target.value});};window.addEventListener('threeb-parallel-display',sync);sync();return box;
   }
