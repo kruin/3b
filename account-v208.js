@@ -399,7 +399,7 @@
       finally{showUser(null);window.dispatchEvent(new Event('threeb-course-signed-out'));}});
     $('[data-space-switch]').onclick=()=>run(async()=>{coursePending=null;try{await client.logout();}finally{showUser(null);status('Meld je aan met het e-mailadres van deze persoonlijke ruimte.');window.dispatchEvent(new Event('threeb-course-signed-out'));}});
     $('[data-space-qr]').onclick=()=>{const target=$('[data-space-link]').href;let qr=document.getElementById('personalSpaceQr');if(!qr){qr=document.createElement('dialog');qr.id='personalSpaceQr';qr.innerHTML='<h2>Mijn persoonlijke ingang</h2><a target="_blank" rel="noopener"><img alt="QR-code naar mijn persoonlijke ingang" style="width:min(300px,70vw);height:auto"></a><p><a data-link></a></p><button type="button">Sluiten</button>';qr.querySelector('button').onclick=()=>qr.close();document.body.append(qr);}qr.querySelector('a').href=target;qr.querySelector('img').src=window.ThreeBMobileView.image(target);qr.querySelector('[data-link]').href=target;qr.querySelector('[data-link]').textContent='Open mijn ingang';qr.showModal();};
-    $('[data-close]').onclick=()=>{coursePending=null;dialog.close();};dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();else coursePending=null;});
+    $('[data-close]').onclick=()=>{coursePending=null;window.ThreeBCourseEntry?.finish();dialog.close();};dialog.addEventListener('cancel',e=>{if(busy)e.preventDefault();else{coursePending=null;window.ThreeBCourseEntry?.finish();}});
     entry.onclick=()=>{
       if(window.hasThreeBSpoorChanges?.()){window.ThreeBVersionSafety?.notify('Bewaar of sluit eerst de wijzigingen in Mijn spoor.');return;}
       return run(async()=>{
