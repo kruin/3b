@@ -8,16 +8,19 @@
     {name:'HALFZEVEN',neus:65,klein:25,groot:25,color:'#3256a2'},
     {name:'HALFACHT',neus:75,klein:19.5,groot:20,color:'#a3422b'}
   ];
+  const extraNoses=['HALFEEN','HALFTWEE','HALFDRIE','HALFVIER','HALFVIJF'];
   function syncHalves(){
     let visibility={},palette={};
     try{({visibility={},palette={}}=window.ThreeBHalfPreferences?.read()||{});}catch(_){}
     const root=document.documentElement;
     for(const line of ['neus','romp'])root.classList.toggle('hide-half-'+line,visibility[line]===false);
+    const size=Number(visibility.size);
+    root.style.setProperty('--half-size',size>=30&&size<=75?size/100:.55);
     halves.forEach((half,i)=>root.style.setProperty('--3b-half-color-'+i,
       /^#[0-9a-f]{6}$/i.test(palette[i]||'')?palette[i]:half.color));
   }
   const halfStyle=document.createElement('style');
-  halfStyle.textContent='.hide-half-neus [data-half-mark="neus"],.hide-half-romp [data-half-mark="romp"]{display:none}';
+  halfStyle.textContent='.hide-half-neus [data-half-mark="neus"],.hide-half-romp [data-half-mark="romp"]{display:none}circle[data-half-mark]{transform-box:fill-box;transform-origin:center;scale:var(--half-size,.55)}';
   document.head.append(halfStyle);
   syncHalves();
   window.addEventListener('pageshow',syncHalves);
@@ -25,12 +28,19 @@
     if(event.key===null||event.key===halfVisibilityKey||event.key===halfColorKey)syncHalves();
   });
   function halfSvg(table,position,radius){
-    return halves.map((half,i)=>[['neus','west',half.neus],['romp','zuid',half[table]]].map(([line,band,value])=>{
+    function dot(line,band,value,name,color,title=name){
       const {x,y}=position(band,value);
-      return '<circle data-half-mark="'+line+'" data-half="'+half.name+'" cx="'+x+'" cy="'+y+
-        '" r="'+radius+'" fill="var(--3b-half-color-'+i+', '+half.color+')" stroke="#fff5d0" stroke-width="'+radius*.32+
-        '"><title>'+half.name+' · '+(line==='neus'?'Neus A':'Romp A')+' '+String(value).replace('.',',')+'</title></circle>';
-    }).join('')).join('');
+      return '<circle data-half-mark="'+line+'" data-half="'+name+'" cx="'+x+'" cy="'+y+
+        '" r="'+radius+'" fill="'+color+'" stroke="#fff5d0" stroke-width="'+radius*.24+
+        '"><title>'+name+'</title></circle>';
+    }
+    const west=extraNoses.map((name,i)=>dot('neus','west',5+10*i,name,'#74988a'));
+    const south=[5,15,25,35].map(value=>dot('romp','zuid',value,'Halve stiplijn Zuid '+value,'#a5a08a'));
+    return [...west,...south,...halves.flatMap((half,i)=>{
+      const color='var(--3b-half-color-'+i+', '+half.color+')';
+      return [dot('neus','west',half.neus,half.name,color,half.name+' · Neus A '+half.neus),
+        dot('romp','zuid',half[table],half.name,color,half.name+' · Romp A '+String(half[table]).replace('.',','))];
+    })].join('');
   }
   function drawHalves(svg,g,table=g.table){
     svg.insertAdjacentHTML('beforeend',halfSvg(table==='groot'?'groot':'klein',
