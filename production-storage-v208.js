@@ -2,6 +2,19 @@
 (() => {
 'use strict';
 window.THREEB_PRODUCTION_TOOLS=true;
+// These two display preferences are shared with the public band diagram.
+const halfVisibilityKey='3b-halven-zichtbaar';
+const halfColorKey='3b-zuid-halven-kleuren';
+const bandDiagramKeys=new Set([halfVisibilityKey,halfColorKey,'3b-band-show-stipnummers']);
+if(new URLSearchParams(location.search).get('desktopMobile')!=='1'||parent===window){
+  try{
+    const device=window.localStorage;
+    const read=key=>{try{return JSON.parse(device.getItem(key))||{};}catch(_){return {};}};
+    window.ThreeBHalfPreferences=Object.freeze({
+      read:()=>({visibility:read(halfVisibilityKey),palette:read(halfColorKey)})
+    });
+  }catch(_){}
+}
 // A demo starts fresh and never reads or writes personal browser/authentication storage.
 if(new URLSearchParams(location.search).get('demo')==='1'){window.THREEB_DEMO=true;window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:'3b:demo:',demo:true,spaceId:null,spaceLocked:false});for(const name of ['localStorage','sessionStorage'])Object.defineProperty(window,name,{value:memory(),configurable:false});return;}
 
@@ -15,9 +28,9 @@ const testUser=new URLSearchParams(location.search).get('testUser')==='klk'&&new
 window.THREEB_PRODUCTION_STORAGE=Object.freeze({storagePrefix:selectedPrefix,recoveryCourse,testUser:testUser?'klk':null,spaceId:spaceId||null,spaceLocked});
   function isolated(native,kind) {
     const prefix=selectedPrefix;
-    const owns=k=>k.startsWith(prefix)&&(prefix?true:k.startsWith('3b-'))&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')&&!k.startsWith('3b:u-space:')&&!k.startsWith('3b:herstelcursus-v1:'));
+    const owns=k=>!bandDiagramKeys.has(k)&&k.startsWith(prefix)&&(prefix?true:k.startsWith('3b-'))&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')&&!k.startsWith('3b:u-space:')&&!k.startsWith('3b:herstelcursus-v1:'));
     native=kind==='localStorage'&&new URLSearchParams(location.hash.slice(1)).get('owner')!=='kruin'&&window.ThreeBWorkingCopy?window.ThreeBWorkingCopy.create(native,{prefix,owns}):window.ThreeBQuotaStorage?.wrap(native,{kind,prefix})||native;
-    const keys=()=>Array.from({length:native.length},(_,i)=>native.key(i)).filter(k=>k&&k.startsWith(prefix)&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')&&!k.startsWith('3b:u-space:')&&!k.startsWith('3b:herstelcursus-v1:')));
+    const keys=()=>Array.from({length:native.length},(_,i)=>native.key(i)).filter(k=>k&&!bandDiagramKeys.has(k)&&k.startsWith(prefix)&&(isolatedUser||!k.startsWith(userCoursePrefix)&&!k.startsWith(testPrefix)&&!k.startsWith('3b:test3b:')&&!k.startsWith('3b:u-space:')&&!k.startsWith('3b:herstelcursus-v1:')));
     return Object.freeze({
       get length(){return keys().length;},
       key(i){return keys()[i]?.slice(prefix.length)??null;},
