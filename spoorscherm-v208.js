@@ -3312,8 +3312,16 @@ window.installThreeBLklLesson=adapter=>{
     #lklLesson1[data-line="zuid-overzicht"] :is(#lklLessonTable,#lklDiamondCaption,.lkl-course-info,.course-progress-row){display:none!important;}
     #lklLesson1[data-line="zuid-overzicht"] .lkl-course-stage{grid-template-rows:minmax(0,1fr);}
     #lklLesson1[data-line="zuid-overzicht"] #southParallelOverview{overflow:auto;align-self:start;}
+    .south-band-link{display:flex;align-items:center;min-height:44px;color:#15634e;text-decoration:underline;}
     #lklLesson1[data-course-pattern="VIJF"][data-line="aankomsten-zuid"] [data-detail-extension]{stroke-dasharray:none!important;opacity:1!important;}
   `;
+  function southBandLink(){
+    const link=document.createElement('a');
+    link.href='doc/zuidband-halven.html';
+    link.className='south-band-link';
+    link.textContent='Bandtekening · halven op West en Zuid';
+    return link;
+  }
   function renderVijfSouthOverview(){
     quietStep();
     d.dataset.chapter='6';
@@ -3323,12 +3331,14 @@ window.installThreeBLklLesson=adapter=>{
     $('lklLessonProgress').textContent='';
     field();
     renderSouthOverview(true);
-    if(!svg.parentNode.querySelector('#southParallelOverview')){
-      const note=document.createElement('p');
-      note.id='southParallelOverview';
-      note.textContent='Er zijn nog geen aankomsten op Zuid beschikbaar.';
-      stage.append(note);
+    let overview=stage.querySelector('#southParallelOverview');
+    if(!overview){
+      overview=document.createElement('section');
+      overview.id='southParallelOverview';
+      overview.textContent='Er zijn nog geen aankomsten op Zuid beschikbaar.';
+      stage.append(overview);
     }
+    overview.prepend(southBandLink());
   }
   const vijfSouthSteps=[
     ['Romp naar Zuid','Volg de Romp van VIJF naar Zuid. De lijn loopt door tot de stiplijn.'],
@@ -4132,6 +4142,7 @@ window.installThreeBLklLesson=adapter=>{
     if(data)showCourseExtensions();
   };
   contentsDialog.querySelector('#courseCatalogMenu').after(extensionConfig);
+  if(activeCourse==='VIJF')extensionConfig.after(southBandLink());
   document.body.append(contentsDialog);contentsDialog.querySelector('#closeCourseContents').onclick=()=>contentsDialog.close();
   function openCourseContents(){if(!courseAccess(openCourseContents))return;leaveReference();if(document.getElementById('spoorScreen')?.open){alert('Sluit eerst het spoorscherm; je meetinvoer blijft behouden.');return;}syncCourseScreen();stop();chooser.close();document.getElementById('cleanConfigDialog')?.close();const resume=contentsDialog.querySelector('#resumeCourseFromContents');resume.hidden=!startedCourse;if(startedCourse)resume.textContent='Verder · '+lessons[lesson].title;resume.onclick=()=>{contentsDialog.close();resumeLesson();};if(!contentsDialog.open)contentsDialog.showModal();const current=startedCourse?chapterOf(lesson):courseChapters[0].number;for(const chapter of contentsDialog.querySelectorAll('.course-chapter'))chapter.open=Number(chapter.dataset.courseChapter)===(current||1);contentsDialog.scrollTop=0;}
   window.openThreeBCourseContents=openCourseContents;
