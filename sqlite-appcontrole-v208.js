@@ -3,7 +3,7 @@ const root=__dirname;const config=fs.readFileSync(root+'/config-v208.js','utf8')
 let app=fs.readFileSync(root+'/app-v208.js','utf8').replace('  init();','  window.test={state,ui,normalize,applyCurrentKruinSources,applyAllAutomaticCalculations,applySavedKruinSnapshots,spoorSnapshot,bandBall,data,originLabel,statusColor,displayedSegment,applyAutomaticCalculations,followAutomaticBands,noseArrivalLocked};');
 function run(privateMode,old,snapshot){
  const ctx={window:{},location:{hash:privateMode?'#owner=kruin':'',search:''},URLSearchParams,localStorage:{getItem:()=>old?JSON.stringify(old):null,setItem:()=>{}},document:{getElementById:()=>({textContent:''}),body:{classList:{contains:()=>false}}}};
- vm.createContext(ctx);vm.runInContext(config,ctx);vm.runInContext(source,ctx);
+ require('./modelcontext-v208.cjs')(ctx);vm.runInContext(config,ctx);vm.runInContext(source,ctx);
  const K=ctx.window.THREEB_KRUIN_VALUES,body=K.tracks.klein.VIJF;
  body.rompA.value=36.1256789;body.linePoints.romp.to.value=36.1256789;
  body.beenA.value=12;body.linePoints.been.to.value=12;

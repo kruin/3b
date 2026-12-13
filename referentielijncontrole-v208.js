@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const ctx={window:{},location:{hash:''},URLSearchParams,localStorage:{getItem:()=>null,setItem:()=>{}},document:{getElementById:()=>({textContent:''}),body:{classList:{contains:()=>false}}}};
-vm.createContext(ctx);for(const f of ['config-v208.js','kruinwaarden-generated-v208.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
+require('./modelcontext-v208.cjs')(ctx);for(const f of ['config-v208.js','kruinwaarden-generated-v208.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
 vm.runInContext(fs.readFileSync(__dirname+'/app-v208.js','utf8').replace('  init();','  window.test={normalize,applyAllAutomaticCalculations,baseTrackReferenceSvg,ui,state,bandBall};'),ctx);
 const t=ctx.window.test;t.normalize();t.applyAllAutomaticCalculations();t.ui.showBasis=true;t.ui.pattern='VIJF';t.ui.trackFamily='parallel';t.ui.lineOneMode='basis';
 for(const table of ['klein','groot'])for(const dir of ['west','oost']){

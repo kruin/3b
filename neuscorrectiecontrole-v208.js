@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const ctx={window:{},location:{hash:''},URLSearchParams,localStorage:{getItem:()=>null,setItem:()=>{}},document:{getElementById:()=>({textContent:''}),body:{classList:{contains:()=>false}}}};
-vm.createContext(ctx);for(const f of ['config-v208.js','kruinwaarden-generated-v208.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
+require('./modelcontext-v208.cjs')(ctx);for(const f of ['config-v208.js','kruinwaarden-generated-v208.js'])vm.runInContext(fs.readFileSync(f,'utf8'),ctx);
 let s=fs.readFileSync('app-v208.js','utf8').replace('  init();','  window.test={state,ui,C,K,normalize,applyAllAutomaticCalculations,applyAutomaticCalculations,chooseCentralTrack,data,bandBall,point,setStrokeLength,noseLengthAnchor,noseCorrectionSettings,applyNoseLengthCorrection,restoreNoseCorrections,spoorSnapshot,parallelBounds,parallelRouteAt,ensureSixSevenState};');
 vm.runInContext(s,ctx);const T=ctx.window.test,clone=x=>JSON.parse(JSON.stringify(x));T.normalize();T.applyAllAutomaticCalculations();T.ensureSixSevenState();
 const center=(r,side,t)=>T.bandBall(r.romp[side],r.romp[side==='from'?'to':'from'],t,3.075);

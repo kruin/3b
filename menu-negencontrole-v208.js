@@ -12,7 +12,7 @@ function fixture(old=null){
  const memory={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)};
  if(old)memory.setItem('3b-canonical-west-v2',JSON.stringify(old));
  const ctx={window:{},location:{hash:'',search:''},URLSearchParams,localStorage:memory,sessionStorage:{...memory},document:{body,getElementById:id=>ids[id]||null,createElement:node,querySelector:s=>s==='.central-track-controls'?menu:null,addEventListener:(type,fn)=>listeners[type]=fn}};
- vm.createContext(ctx);for(const name of ['config-v208.js','kruinwaarden-generated-v208.js'])vm.runInContext(read(name),ctx);
+ require('./modelcontext-v208.cjs')(ctx);for(const name of ['config-v208.js','kruinwaarden-generated-v208.js'])vm.runInContext(read(name),ctx);
  const source=read('app-v208.js').replace('  init();',`  render=()=>{}; window.test={state,ui,normalize,prepareNineRoutes,applyAllAutomaticCalculations,chooseCentralTrack,data,activeLines,segments,bandBall,drawableGeometry,parallelBounds,ensureExperimentToolbar,dockExperimentToolbar,closeTableMenu,toggleTableMenu,initExperimentSession,experimentCheckpoint,save,experimentSnapshot,experimentData};`);
  vm.runInContext(source,ctx);const T=ctx.window.test;T.normalize();T.prepareNineRoutes();T.applyAllAutomaticCalculations();
  return{T,ctx,body,menu,editor,ids,listeners};

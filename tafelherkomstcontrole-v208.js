@@ -1,9 +1,9 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const ctx={window:{},location:{hash:'#owner=kruin'},URLSearchParams,localStorage:{getItem:()=>null,setItem:()=>{}},document:{getElementById:()=>({textContent:''}),body:{classList:{contains:()=>false}},querySelectorAll:()=>[]}};
-vm.createContext(ctx);for(const f of ['config-v208.js','kruinwaarden-generated-v208.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
+require('./modelcontext-v208.cjs')(ctx);for(const f of ['config-v208.js','kruinwaarden-generated-v208.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
 vm.runInContext(fs.readFileSync(__dirname+'/app-v208.js','utf8').replace('  function render(){','  function render(){return;').replace('  init();','  window.test={normalize,applyAllAutomaticCalculations,ui,state,data,bandBall,drawTable,chooseCentralTrack,applyAutomaticCalculations,valueTag,ballValueWindow,labelStackShift,bindValueLabelHover,originLabel,applyKruinSource,updateJunction};'),ctx);
-const t=ctx.window.test;t.normalize();t.applyAllAutomaticCalculations();t.ui.trackFamily='parallel';t.ui.playRange='alles';
+const t=ctx.window.test;t.normalize();t.state.drawingModes={klein:'model',groot:'model'};t.applyAllAutomaticCalculations();t.ui.trackFamily='parallel';t.ui.playRange='alles';
 for(const table of ['klein','groot'])for(const direction of ['west','oost'])for(const key of ['VIJF','VIJF+1','VIJF+2','VIJF+3','VIJF-1','VIJF-2']){
  t.ui.direction=direction;t.chooseCentralTrack(key);t.applyAutomaticCalculations(table);const r=t.data(table);
  for(const [a,b] of [['neus','kop'],['kop','nek'],['nek','romp'],['romp','kruis'],['kruis','been'],['been','hiel']]){
@@ -12,7 +12,7 @@ for(const table of ['klein','groot'])for(const direction of ['west','oost'])for(
   assert(Math.hypot(x.x-y.x,x.y-y.y)<.00001,`${table} ${direction} ${key}: ${a}/${b} dezelfde bal`);
  }
  const svg=t.drawTable(table),vb=svg.match(/viewBox="([^"]+)"/)[1].split(' ').map(Number),bounds={left:vb[0],top:vb[1],right:vb[0]+vb[2],bottom:vb[1]+vb[3]};
- assert(svg.indexOf('class="segment-hit"')<svg.indexOf('<g data-part='),'Lijnkliklaag onder ballen');
+ assert(svg.indexOf('class="segment-hit"')<svg.search(/<g\b[^>]*data-part=/),'Lijnkliklaag onder ballen');
  assert(svg.lastIndexOf('class="value-tag')>svg.lastIndexOf('class="ball-visible'),'Waarden boven route');
  for(const match of svg.matchAll(/<g class="value-tag[^>]*><rect x="([^"]+)" y="([^"]+)" width="([^"]+)" height="([^"]+)"/g)){
   const [x,y,w,h]=match.slice(1).map(Number);assert(x>=bounds.left&&y>=bounds.top&&x+w<=bounds.right&&y+h<=bounds.bottom,'Label geheel binnen tafelbeeld');

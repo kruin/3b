@@ -1,7 +1,7 @@
 'use strict';
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
 const ctx={window:{},location:{hash:''},URLSearchParams,localStorage:{getItem:()=>null,setItem:()=>{}},document:{getElementById:()=>({textContent:''}),body:{classList:{contains:()=>false}}}};
-vm.createContext(ctx);for(const f of ['config-v208.js','kruinwaarden-generated-v208.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
+require('./modelcontext-v208.cjs')(ctx);for(const f of ['config-v208.js','kruinwaarden-generated-v208.js'])vm.runInContext(fs.readFileSync(__dirname+'/'+f,'utf8'),ctx);
 vm.runInContext(fs.readFileSync(__dirname+'/app-v208.js','utf8').replace('  init();','  window.test={normalize,applyAllAutomaticCalculations,baseTrackReferenceSvg,ui,state,bandBall,data,point,chooseCentralTrack,applyAutomaticCalculations,drawTable};'),ctx);
 
 const t=ctx.window.test;t.normalize();t.applyAllAutomaticCalculations();t.ui.trackFamily='parallel';
@@ -16,7 +16,7 @@ for(const table of ['klein','groot'])for(const dir of ['west','oost']){
   if(r.kop.parallelUnavailable){assert(offset!==1,'VIJF+1 moet beschikbaar zijn');continue;}
   for(const key of parallelParts)if([base[key]?.from,base[key]?.to,r[key]?.from,r[key]?.to].every(complete))assert(parallelError(t,table,base[key],r[key])<.000001,`${table} ${dir} ${offset} ${key} niet parallel aan VIJF`);
   for(let i=0;i<parallelParts.length-1;i++){const previous=parallelParts[i],next=parallelParts[i+1];if([r[previous]?.from,r[previous]?.to,r[next]?.from,r[next]?.to].every(complete)){const arrival=t.bandBall(r[previous].to,r[previous].from,table,3.075),departure=t.bandBall(r[next].from,r[next].to,table,3.075);assert(Math.hypot(arrival.x-departure.x,arrival.y-departure.y)<.00001,`${previous}/${next} moet één gedeelde bal houden`);}}
-  const cfg=ctx.window.THREEB_START_CONFIG.tables[table],bodyV=t.bandBall(r.romp.from,r.romp.to,table,3.075),bodyA=t.bandBall(r.romp.to,r.romp.from,table,3.075);assert(Math.abs(bodyV.x-(dir==='west'?cfg.widthCm-3:3))<.00001,'Romp V ligt niet op de 3-cm-bandlijn');assert(Math.abs(bodyA.y-(cfg.heightCm-3))<.00001,'Romp A ligt niet op de 3-cm-bandlijn');
+  const cfg=ctx.window.THREEB_START_CONFIG.tables[table],bodyV=t.bandBall(r.romp.from,r.romp.to,table,3.075),bodyA=t.bandBall(r.romp.to,r.romp.from,table,3.075);assert(Math.abs(bodyV.x-(dir==='west'?cfg.widthCm-3:3))<.00001,'Romp V ligt niet op de 3-cm-bandlijn');const canonicalBand=r.romp.to.band,band=dir==='oost'?({west:'oost',oost:'west'}[canonicalBand]||canonicalBand):canonicalBand,contact={west:bodyA.x-3,oost:bodyA.x-(cfg.widthCm-3),noord:bodyA.y-3,zuid:bodyA.y-(cfg.heightCm-3)}[band];assert(Math.abs(contact)<.00001,'Romp A ligt niet op de werkelijke 3-cm-bandlijn '+band);
  }
  t.chooseCentralTrack('VIJF+1');let r=t.data(table);t.state.variantData??={};t.state.variantData[table]??={};t.state.variantData[table]['VIJF+1']=JSON.parse(JSON.stringify(r));r=t.state.variantData[table]['VIJF+1'];r.kop.to={band:'noord',value:17,status:'approved',source:'kruin_sqlite'};t.applyAutomaticCalculations(table);assert.equal(r.kop.to.source,'parallel_translation','Oude afzonderlijke DB-waarde hersteld');
  r.kop.to={band:'noord',value:18,status:'edited',source:'user',userAdjusted:true};t.applyAutomaticCalculations(table);assert.equal(r.kop.to.value,18,'Eigen Kop A blijft behouden');delete t.state.variantData[table]['VIJF+1'];
