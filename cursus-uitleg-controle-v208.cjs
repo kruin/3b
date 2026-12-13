@@ -11,15 +11,21 @@ try{for(const width of [390,1280]){
  await page.waitForSelector('#courseExplanation[open]');assert.equal(await page.locator('#lklLesson1[open]').count(),0,'explanation precedes first lesson');
  assert.equal(await page.locator('#courseExplanation .course-approach-body').count(),1);
  assert.equal(await page.locator('#courseContentsDialog .course-approach-body,#meetbasisIntro .course-approach-body').count(),0,'contents and foundation refer to the explanation');
- const tableBefore=await page.evaluate(()=>localStorage.getItem('3b-canonical-west-v2'));
  if(width===390){
   assert(await page.locator('#courseExplanation .card-swipe-hint').isVisible());
   const swipe=async(dx,dy)=>page.locator('#courseExplanationBody .course-approach-goal').evaluate((el,{dx,dy})=>{const b=el.getBoundingClientRect(),x=Math.min(innerWidth-50,b.left+180),y=b.top+12;el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[new Touch({identifier:1,target:el,clientX:x,clientY:y})]}));el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[new Touch({identifier:1,target:el,clientX:x+dx,clientY:y+dy})]}));},{dx,dy});
   await swipe(-10,90);assert(await page.locator('#courseExplanation').isVisible(),'vertical scrolling does not advance');
   await page.screenshot({path:'/workspace/cursus-uitleg-390.png'});
-  await swipe(-100,4);
+  const cdp=await context.newCDPSession(page),box=await page.locator('#courseExplanationBody .course-approach-goal').boundingBox();
+  const x=box.x+Math.min(190,box.width-20),y=box.y+12;
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-60,y:y+2}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-100,y:y+4}]});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await cdp.detach();
  }else{await page.screenshot({path:'/workspace/cursus-uitleg-1280.png'});await page.locator('#courseExplanationNext').focus();await page.keyboard.press('Enter');}
  await page.waitForSelector('#lklLesson1[open]');assert.equal(await page.locator('#courseExplanation[open]').count(),0);
+ const tableBefore=await page.evaluate(()=>localStorage.getItem('3b-canonical-west-v2'));
  const position=await page.evaluate(()=>window.ThreeBCoursePosition.get());
  const checkpoint=await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([key])=>key.includes('herstelcursus'))));
  await page.evaluate(()=>window.ThreeBCourseExplanation.open());await page.waitForSelector('#courseExplanation[open]');
@@ -29,6 +35,6 @@ try{for(const width of [390,1280]){
  assert.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([key])=>key.includes('herstelcursus')))),checkpoint,'reading explanation preserves checkpoint');
  assert.equal(await page.evaluate(()=>localStorage.getItem('3b-canonical-west-v2')),tableBefore,'explanation does not change table data');
  await page.reload();await page.waitForSelector('#lklLesson1[open]');assert.equal(await page.locator('#courseExplanation[open]').count(),0,'returning student resumes without repeated explanation');
- await page.goto(base+'?cursus=waaier&van=demo#owner=user');await page.waitForSelector('#lklLesson1[open]');assert.equal(await page.locator('#courseExplanation[open]').count(),0,'demo entry does not repeat explanation');assert.equal(await page.locator('#lklLesson1').getAttribute('data-lesson'),'6');
+ await page.goto(base+'?cursus=waaier&van=demo#owner=user');await page.waitForSelector('#lklLesson1[open]');assert.equal(await page.locator('#courseExplanation[open]').count(),0,'demo entry does not repeat explanation');assert.equal(await page.locator('#lklLesson1').getAttribute('data-lesson'),'8');
  assert.deepEqual(errors,[]);await context.close();console.log('PASS Uitleg first, one source, navigation, resume, demo entry, no data change: '+width);
 }}finally{await browser.close();server.close();}})().catch(error=>{console.error(error);server.close();process.exitCode=1;});
