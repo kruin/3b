@@ -9,17 +9,27 @@
     },
     {
       root:'#lklLesson1',next:'#nextLklExercise',previous:'#previousLklExercise',
-      zones:'#lklLessonTitle,#lklExerciseTitle,#lklExerciseText',navigation:'#lklStepNavigation',
-      allowed:'#lklLesson1[open]:not([data-line="zelf-meten"])'
+      zones:'#lklLesson1 > header,#lklLesson1 .lkl-course-info,#lklLesson1:not([data-lesson="5"],[data-lesson="7"],[data-line="zelf-meten"]) .lkl-course-stage',
+      navigation:'#lklStepNavigation',allowed:'#lklLesson1[open]:not([data-line="zelf-meten"])'
+    },
+    {
+      root:'#meetsysteemIntro',next:'#nextMeetIntro',previous:'#previousMeetIntro',
+      zones:'#meetsysteemIntro > header,#meetsysteemIntro .meet-intro-stage,#meetsysteemIntro .meet-intro-info',
+      navigation:'.meet-intro-navigation',allowed:'#meetsysteemIntro[open]'
+    },
+    {
+      root:'#meetbasisIntro',next:'#foundationNext',previous:'#foundationPrevious',
+      zones:'#meetbasisIntro > header,#meetbasisIntro .foundation-table,#meetbasisIntro .foundation-info',
+      navigation:'nav:has(> #foundationNext)',allowed:'#meetbasisIntro[open]'
     }
   ];
-  const eligibleNext=':enabled:not([data-course="true"])';
+  const eligibleNext=':enabled:not([hidden],[data-course="true"])';
   const interactive='a,button,input,select,textarea,label,summary,[contenteditable],[role="button"],[role="slider"]';
   const style=document.createElement('style');
   style.textContent=`
     .card-swipe-hint{display:none}
     @media (hover:none) and (pointer:coarse){
-      [data-card-swipe-zone]{touch-action:pan-y pinch-zoom}
+      ${cards.map(({zones})=>zones).join(',')},.card-swipe-hint{touch-action:pan-y pinch-zoom}
       ${cards.map(({allowed,next})=>allowed+':has('+next+eligibleNext+') .card-swipe-hint').join(',')}{
         display:block;grid-column:1/-1;margin:0;padding:10px 4px;font-size:.9rem;
       }
@@ -37,13 +47,12 @@
     hint.className='card-swipe-hint';
     hint.textContent='Veeg naar links voor de volgende kaart';
     navigation.prepend(hint);
-    for(const zone of [...root.querySelectorAll(card.zones),hint])zone.dataset.cardSwipeZone='';
 
     let start=null;
     root.addEventListener('touchstart',event=>{
       start=null;
       if(event.touches.length!==1||!root.matches(card.allowed)||
-        !event.target.closest('[data-card-swipe-zone]')||event.target.closest(interactive))return;
+        !event.target.closest(card.zones+',.card-swipe-hint')||event.target.closest(interactive))return;
       const touch=event.touches[0];
       if(touch.clientX<24||touch.clientX>window.innerWidth-24)return;
       start={id:touch.identifier,x:touch.clientX,y:touch.clientY};
@@ -56,9 +65,9 @@
       const touch=Array.from(event.changedTouches).find(t=>t.identifier===origin.id);
       if(!touch)return;
       const x=touch.clientX-origin.x,y=touch.clientY-origin.y;
-      if(Math.abs(x)<60||Math.abs(x)<2*Math.abs(y))return;
+      if(Math.abs(x)<42||Math.abs(x)<1.5*Math.abs(y))return;
       const button=root.querySelector(x<0?card.next:card.previous);
-      if(button&&(x<0?button.matches(eligibleNext):!button.disabled))button.click();
+      if(button&&(x<0?button.matches(eligibleNext):button.matches(':enabled:not([hidden])')))button.click();
     },{passive:true});
   }
 
