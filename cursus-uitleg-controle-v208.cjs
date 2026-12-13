@@ -14,6 +14,7 @@ try{for(const width of [390,1280]){
  assert.match(await page.locator('#courseExplanation li').first().textContent(),/Volg nu alleen VIJF/);
  assert.match(await page.locator('#courseExplanation li').first().textContent(),/VIER, ZES en de andere sporen komen later/);
  assert.equal(await page.locator('#courseLater #courseCatalogMenu').count(),1,'other tracks belong under Later');
+ assert.equal(await page.locator('#courseLater #coursePatternPlay').count(),1,'free play follows the first course');
  assert.equal(await page.locator('#courseCatalogMenu').evaluate(el=>el.open),false,'no immediate choice of another track');
  assert.equal(await page.locator('#courseContentsDialog .course-approach-body,#meetbasisIntro .course-approach-body').count(),0,'contents and foundation refer to the explanation');
  if(width===390){
