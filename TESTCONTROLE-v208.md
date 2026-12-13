@@ -22,6 +22,10 @@ De cursusinhoudcontrole gebruikt de actuele cursusstructuur 1.9. SVG-controles z
 
 De warm-cacheproef vereist een Git-checkout met basiscommit `1373826`: zij laadt eerst die echte bronversie en daarna de gewijzigde app, zonder de browsercache te wissen. Dit is een aanvullende broncontrole, geen bewijs van een geslaagde live publicatie.
 
+## Opstartproef
+
+De opstartproef gebruikt HTTP en de expliciete openbare tafelingang. Die wordt op desktop- en telefoonformaat geopend en herladen, met en zonder ingestelde aanmeldprovider. Optionele diensten mogen de start niet blokkeren. `owner=kruin` vereist tegenwoordig een private SQLite-werkdatabase en is hiervoor geen lege-browserfixture.
+
 ## Releasegrens
 
 Bestaande afwijkingen blijven foutmeldingen; assertions worden niet uitgezet om een release door te laten. Publicatie vereist de afgesproken volledige controles en afzonderlijke productiestap. Het diagnoseverslag is geen groen releasebewijs.
