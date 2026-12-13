@@ -5,7 +5,7 @@
     {
       root:'#guidedDemo',next:'#demoNext',previous:'#demoPrevious',
       zones:'#demoTitleRow,#demoFigure,#demoText',navigation:'footer',
-      allowed:'#guidedDemo:has(#demoNext:not([data-course="true"]))'
+      allowed:'#guidedDemo'
     },
     {
       root:'#lklLesson1',next:'#nextLklExercise',previous:'#previousLklExercise',
@@ -13,16 +13,17 @@
       allowed:'#lklLesson1[open]:not([data-line="zelf-meten"])'
     }
   ];
+  const eligibleNext=':enabled:not([data-course="true"])';
   const interactive='a,button,input,select,textarea,label,summary,[contenteditable],[role="button"],[role="slider"]';
   const style=document.createElement('style');
   style.textContent=`
     .card-swipe-hint{display:none}
     @media (hover:none) and (pointer:coarse){
       [data-card-swipe-zone]{touch-action:pan-y pinch-zoom}
-      ${cards.map(({allowed,next})=>allowed+':has('+next+':enabled) .card-swipe-hint').join(',')}{
+      ${cards.map(({allowed,next})=>allowed+':has('+next+eligibleNext+') .card-swipe-hint').join(',')}{
         display:block;grid-column:1/-1;margin:0;padding:10px 4px;font-size:.9rem;
       }
-      ${cards.map(({allowed,next})=>allowed+' '+next+':enabled:not(:focus)').join(',')}{
+      ${cards.map(({allowed,next})=>allowed+' '+next+eligibleNext+':not(:focus)').join(',')}{
         position:absolute!important;width:1px!important;height:1px!important;min-width:0!important;
         min-height:0!important;padding:0!important;overflow:hidden;clip-path:inset(50%);
       }
@@ -57,7 +58,7 @@
       const x=touch.clientX-origin.x,y=touch.clientY-origin.y;
       if(Math.abs(x)<60||Math.abs(x)<2*Math.abs(y))return;
       const button=root.querySelector(x<0?card.next:card.previous);
-      if(button&&!button.disabled)button.click();
+      if(button&&(x<0?button.matches(eligibleNext):!button.disabled))button.click();
     },{passive:true});
   }
 
