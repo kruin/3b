@@ -3930,7 +3930,7 @@ window.installThreeBLklLesson=adapter=>{
         return;
       }
     }
-    if(startedCourse)resumeLesson();else openLesson(0);
+    if(startedCourse)resumeLesson();else openCourseExplanation();
   }
   const systemIntro=window.ThreeBMeetsysteemIntro?.create({owner:adapter.inputOwner(),setup:()=>adapter.measurementSetup?.(),chooseSetup:table=>adapter.saveMeasurementSetup?.(table),geometry:()=>adapter.courseIntroGeometry(),route:(track='VIJF',table=null)=>adapter.lesson1Data(track,table),onContinue:({parallel=false,foundation=false,table='klein'}={})=>{if(foundation){window.ThreeBTableText.update({courseTable:table});chooser.close();document.getElementById('closeExplanation')?.click();if(activeCourse==='VIJF')openLesson(0);else location.assign(courseUrl('VIJF',0));return;}if(parallel)launchCourse();else{chooser.close();document.getElementById('closeExplanation')?.click();openLesson(0);}},onClose:independent});
   // Demo is public; course entry uses the existing verified email account.
@@ -4121,7 +4121,30 @@ window.installThreeBLklLesson=adapter=>{
     if(showKruinTopics){bochtjesCourseLink.textContent='Bochtjes (later)';laterEntry.append(bochtjesCourseLink);}
   }
   const patternPlay=document.createElement('a');patternPlay.id='coursePatternPlay';patternPlay.href='doc/patronen-vrij-spel.html?v=v208-r209';patternPlay.target='_blank';patternPlay.rel='noopener';patternPlay.textContent='Patronen / Vrij spel · Kop A en bandstoten';contentsDialog.querySelector('#courseCatalogMenu').after(patternPlay);const bandLater=contentsDialog.querySelector('[data-pattern-play=bandstoten]');bandLater?.remove();if(showKruinTopics){const entry=document.createElement('a');entry.id='verkorteVierbanderEntry';entry.href='doc/verkorte-vierbander.html?owner=kruin&v=v208-r209';entry.textContent='Verkorte vierbander · in opbouw';contentsDialog.querySelector('#courseCatalog').append(entry);}style.textContent+='[data-pattern-play],#coursePatternPlay{display:flex;align-items:center;min-height:44px;color:#176f4f;padding:6px 0}';
-  const courseApproach=window.ThreeBCourseApproach.create();courseApproach.id='courseContentsApproach';contentsDialog.querySelector('nav[aria-label="Lessen"]').before(courseApproach);
+  // One course explanation card: the entry and contents reuse the same dialog.
+  const courseExplanation=document.createElement('dialog');
+  courseExplanation.id='courseExplanation';
+  courseExplanation.setAttribute('aria-labelledby','courseExplanationTitle');
+  courseExplanation.innerHTML='<header><h2 id="courseExplanationTitle">Uitleg</h2><button type="button" id="closeCourseExplanation" aria-label="Uitleg sluiten">×</button></header><section id="courseExplanationBody"></section><nav aria-label="Uitleg navigatie"><button type="button" id="courseExplanationNext">Begin de cursus →</button></nav>';
+  const courseApproach=window.ThreeBCourseApproach.create({expanded:true});
+  courseExplanation.querySelector('#courseExplanationBody').append(courseApproach.querySelector('.course-approach-body'));
+  document.body.append(courseExplanation);
+  function openCourseExplanation(){
+    if(spoorScreen.open)return;
+    contentsDialog.close();
+    document.getElementById('meetbasisIntro')?.close();
+    if(d.open)d.close();
+    courseExplanation.querySelector('#courseExplanationNext').textContent=startedCourse?'Verder met mijn les →':'Begin de cursus →';
+    if(!courseExplanation.open)courseExplanation.showModal();
+    courseExplanation.scrollTop=0;
+    window.ThreeBCourseEntry?.finish();
+  }
+  document.getElementById('courseExplanationNext').onclick=()=>{courseExplanation.close();if(startedCourse)resumeLesson();else openLesson(0);};
+  document.getElementById('closeCourseExplanation').onclick=()=>courseExplanation.close();
+  window.ThreeBCourseExplanation=Object.freeze({open:openCourseExplanation});
+  const explanationEntry=document.createElement('button');explanationEntry.type='button';explanationEntry.id='courseContentsApproach';explanationEntry.textContent='Uitleg';explanationEntry.onclick=openCourseExplanation;
+  courseNav.prepend(explanationEntry);
+  style.textContent+='#courseExplanation{box-sizing:border-box;width:min(620px,calc(100dvw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border:2px solid #176f4f;border-radius:12px;padding:16px;background:#faf8ef;color:#173b30;font:16px/1.5 system-ui}#courseExplanation::backdrop{background:#0008}#courseExplanation header{display:flex;align-items:center;justify-content:space-between;gap:12px}#courseExplanation h2{margin:0}#courseExplanation button{min-height:44px;padding:8px 12px;font:inherit;border:1px solid #78988b;border-radius:6px;background:white;color:#173b30}#courseExplanation nav{position:sticky;bottom:-16px;background:#faf8ef;padding:8px 0;display:flex;flex-wrap:wrap;gap:8px}#courseExplanationBody li{margin:12px 0}';
   const extensionConfig=document.createElement('details');
   extensionConfig.id='courseExtensionConfig';
   extensionConfig.hidden=true;

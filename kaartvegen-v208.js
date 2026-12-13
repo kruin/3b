@@ -3,6 +3,11 @@
   'use strict';
   const cards=[
     {
+      root:'#courseExplanation',next:'#courseExplanationNext',previous:'#closeCourseExplanation',
+      zones:'#courseExplanation > header,#courseExplanationBody',
+      navigation:'nav',allowed:'#courseExplanation[open]'
+    },
+    {
       root:'#guidedDemo',next:'#demoNext',previous:'#demoPrevious',
       zones:'#demoTitleRow,#demoFigure,#demoText',navigation:'footer',
       allowed:'#guidedDemo'
