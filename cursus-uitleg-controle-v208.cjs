@@ -10,6 +10,11 @@ try{for(const width of [390,1280]){
  await page.locator('#personalAccount [name=email]').fill('test@example.invalid');await page.locator('#personalAccount [data-email-form] button').click();await page.locator('#personalAccount [name=code]').fill('123456');await page.locator('#personalAccount [data-code-form] button').click();
  await page.waitForSelector('#courseExplanation[open]');assert.equal(await page.locator('#lklLesson1[open]').count(),0,'explanation precedes first lesson');
  assert.equal(await page.locator('#courseExplanation .course-approach-body').count(),1);
+ assert.equal(await page.locator('#courseExplanation li strong').first().textContent(),'Eerst VIJF. ');
+ assert.match(await page.locator('#courseExplanation li').first().textContent(),/Volg nu alleen VIJF/);
+ assert.match(await page.locator('#courseExplanation li').first().textContent(),/VIER, ZES en de andere sporen komen later/);
+ assert.equal(await page.locator('#courseLater #courseCatalogMenu').count(),1,'other tracks belong under Later');
+ assert.equal(await page.locator('#courseCatalogMenu').evaluate(el=>el.open),false,'no immediate choice of another track');
  assert.equal(await page.locator('#courseContentsDialog .course-approach-body,#meetbasisIntro .course-approach-body').count(),0,'contents and foundation refer to the explanation');
  if(width===390){
   assert(await page.locator('#courseExplanation .card-swipe-hint').isVisible());

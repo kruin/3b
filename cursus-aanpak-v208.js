@@ -7,12 +7,13 @@
   ['Controleren en kiezen','Herhaal en vergelijk je metingen. Bewaar een tussenstand. Na VIJF kies je bijvoorbeeld VIJF+1: laten berekenen of zelf meten. Korte en lange Neus volgen later.']
  ];
  function kruin({expanded=false}={}){const card=document.createElement('details');card.className='kruin-intro';card.open=expanded;const summary=document.createElement('summary');summary.textContent='Wie is Kruin?';const text=document.createElement('p');text.textContent='Kruin beheert De Waaier en verzamelt de voorbeeldmetingen. Je begint met zijn tafel en afstoot. Daarna speel en meet je zelf, op jouw tafel.';card.append(summary,text);return card;}
- function create({expanded=false}={}){
+ function create({expanded=false,track='VIJF'}={}){
   const card=document.createElement('details');card.className='course-approach';card.open=expanded;
   const summary=document.createElement('summary');summary.textContent='Zo werkt de cursus';card.append(summary);
   const body=document.createElement('div');body.className='course-approach-body';
   const lead=document.createElement('p');lead.className='course-approach-goal';lead.textContent='Stap voor stap je eigen arsenaal.';body.append(lead);
-  const list=document.createElement('ol');for(const [title,text]of steps){const item=document.createElement('li'),label=document.createElement('strong');label.textContent=title+'. ';item.append(label,document.createTextNode(text));list.append(item);}body.append(list);
+  const courseSteps=track==='VIJF'?[["Eerst VIJF","Volg nu alleen VIJF: eerst kijken, daarna zelf spelen en meten. VIER, ZES en de andere sporen komen later."],...steps.slice(1)]:steps;
+  const list=document.createElement('ol');for(const [title,text]of courseSteps){const item=document.createElement('li'),label=document.createElement('strong');label.textContent=title+'. ';item.append(label,document.createTextNode(text));list.append(item);}body.append(list);
   for(const text of ['Zelfstandig of met begeleiding. Eén meetstap per bezoek is ook prima; na een pauze herhaal je kort.','Eerst de eerste stappen. Mijn tafels en Mijn spoor komen pas bij Zelf meten.']){const p=document.createElement('p');p.textContent=text;body.append(p);}
   card.append(body);return card;
  }

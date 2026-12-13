@@ -4126,7 +4126,7 @@ window.installThreeBLklLesson=adapter=>{
   courseExplanation.id='courseExplanation';
   courseExplanation.setAttribute('aria-labelledby','courseExplanationTitle');
   courseExplanation.innerHTML='<header><h2 id="courseExplanationTitle">Uitleg</h2><button type="button" id="closeCourseExplanation" aria-label="Uitleg sluiten">×</button></header><section id="courseExplanationBody"></section><nav aria-label="Uitleg navigatie"><button type="button" id="courseExplanationNext">Begin de cursus →</button></nav>';
-  const courseApproach=window.ThreeBCourseApproach.create({expanded:true});
+  const courseApproach=window.ThreeBCourseApproach.create({expanded:true,track:activeCourse});
   courseExplanation.querySelector('#courseExplanationBody').append(courseApproach.querySelector('.course-approach-body'));
   document.body.append(courseExplanation);
   function openCourseExplanation(){
@@ -4144,6 +4144,7 @@ window.installThreeBLklLesson=adapter=>{
   window.ThreeBCourseExplanation=Object.freeze({open:openCourseExplanation});
   const explanationEntry=document.createElement('button');explanationEntry.type='button';explanationEntry.id='courseContentsApproach';explanationEntry.textContent='Uitleg';explanationEntry.onclick=openCourseExplanation;
   courseNav.prepend(explanationEntry);
+  if(activeCourse==='VIJF'&&laterEntry){const catalog=contentsDialog.querySelector('#courseCatalogMenu');catalog.querySelector('summary').textContent='Andere sporen · later';laterEntry.append(catalog);}
   style.textContent+='#courseExplanation{box-sizing:border-box;width:min(620px,calc(100dvw - 16px));max-height:calc(100dvh - 16px);overflow:auto;border:2px solid #176f4f;border-radius:12px;padding:16px;background:#faf8ef;color:#173b30;font:16px/1.5 system-ui}#courseExplanation::backdrop{background:#0008}#courseExplanation header{display:flex;align-items:center;justify-content:space-between;gap:12px}#courseExplanation h2{margin:0}#courseExplanation button{min-height:44px;padding:8px 12px;font:inherit;border:1px solid #78988b;border-radius:6px;background:white;color:#173b30}#courseExplanation nav{position:sticky;bottom:-16px;background:#faf8ef;padding:8px 0;display:flex;flex-wrap:wrap;gap:8px}#courseExplanationBody li{margin:12px 0}';
   const extensionConfig=document.createElement('details');
   extensionConfig.id='courseExtensionConfig';
