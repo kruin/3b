@@ -1,3 +1,9 @@
+De Waaier · v208-r210
+Cursus begint met één Uitlegkaart; vegen naar de eerste les; nu eerst VIJF.
+Meetwaarden, persoonlijke tafels en berekeningen behouden.
+Gerichte actuele controles geslaagd; oude regressies staan als onderhoud open.
+
+Historische productienotitie:
 De Waaier — productierelease v208-r109
 15 november 2026
 VIJF op Klein gebruikt de werkende test-Kruin-geometrie uit bronbestand 6345a0c518103237aa7803f840b7485227bdc6c6.
