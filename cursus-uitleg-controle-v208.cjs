@@ -4,9 +4,10 @@ const project='https://kxeifjlsvzhseddfhucd.supabase.co';
 const server=http.createServer((req,res)=>{const file=path.join(__dirname,new URL(req.url,'http://local').pathname.replace(/\/$/,'/index.html'));fs.readFile(file,(error,body)=>{if(error)return res.writeHead(404).end();res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.html')?'text/html':'application/octet-stream');res.end(body);});});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=process.env.LIVE_URL||'http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
 try{for(const width of [390,1280]){
+ const query=process.env.COURSE_NAMESPACE==='1'?'uCourse=1&':'';
  const context=await browser.newContext({viewport:{width,height:844},isMobile:width===390,hasTouch:width===390}),page=await context.newPage(),errors=[];page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
  await context.route(project+'/**',route=>{const url=new URL(route.request().url());let data={};if(url.pathname.endsWith('/verify'))data={access_token:'test-access',refresh_token:'test-refresh',expires_in:3600,user:{id:'test-user',email:'test@example.invalid'}};else if(url.pathname.endsWith('/user'))data={id:'test-user',email:'test@example.invalid'};else if(url.pathname==='/rest/v1/waaier_tables')data=[];return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(data)});});
- await page.goto(base+'?cursus=waaier#owner=user');await page.waitForSelector('#personalAccount[open]');
+ await page.goto(base+'?'+query+'cursus=waaier#owner=user');await page.waitForSelector('#personalAccount[open]');
  await page.locator('#personalAccount [name=email]').fill('test@example.invalid');await page.locator('#personalAccount [data-email-form] button').click();await page.locator('#personalAccount [name=code]').fill('123456');await page.locator('#personalAccount [data-code-form] button').click();
  await page.waitForSelector('#courseExplanation[open]');assert.equal(await page.locator('#lklLesson1[open]').count(),0,'explanation precedes first lesson');
  assert.equal(await page.locator('#courseExplanation .course-approach-body').count(),1);
@@ -41,6 +42,6 @@ try{for(const width of [390,1280]){
  assert.deepEqual(await page.evaluate(()=>Object.fromEntries(Object.entries(localStorage).filter(([key])=>key.includes('herstelcursus')))),checkpoint,'reading explanation preserves checkpoint');
  assert.equal(await page.evaluate(()=>localStorage.getItem('3b-canonical-west-v2')),tableBefore,'explanation does not change table data');
  await page.reload();await page.waitForSelector('#lklLesson1[open]');assert.equal(await page.locator('#courseExplanation[open]').count(),0,'returning student resumes without repeated explanation');
- await page.goto(base+'?cursus=waaier&van=demo#owner=user');await page.waitForSelector('#lklLesson1[open]');assert.equal(await page.locator('#courseExplanation[open]').count(),0,'demo entry does not repeat explanation');assert.equal(await page.locator('#lklLesson1').getAttribute('data-lesson'),'8');
+ await page.goto(base+'?'+query+'cursus=waaier&van=demo#owner=user');await page.waitForSelector('#lklLesson1[open]');assert.equal(await page.locator('#courseExplanation[open]').count(),0,'demo entry does not repeat explanation');assert.equal(await page.locator('#lklLesson1').getAttribute('data-lesson'),'8');
  assert.deepEqual(errors,[]);await context.close();console.log('PASS Uitleg first, one source, navigation, resume, demo entry, no data change: '+width);
 }}finally{await browser.close();server.close();}})().catch(error=>{console.error(error);server.close();process.exitCode=1;});

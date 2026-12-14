@@ -12,6 +12,7 @@ html=html.replace(/\b(src|href)=(['"])([^'"<>]+)\2/g,(full,attribute,quote,url)=
 });
 fs.writeFileSync(path.join(root,'index.html'),html);
 for(const name of ['index.html','RELEASE.json','doc/instructeursplan.html','cursus-aanpak-v208.js','kaartvegen-v208.js','meetbasis-fasen-v208.js'])resources.add(name);
+for(const name of ['GEBRUIK-RELEASE.json','qr-production.html','qr-production.png','qr-production-kruin.html','qr-production-kruin.png'])if(fs.existsSync(path.join(root,name)))resources.add(name);
 const files=Object.fromEntries([...resources].sort().map(name=>[name,hash(path.join(root,name))]));
 fs.writeFileSync(path.join(root,'RESOURCE-MANIFEST.json'),JSON.stringify({version:release.version,builtAt:new Date().toISOString(),files},null,2)+'\n');
 for(const [name,digest]of Object.entries(files))assert.equal(hash(path.join(root,name)),digest);
