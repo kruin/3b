@@ -1,0 +1,32 @@
+#sections{display:flex;gap:5px;align-items:center;position:relative;z-index:5}
+#sections a,#sections summary,.brand{text-decoration:none;color:inherit}
+#sections a,#sections summary{box-sizing:border-box;font-size:.95rem;color:#d9dfe7;font-weight:600;cursor:pointer;padding:12px 15px;display:block;white-space:nowrap;border-radius:9px;list-style:none}
+#sections summary::-webkit-details-marker{display:none}
+#sections summary:after{content:'';display:inline-block;width:6px;height:6px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-3px) rotate(45deg);margin-left:10px}
+#sections a:hover,#sections summary:hover{background:#292e37}
+#sections [aria-current],#sections .chosen{color:#ffbf5b;background:#392f24}
+#sections details>div{position:absolute;top:100%;right:0;background:#1b2029;padding:7px;border-radius:12px;border:1px solid #373e48;box-shadow:0 12px 35px #0005}
+.workspace{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+.workspace iframe{width:100%;flex:1;min-height:0;border:none;background:#faf8ef;color-scheme:light}
+.workspace .header{height:57px}
+@media(max-width:1050px){.name{display:none}.header{gap:12px}#sections a,#sections summary{font-size:.9rem;padding:11px 10px}}
+@media(max-width:760px){
+ body:not(.workspace) .header{display:grid;grid-template-columns:1fr auto;height:auto;gap:0;padding:3px 0}
+ body:not(.workspace) .name{display:none}
+ body:not(.workspace) #sections{grid-column:1/-1;grid-row:2;justify-content:space-around}
+ body:not(.workspace) nav{grid-column:2;grid-row:1}
+ .workspace .brand{display:none}.workspace #sections{justify-content:space-around;width:100%}
+ .workspace .header{height:45px}
+ #sections a,#sections summary{padding:10px 7px;font-size:.88rem}
+ #sections details>div a{padding:13px}
+ .stage{height:clamp(264px,calc(100dvh - 337px),660px)}
+}
+@media(max-height:580px) and (orientation:landscape){
+ body:not(.focus) header{display:block}
+ body:not(.workspace) .header{display:flex;height:41px;padding:0}
+ body:not(.workspace) nav{display:none}
+ .workspace .header{height:40px}
+ body:not(.focus) main.wrap{min-height:calc(100dvh - 42px)}
+ body:not(.focus) .stage{height:100%}
+ .arrivals{max-height:calc(100dvh - 241px)}
+}

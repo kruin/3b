@@ -1,0 +1,103 @@
+:root{--coal:#10141a;--slate:#1a2029;--border:#343d49;--gold:#ffbf58;--aqua:#67e5d5;--white:#f5f7fa;--fog:#bbc6d2}
+#lklLesson1[open]:not(.course-fullscreen),.sDesk[open],#courseExplanation,#courseContentsDialog,#tableNamesDialog,#whereAmI{background:var(--coal)!important;color:var(--white)!important;border:1px solid var(--border)!important;border-radius:17px!important;font:16px/1.48 system-ui,sans-serif;box-shadow:0 18px 64px #0006;color-scheme:dark}
+#lklLesson1::backdrop,.sDesk::backdrop,#courseExplanation::backdrop,#courseContentsDialog::backdrop,#tableNamesDialog::backdrop,#whereAmI::backdrop{background:#0e1116ed}
+#lklLesson1[open]:not(.course-fullscreen),dialog.sDesk[open]{box-sizing:border-box!important;width:100vw!important;max-width:100vw!important;margin:0!important;height:100dvh!important;max-height:100dvh!important;inset:0!important;position:fixed!important;border:none!important;border-radius:0!important;padding:clamp(12px,2vw,34px) max(2vw,calc((100vw - 1420px)/2))!important}
+:is(#lklLesson1,#courseExplanation,#courseContentsDialog,#whereAmI,#tableNamesDialog)>header{background:var(--coal)!important;color:white!important;border-color:var(--border)!important}
+:is(#lklLesson1,#courseExplanation,#courseContentsDialog,#whereAmI,#tableNamesDialog) :is(h2,h3,h4){color:var(--white)!important}
+:is(#courseExplanation,#courseContentsDialog,#whereAmI,#tableNamesDialog) :is(a,summary){color:var(--aqua)!important}
+:is(#courseExplanation,#courseContentsDialog,#whereAmI,#tableNamesDialog) :is(p,li,dt,dd,section,details,div,dl){background:transparent!important;color:#dfe6ee!important;border-color:var(--border)!important}
+:is(#lklLesson1,#courseExplanation,#courseContentsDialog,#whereAmI,#tableNamesDialog,.sDesk) :is(button,select),body button.sBack{background:#242c37!important;border:1px solid var(--border)!important;color:var(--white)!important;font:600 14px/1.3 system-ui!important;border-radius:9px!important;padding:9px 13px;min-height:39px;cursor:pointer;box-shadow:none!important}
+:is(#lklLesson1,.sDesk,#courseContentsDialog,#courseExplanation,#whereAmI) button:hover{border-color:var(--gold)!important}
+:is(#lklLesson1,.sDesk,#courseContentsDialog) button:disabled{opacity:.45;cursor:default}
+#lklLesson1 #nextLklExercise,#courseExplanation button:not(header button),dialog.sDesk:not(#unused) button.sEdit,#whereAmI #whereContinue,body dialog.sDesk:not(#unused) .sPlay,body #lklLesson1 .sTools .sPlay{background:var(--gold)!important;color:#241800!important;border-color:transparent!important}
+#lklLesson1 .lkl-lesson-layout{background:transparent!important}
+#lklLesson1 .lkl-course-info,.sDesk .sRight{background:var(--slate)!important;border:1px solid var(--border)!important;border-radius:17px!important;padding:clamp(14px,2vw,26px)!important;box-sizing:border-box}
+#lklLesson1 .lkl-course-info :is(p,section,fieldset,div,details,label,summary,li,small){background-color:transparent!important;color:#dce4ee!important;border-color:var(--border)!important}
+#lklLesson1 .lkl-course-info a{color:var(--aqua)!important}
+#lklLesson1 :is(#lklStepNavigation,#lklLessonNavigation,.course-progress-row,#lklLessonProgress,#lklDiamondCaption){background:transparent!important;color:var(--fog)!important;border-color:var(--border)!important}
+#lklLesson1 .lkl-course-stage{position:relative;border-radius:14px;background:transparent!important}
+#lklLesson1 #lklLessonTable{background:linear-gradient(122deg,#714b34,#43291e 54%,#714e38)!important;border-radius:12px}
+#lklLesson1 #lklLessonTable rect[fill="#176548"]{fill:#0f776a}
+#lklLesson1 .sBoard,#lklLesson1 .sTools{display:none!important}
+#lklLesson1.sLesson:not(.course-fullscreen) .lkl-course-stage>#lklLessonTable{opacity:0;pointer-events:none}
+#lklLesson1.sLesson:not(.course-fullscreen) .lkl-course-stage>.sBoard{display:block!important;position:absolute;inset:0}
+#lklLesson1.sLesson:not(.course-fullscreen) .lkl-course-stage #courseFullscreen{z-index:4}
+#lklLesson1#lklLesson1.sLesson .lkl-course-info>.sTools{display:grid!important;gap:18px;margin-top:26px}
+#lklLesson1.sLesson .lkl-course-info{align-self:center;max-height:100%}
+#lklLesson1.sLesson #lklExerciseText{font-size:1.12rem;line-height:1.55}
+.sDesk[open]{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,30vw,406px);gap:clamp(18px,3vw,48px);overflow:auto!important}
+.sDesk .sRight{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:18px;align-self:center;max-height:100%;scrollbar-width:thin}
+.sLeft{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:14px;min-width:0;min-height:0}
+.sTop,.sLegend,.sNav,.sPlayer,.sPair,.sSteps,.sRead>div,.sAuto{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.sDesk :is(h1,h2){margin:0!important;font:bold 1.2rem/1.3 system-ui!important;color:white!important;letter-spacing:-.035em}
+.sDesk h1{font-size:clamp(1.3rem,2.2vw,2rem)!important}
+.sDesk .sPair,#lklLesson1 .sTools .sPair{gap:4px;padding:4px;background:#101419!important;border-radius:11px}
+.sPair button,.sSteps button{flex:1;white-space:nowrap;padding:9px 6px!important}
+.sTop .sPair button{padding-inline:14px!important}
+body dialog.sDesk:not(#unused) .sPair button,body #lklLesson1 .sTools .sPair button{background:transparent!important;border:0!important;color:var(--fog)!important}
+body dialog.sDesk:not(#unused) .sPair [aria-pressed=true],body #lklLesson1 .sTools .sPair [aria-pressed=true],body dialog.sDesk:not(#unused) .sSteps [aria-pressed=true],body #lklLesson1 .sTools .sSteps [aria-pressed=true]{color:var(--gold)!important;background:#403324!important;box-shadow:inset 0 0 0 1px #886638!important}
+.sSteps{gap:5px}
+.sTools .sSteps{display:grid;grid-template-columns:repeat(3,1fr)}
+.sPlayer{padding:12px;background:var(--slate);border:1px solid var(--border);border-radius:15px;gap:16px}
+.sPlayer input[type=range]{min-width:44px;width:0;flex:1;cursor:pointer}
+.sPlayer select,.sPlayer button{width:auto!important}
+.sPlayer button{min-width:110px}
+.sDesk input,.sTools input{accent-color:var(--gold)}
+.sDesk label,#lklLesson1 .sTools label{font:500 15px/1.4 system-ui;cursor:pointer}
+.sDesk input[type=checkbox],.sTools input[type=checkbox]{width:17px;height:17px;vertical-align:middle;margin:0 5px 0 0}
+.sAuto{justify-content:flex-start}
+.sBoard{position:relative;min-height:0;touch-action:pan-y;user-select:none}
+.sBoard>svg{position:absolute;inset:0;width:100%!important;height:100%!important;background:none!important;max-height:none!important;transform:translateZ(0);overflow:visible;font-family:Arial,sans-serif}
+.sCue{position:absolute;left:0;top:0;pointer-events:none;background:radial-gradient(circle at 33% 27%,#fff 0%,#fffef5 38%,#e6e5de 64%,#acb8b9 83%);border-radius:50%;box-shadow:1px 3px 5px #0007;will-change:transform}
+.sLegend,.sNav{justify-content:center;gap:22px;color:var(--fog);font-size:.93rem}
+.sLegend span:before{content:'';display:inline-block;width:9px;height:9px;border:2px solid var(--aqua);border-radius:50%;margin-right:8px}
+.sMeasure>*:not(.sSwap){display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center;width:100%;text-align:right;gap:4px}
+.sMeasure>* span:first-child{text-align:left}
+.sMeasure>div{padding:0 11px;color:var(--fog);font-size:.87rem;box-sizing:border-box}
+body .sDesk .sMeasure button[data-line]{border:1px solid transparent!important;background:transparent!important;margin:3px 0;padding:8px 10px}
+body .sDesk .sMeasure button.current,body .sDesk .sMeasure button[data-line]:hover{background:#263440!important;border-color:#465869!important}
+.sMeasure small{display:block;color:var(--fog);font:400 13px system-ui}
+.sMeasure b{font-size:1rem;white-space:nowrap;color:var(--aqua)}
+.sMeasure b:last-child,.sCount{color:var(--gold)}
+.sHint{margin:0;color:#c5ceda;font:15px/1.5 system-ui}
+.sDesk button.sEdit,.sDesk button.sNative{min-height:45px;width:100%}
+.sDesk .sEdit{margin-top:auto}
+.sDesk .sSwap{width:100%}
+.sBack{position:fixed;bottom:10px;left:10px;z-index:1200}
+body:has(dialog[open]) .sBack{display:none!important}
+.sRead{display:grid;gap:10px;font-size:15px}
+.sRead b{color:var(--aqua)}
+#lklLesson1 .sTools .sPlayer{padding:8px;gap:8px}
+#lklLesson1 .sTools .sPlayer button,#lklLesson1 .sTools .sPlayer select{min-width:0;padding:8px!important}
+@media(min-width:801px){
+ #lklLesson1.sLesson:not(.course-fullscreen) .lkl-lesson-layout{grid-template-columns:minmax(0,1fr) clamp(356px,31vw,430px)!important;gap:24px}
+}
+@media(max-width:800px){
+ dialog.sDesk[open],#lklLesson1[open]:not(.course-fullscreen){padding:8px!important}
+ #lklLesson1 .lkl-course-info,.sDesk .sRight{padding:11px!important}
+ .sDesk[open]{display:block}
+ .sLeft{height:calc(100dvh - 20px);min-height:440px;gap:10px}
+ .sDesk .sRight{margin-top:12px;max-height:none;gap:13px;overflow:visible}
+ .sLegend,.sNav{font-size:.83rem;gap:9px;justify-content:space-between}
+ .sPlayer{gap:6px;padding:6px}
+ .sPlayer button,.sPlayer select{min-width:0;padding:8px!important}
+ .sTop .sPair button{padding-inline:8px!important}
+ .sLegend label,.sNav label{font-size:13px}
+ #lklLesson1.sLesson:not(.course-fullscreen) .lkl-lesson-layout{grid-template-rows:minmax(0,1fr) minmax(134px,26%)!important;grid-template-columns:1fr!important;gap:6px}
+ #lklLesson1.sLesson .lkl-course-info{height:100%;padding:6px 10px!important;align-self:stretch}
+ #lklLesson1.sLesson #lklExerciseText{font-size:.92rem;max-width:none}
+ #lklLesson1#lklLesson1.sLesson .lkl-course-info>.sTools{margin-top:6px;gap:8px}
+ #lklLesson1 .sTools .sPlayer{order:-2;padding:0!important;border:none}
+ #lklLesson1 .sTools .sAuto{order:-1}
+ #lklLesson1 button{padding:7px!important;font-size:13px!important}
+}
+@media(orientation:landscape) and (max-height:550px){
+ .sDesk[open]{display:grid;grid-template-columns:1fr 275px;padding:5px!important;gap:10px}
+ .sLeft{min-height:0;height:auto;gap:3px}
+ .sDesk .sRight{margin-top:0;max-height:100%;overflow:auto;gap:9px;padding:10px!important}
+ .sLegend{display:none}
+ .sLeft{grid-template-rows:auto 1fr auto auto}
+ #lklLesson1.sLesson:not(.course-fullscreen) .lkl-lesson-layout{grid-template-columns:1fr 45%!important;grid-template-rows:1fr!important}
+ .sSteps button{font-size:12px!important}
+ .sPlayer,.sPlayer button,.sPlayer select{padding:3px!important}
+}
