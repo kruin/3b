@@ -23,13 +23,13 @@ const build=([id,title])=>{
 document.querySelector(".brand")?.setAttribute("href",href("demo"));
 host.append(...pages.slice(0,3).map(build));
 const more=document.createElement('details'),summary=document.createElement('summary'),list=document.createElement('div');
-summary.textContent='Meer';list.append(...pages.slice(3).map(build));const version=document.createElement('small');version.textContent='3B v208-r212';version.style.cssText='display:block;padding:10px 14px;color:#ffbf58';list.append(version);more.append(summary,list);host.append(more);
+summary.textContent='Meer';list.append(...pages.slice(3).map(build));const version=document.createElement('small');version.textContent='3B v208-r213';version.style.cssText='display:block;padding:10px 14px;color:#ffbf58';list.append(version);more.append(summary,list);host.append(more);
 if(pages.indexOf(selected)>2)summary.classList.add('chosen');
 window.addEventListener('blur',()=>more.open=false);
 document.addEventListener('click',e=>{if(!more.contains(e.target))more.open=false});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')more.open=false});
 if(frame){
- document.title='3B v208-r212 · '+selected[1];frame.title=selected[1];
+ document.title='3B v208-r213 · '+selected[1];frame.title=selected[1];
  frame.src='./'+selected[2];
 }
 })();

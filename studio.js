@@ -137,7 +137,7 @@ function mount(){
   const usable=!!personal?.journey.length;
   display=convert(ownView&&usable?personal:ref);
   const choices=series();
-  get('h1').textContent='Spoor '+format(track);
+  get('h1').textContent='Spoor '+format(track);Kaart3B.spoor(get('h1'),'T',size,mode,track);
   selectSize(root,size);
   root.querySelectorAll('[data-series]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.series===mode));
   baseSelect.innerHTML=[...keys,'NEGEN'].map(k=>'<option>'+k+'</option>').join('');baseSelect.value=mode==='P'?base:track;baseSelect.disabled=mode==='W';
@@ -158,9 +158,10 @@ function mount(){
   draw();if(was)run();
  }
  function step(dir){const a=series();track=a[(a.indexOf(track)+dir+a.length)%a.length];refresh()}
- function show(){
+ let destination=Kaart3B.selection();function show(){
   if(document.querySelector('dialog[open]'))return;
   sel=adapter.courseSelection();size=sel.table;track=adapter.editorTracks().includes(sel.track)?sel.track:'VIJF';mode='P';cache.clear();ownView=true;
+  if(destination&&adapter.editorTracks().includes(destination.track)&&(destination.mode==='P'||keys.includes(destination.track))){size=destination.size;mode=destination.mode;track=destination.track;base=family(track);ownView=false}destination=null;
   root.showModal();refresh();
  }
  function exit(edit){

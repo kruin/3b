@@ -25,7 +25,7 @@ const pointIn=(p,g)=>p&&p.x>=-g.d-.01&&p.x<=g.w+g.d+.01&&p.y>=-g.d-.01&&p.y<=g.h
 function refresh(reset=true){
  if(reset){progress=0;focused='';hold=0;lastTime=performance.now()}
  const t=track();
- $('track').textContent=label(key());
+ $('track').textContent=label(key());Kaart3B.spoor(document.querySelector('.title'),'S',size,mode,key());
  document.querySelector('.title').classList.toggle('long',key().length>6);
  $$('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size===size));
  $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
@@ -225,4 +225,10 @@ $('stage').addEventListener('pointerup',e=>{
 });
 document.addEventListener('visibilitychange',()=>{lastTime=performance.now()});
 new ResizeObserver(draw).observe($('stage'));
+const targetCard=Kaart3B.selection();
+if(targetCard&&DATA[targetCard.size].tracks[targetCard.track]){
+ const k=targetCard.track,root=k.replace(/[+-]\d+$/,'');
+ if(targetCard.mode==='W'&&root===k){size=targetCard.size;mode='W';fan=k}
+ else if(targetCard.mode==='P'&&baseKeys.includes(root)){size=targetCard.size;base=root;offset=Number(k.slice(root.length)||0)}
+}
 refresh();
