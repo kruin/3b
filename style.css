@@ -360,3 +360,6 @@ body.phased.focus .stage{height:100%}
  #miniLes p{margin:4px 0}
  #meerFasen,#naarLes{margin-top:5px}
 }
+@media(max-width:620px) and (orientation:portrait){
+ body.phased:not(.focus) .stage{height:clamp(270px,calc(100dvh - 415px),700px);min-height:270px}
+}
