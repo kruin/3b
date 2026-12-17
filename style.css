@@ -333,3 +333,30 @@ body.phased.focus .stage{height:100%}
 @media(max-width:369px){#modes button{font-size:.68rem}.phased #offsets button span{display:none}}
 
 .phased #offsets button{gap:0}
+
+#miniLes,.phased .description,.phased .legend,.phased:not(.detailsOpen) .steps,.phased:not(.detailsOpen) .arrivals,.phased #mobileState:not(:empty){display:none}
+.phased #miniLes{display:block;grid-area:lesson;line-height:1.45}
+.phased #phaseCount{margin:24px 0 6px}
+#miniLes h2{font-size:1.32rem}
+#miniLes p{margin:8px 0;color:#d4dbe3;text-wrap:pretty}
+#miniLes strong{color:var(--amber);font-size:.93rem}
+#meerFasen,#naarLes{display:block;margin:16px 0 0;color:#9be2d6;font-size:.9rem}
+#meerFasen{padding:9px 12px;border:1px solid var(--edge);border-radius:10px}
+#naarLes[hidden]{display:none}
+.phased .steps{margin-block:12px}
+@media(max-width:880px),(orientation:portrait) and (max-width:1100px){
+ .phased:not(.focus) main.wrap{grid-template-areas:"top top" "mode base" "stage stage" "player player" "lesson lesson" "steps steps" "arrival arrival";gap:8px}
+ .phased #phaseCount,.phased .steps{margin:0}
+ #miniLes h2,#miniLes p{display:inline;font-size:.94rem}
+ #miniLes h2{margin-right:6px}
+ #miniLes strong{display:block;font-size:.86rem}
+ #meerFasen,#naarLes{display:inline-block;margin:4px 10px 0 0;padding:5px 0;border:none;font-size:.83rem}
+}
+@media(max-height:580px) and (orientation:landscape){
+ .phased:not(.focus) main.wrap{grid-template-areas:"top mode" "stage base" "stage lesson" "player lesson";grid-template-rows:42px 25px 1fr auto}
+ .phased.detailsOpen:not(.focus) main.wrap{grid-template-areas:"top mode" "stage base" "stage lesson" "player lesson" "steps steps" "arrival arrival";grid-template-rows:42px 25px 1fr auto auto auto}
+ .phased #phaseCount{margin:0}
+ #miniLes{font-size:.88rem}
+ #miniLes p{margin:4px 0}
+ #meerFasen,#naarLes{margin-top:5px}
+}

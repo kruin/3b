@@ -7,10 +7,10 @@
 <meta name="robots" content="noindex,nofollow">
 <title>3B v208-r214 · Sporendemonstrator</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=r214b">
+<link rel="stylesheet" href="style.css?v=r214-les">
 <script defer src="sporen.js"></script>
-<script defer src="board.js"></script><script defer src="kaart-id.js?v=r214"></script><script defer src="app.js?v=r214"></script>
-<link rel="stylesheet" href="menu.css"><script defer src="menu.js?v=r214"></script></head>
+<script defer src="board.js"></script><script defer src="kaart-id.js?v=r214"></script><script defer src="app.js?v=r214-les"></script>
+<link rel="stylesheet" href="menu.css?v=r214-waaier"><script defer src="menu.js?v=r214"></script></head>
 <body>
 <svg hidden xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <defs>
@@ -32,7 +32,7 @@
 </svg>
 <header><div class="wrap header">
  <div class="brand"><img src="mark.svg" width="36" height="36" alt=""><b>3B</b></div>
- <div class="name">Driebanden <small style="display:block;font-size:13px;color:#ffbf58">v208-r214</small></div><div id="sections"></div>
+ <div class="name waaier"><div><strong>De Waaier</strong><em>altijd vlakbij!</em></div><small>v208-r214</small></div><div id="sections"></div>
  <nav><button data-modal="settings" aria-label="Weergave" title="Weergave"><svg><use href="#adjust"/></svg><span>Weergave</span></button><button data-modal="guide" aria-label="Uitleg" title="Uitleg"><svg><use href="#book"/></svg><span>Uitleg</span></button></nav>
 </div></header>
 <main class="wrap" id="main">
@@ -71,10 +71,13 @@
    <button data-mode="W" aria-pressed="false"><svg><use href="#fan"/></svg>Waaier (W)</button>
   </div>
   <p class="description" id="description"></p>
-  <div id="phaseCount" aria-live="polite"></div><label class="base"><span id="baseLabel">Basisspoor</span><span class="select"><select aria-label="Basisspoor" id="base"></select><svg class="chev"><use href="#down"/></svg></span></label>
-  <div class="steps"><div id="offsets" role="group" aria-label="Stand"></div><div id="mobileState"></div></div>
+  <div id="phaseCount"></div>
+  <section id="miniLes"><div aria-live="polite"><h2 id="lesTitel"></h2><p id="kijk"></p><strong id="uitkomst"></strong></div>
+  <button id="meerFasen" aria-expanded="false" aria-controls="faseKnoppen aankomstLijst">Alle fasen en waarden</button>
+  <a href="omgeving.html?deel=cursus" id="naarLes">Verder in de cursus →</a></section><label class="base"><span id="baseLabel">Basisspoor</span><span class="select"><select aria-label="Basisspoor" id="base"></select><svg class="chev"><use href="#down"/></svg></span></label>
+  <div class="steps" id="faseKnoppen"><div id="offsets" role="group" aria-label="Stand"></div><div id="mobileState"></div></div>
   <label class="switch compare"><input type="checkbox" id="compare"><span class="toggle"></span>Vergelijk P en W</label>
-  <section class="arrivals">
+  <section class="arrivals" id="aankomstLijst">
    <div class="sectionHead"><h2>Aankomsten</h2><button data-modal="values" title="Alle meetwaarden" aria-label="Alle meetwaarden"><svg><use href="#chart"/></svg>Waarden</button></div>
    <div id="lines"></div>
    <div id="note"></div>

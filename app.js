@@ -28,6 +28,11 @@ function advancePhase(i){
  phase=(i+count)%count;
  refresh();
 }
+$('meerFasen').onclick=()=>{
+ const open=document.body.classList.toggle('detailsOpen');
+ $('meerFasen').setAttribute('aria-expanded',String(open));
+ $('meerFasen').textContent=open?'Overzicht sluiten':'Alle fasen en waarden';
+};
 function showPhase(t){
  phase=Math.min(phase,t.parts.length-1);
  const part=t.parts[phase],k=part.key,point=t.points[k],a=point.a;
@@ -35,8 +40,19 @@ function showPhase(t){
  Kaart3B.mark(document.querySelector('.title'),code,'3b-demo.html',{maat:size,fase:k});
  const end=k==='been'?'Uitloop '+fmt(part.fraction*100)+'%':bands[a.band]+' '+fmt(a.value);
  const start=k==='neus'?'S · Benedenacquit':'V · '+(point.v?bands[point.v.band]+' '+fmt(point.v.value):'—');
- $('description').textContent='Volgende voegt één lijn toe. Afspelen doorloopt VIJF automatisch.';
- $('phaseCount').innerHTML='<b>'+titles[k]+'</b>Fase '+(phase+1)+' / '+t.parts.length;
+ $('lesTitel').textContent=titles[k];
+ $('kijk').textContent={
+ neus:'Begin bij de speelbal. Volg de Neus vanaf het benedenacquit naar de lange band.',
+ kop:'Volg de Kop naar de korte band. Waar komt de lijn op de stiplijn uit?',
+ nek:'Volg de Nek naar de andere lange band. Je hebt nu lang, kort, lang gezien.',
+ romp:'Schat eerst waar de Romp op Zuid uitkomt. Kijk dan naar de aankomst op de stiplijn.',
+ kruis:'Volg het Kruis vanaf Zuid. Welk deel van het spoor kruist deze lijn?',
+ been:'Volg het laatste stukje van het spoor. De tekening toont een deel van het Been.'
+ }[k];
+ $('uitkomst').textContent=(k==='been'?'':'Aankomst (A) · ')+end;
+ $('naarLes').href='omgeving.html?deel=cursus#owner='+(new URLSearchParams(location.hash.slice(1)).get('owner')==='kruin'?'kruin':'user');
+ $('naarLes').hidden=phase!==t.parts.length-1;
+ $('phaseCount').innerHTML='Stap '+(phase+1)+' / '+t.parts.length;
  const offsets=$('offsets'),hasFocus=offsets.contains(document.activeElement);
  offsets.style.setProperty('--n',t.parts.length);
  offsets.classList.remove('words');offsets.setAttribute('aria-label','Fasen van VIJF');
@@ -49,6 +65,7 @@ function showPhase(t){
   return '<button class="row '+(i<phase?'past':'')+'" '+(i>phase?'data-future':'')+' data-phase="'+i+'" aria-pressed="'+(i===phase)+'"><span>'+titles[p.key]+'</span><span class="band">'+(i>phase?'':run?'Uitloop':bands[x.band])+'</span><b>'+(i>phase?'…':run?fmt(100*p.fraction)+'%':fmt(x.value))+'</b></button>';
  }).join('');
  const stop=phase===t.parts.length-1&&k==='kruis'?' · Been ontbreekt op Groot.':'';
+ if(stop)$('uitkomst').textContent+=stop;
  $('note').textContent=start+' · '+(k==='been'?'':'A · ')+end+stop;
  $('mobileState').textContent=titles[k]+' · '+end+stop;
  draw();

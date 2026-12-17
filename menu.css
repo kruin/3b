@@ -30,3 +30,51 @@
  body:not(.focus) .stage{height:100%}
  .arrivals{max-height:calc(100dvh - 241px)}
 }
+
+/* De Waaier */
+body .header .name.waaier{display:flex;align-items:center;gap:14px;white-space:nowrap;line-height:1.15}
+.waaier strong,.waaier em{display:block}
+.waaier strong{font-weight:750;font-size:1.15rem;letter-spacing:-.025em}
+.waaier em{font:italic 1rem/1.1 Georgia,serif;color:#ffca76;letter-spacing:.01em}
+.waaier small{font-size:.8125rem;letter-spacing:0;font-weight:500;color:#b9c3cf}
+@media(max-width:1100px){
+ .waaier small{display:none}
+ .header .name.waaier{padding-left:12px}
+ .header nav span{display:none}
+ .header nav button,.header nav button:last-child{padding:0;width:38px}
+}
+@media(max-width:760px){
+ body:not(.workspace) .header{grid-template-columns:1fr auto 1fr}
+ body:not(.workspace) nav{grid-column:3}
+ body:not(.workspace) .name.waaier{padding:0;border:0;text-align:center}
+ .waaier strong{font-size:1rem}
+ .waaier em{font-size:.9rem}
+ .workspace .header{gap:6px}
+ .workspace .name.waaier{padding:0;border:0}
+ .workspace #sections{width:auto;flex:1;gap:0;justify-content:space-between}
+ .workspace #sections>a,.workspace #sections summary{padding:11px 5px;font-size:.84rem}
+}
+@media(max-width:410px){
+ .workspace .header{width:calc(100% - 12px);gap:4px}
+ .workspace #sections>a,.workspace #sections summary{font-size:.8rem;padding-inline:3px}
+ .workspace #sections summary:after{margin-left:5px}
+ .workspace .waaier strong{font-size:.94rem}
+ .workspace .waaier em{font-size:.83rem}
+}
+@media(max-width:345px){
+ .workspace .header{height:auto;flex-direction:column;gap:0}
+ .workspace .name.waaier>div{display:flex;gap:6px;align-items:baseline;padding-top:4px}
+ .workspace #sections{width:100%;justify-content:space-around}
+}
+@media(max-height:580px) and (orientation:landscape){
+ .header .waaier small{display:none}
+ body:not(.workspace) .header{gap:10px}
+ body:not(.workspace) #sections{flex:1;width:auto}
+ .header .waaier strong{font-size:.96rem}
+ .header .waaier em{font-size:.85rem}
+}
+@media(max-height:580px) and (orientation:landscape) and (max-width:510px){
+ body:not(.workspace) .header .brand{display:none}
+ body:not(.workspace) #sections{gap:0}
+ body:not(.workspace) #sections>a,body:not(.workspace) #sections summary{padding-inline:4px;font-size:.82rem}
+}
