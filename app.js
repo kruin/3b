@@ -42,12 +42,12 @@ function showPhase(t){
  const start=k==='neus'?'S · Benedenacquit':'V · '+(point.v?bands[point.v.band]+' '+fmt(point.v.value):'—');
  $('lesTitel').textContent=titles[k];
  $('kijk').textContent={
- neus:'Begin bij de speelbal. Volg de Neus vanaf het benedenacquit naar de lange band.',
- kop:'Volg de Kop naar de korte band. Waar komt de lijn op de stiplijn uit?',
- nek:'Volg de Nek naar de andere lange band. Je hebt nu lang, kort, lang gezien.',
- romp:'Schat eerst waar de Romp op Zuid uitkomt. Kijk dan naar de aankomst op de stiplijn.',
- kruis:'Volg het Kruis vanaf Zuid. Welk deel van het spoor kruist deze lijn?',
- been:'Volg het laatste stukje van het spoor. De tekening toont een deel van het Been.'
+ neus:'De Neus loopt vanaf het benedenacquit naar de lange band op West.',
+ kop:'Na de eerste band loopt de Kop naar de korte band op Noord.',
+ nek:'De Nek gaat naar de lange band op Oost. Daarmee is het patroon lang–kort–lang (LKL) zichtbaar.',
+ romp:'De Romp loopt van Oost naar Zuid. De aankomst (A) ligt op de stiplijn.',
+ kruis:'Vanaf Zuid loopt het Kruis terug naar de lange band op West.',
+ been:'Het laatste stukje laat de uitloop van het spoor zien. Dit is een deel van het Been.'
  }[k];
  $('uitkomst').textContent=(k==='been'?'':'Aankomst (A) · ')+end;
  $('naarLes').href='omgeving.html?deel=cursus#owner='+(new URLSearchParams(location.hash.slice(1)).get('owner')==='kruin'?'kruin':'user');
