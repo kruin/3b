@@ -1,0 +1,17 @@
+#lesfoto{box-sizing:border-box;margin:auto;padding:14px;width:min(94vw,680px);height:min(95dvh,1000px);max-height:98dvh;max-width:98vw;background:#161c24;color:#edf4fa;border:1px solid #38404c;border-radius:16px}
+#lesfoto[open]{display:grid;grid-template-rows:auto auto minmax(100px,1fr) auto auto;gap:10px;overflow:auto}
+#lesfoto::backdrop{background:#050a10dc}
+#lesfoto header,#lesfoto footer{position:static;background:none;display:flex;align-items:center;justify-content:space-between;font-size:15px;border:none;padding:0}
+#lesfoto button,#lesfoto select{background:#273442;color:white;border:1px solid #465667;padding:8px 10px;font:600 15px system-ui;border-radius:9px;min-height:40px;cursor:pointer}
+#lesfoto select{width:100%;min-width:0;color:#ffd082}
+#lesfoto button:disabled{opacity:.42;cursor:default}
+#lesfoto a{min-height:0;display:block}
+#lesfoto img{width:100%;height:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
+#lesfoto p{font:16px/1.35 system-ui;margin:0}
+#lesfoto span{color:#92e4cc;font:600 13px system-ui}
+@media(orientation:landscape) and (max-height:540px){
+#lesfoto{width:96vw;grid-template-columns:1fr minmax(270px,40%);padding:8px}
+#lesfoto[open]{grid-template-rows:auto auto 1fr auto;gap:6px}
+#lesfoto a{grid-column:1;grid-row:1/5}
+#lesfoto p{font-size:14px}
+}
