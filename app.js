@@ -33,31 +33,7 @@ $('meerFasen').onclick=()=>{
  $('meerFasen').setAttribute('aria-expanded',String(open));
  $('meerFasen').textContent=open?'Overzicht sluiten':'Alle fasen en waarden';
 };
-function oefen(open){
- $('opdracht').hidden=!open;
- $('zelf').setAttribute('aria-expanded',String(open));
- $('zelf').textContent=open?'Terug naar de uitleg':'Zelf proberen';
- if(!open)return;
- playback(false);
- if(document.body.classList.contains('detailsOpen'))$('meerFasen').click();
- const next=track().parts[phase+1];
- $('vraag').textContent='Op welke band komt de '+titles[next.key]+' aan?';
-}
-$('zelf').onclick=()=>oefen($('opdracht').hidden);
-$('opdracht').onclick=e=>{
- const b=e.target.closest('[data-band]');
- if(!b||!phased||$('opdracht').hidden)return;
- const k=track().parts[phase+1].key;
- const a=track().points[k].a;
- const goed=b.dataset.band===a.band;
- advancePhase(phase+1);
- $('kijk').textContent=(goed?'Goed gezien! ':'Je koos '+bands[b.dataset.band]+'. ')+
- 'De '+titles[k]+' komt aan op '+bands[a.band]+' '+fmt(a.value)+'. Volg de nieuwe lijn op tafel.';
- ($('zelf').hidden?$('next'):$('zelf')).focus({preventScroll:true});
-};
 function showPhase(t){
- oefen(false);
- $('zelf').hidden=!t.parts[phase+1]||t.parts[phase+1].key==='been';
  phase=Math.min(phase,t.parts.length-1);
  const part=t.parts[phase],k=part.key,point=t.points[k],a=point.a;
  const code='V5-'+(size==='klein'?'K':'G')+(phase+1);
@@ -231,7 +207,6 @@ function tick(now){
 function playback(yes){
  cancelAnimationFrame(frame);playing=yes;
  if(yes){
-  oefen(false);
   if(focused){focused='';refresh(false)}
   if(progress===1&&hold===0)progress=0;
   lastTime=performance.now();frame=requestAnimationFrame(tick);
