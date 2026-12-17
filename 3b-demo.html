@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101318">
 <meta name="robots" content="noindex,nofollow">
-<title>3B v208-r213 · Sporendemonstrator</title>
+<title>3B v208-r214 · Sporendemonstrator</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=r214">
 <script defer src="sporen.js"></script>
-<script defer src="board.js"></script><script defer src="kaart-id.js?v=r213"></script><script defer src="app.js?v=r213"></script>
-<link rel="stylesheet" href="menu.css"><script defer src="menu.js?v=r213"></script></head>
+<script defer src="board.js"></script><script defer src="kaart-id.js?v=r214"></script><script defer src="app.js?v=r214"></script>
+<link rel="stylesheet" href="menu.css"><script defer src="menu.js?v=r214"></script></head>
 <body>
 <svg hidden xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <defs>
@@ -32,7 +32,7 @@
 </svg>
 <header><div class="wrap header">
  <div class="brand"><img src="mark.svg" width="36" height="36" alt=""><b>3B</b></div>
- <div class="name">Driebanden <small style="display:block;font-size:13px;color:#ffbf58">v208-r213</small></div><div id="sections"></div>
+ <div class="name">Driebanden <small style="display:block;font-size:13px;color:#ffbf58">v208-r214</small></div><div id="sections"></div>
  <nav><button data-modal="settings" aria-label="Weergave" title="Weergave"><svg><use href="#adjust"/></svg><span>Weergave</span></button><button data-modal="guide" aria-label="Uitleg" title="Uitleg"><svg><use href="#book"/></svg><span>Uitleg</span></button></nav>
 </div></header>
 <main class="wrap" id="main">
@@ -66,11 +66,12 @@
  </section>
  <aside>
   <div class="modes segments" id="modes" aria-label="Reeks" role="group">
+   <button data-mode="V" aria-pressed="false" title="VIJF lijn voor lijn">VIJF</button>
    <button data-mode="P" aria-pressed="true"><svg><use href="#parallel"/></svg>Parallel (P)</button>
    <button data-mode="W" aria-pressed="false"><svg><use href="#fan"/></svg>Waaier (W)</button>
   </div>
   <p class="description" id="description"></p>
-  <label class="base"><span id="baseLabel">Basisspoor</span><span class="select"><select aria-label="Basisspoor" id="base"></select><svg class="chev"><use href="#down"/></svg></span></label>
+  <div id="phaseCount" aria-live="polite"></div><label class="base"><span id="baseLabel">Basisspoor</span><span class="select"><select aria-label="Basisspoor" id="base"></select><svg class="chev"><use href="#down"/></svg></span></label>
   <div class="steps"><div id="offsets" role="group" aria-label="Stand"></div><div id="mobileState"></div></div>
   <label class="switch compare"><input type="checkbox" id="compare"><span class="toggle"></span>Vergelijk P en W</label>
   <section class="arrivals">
@@ -83,6 +84,7 @@
 <dialog id="guide" aria-labelledby="guideTitle"><div class="dialogHead"><h2 id="guideTitle">Zo lees je het spoor</h2><button class="icon dismiss" aria-label="Sluiten"><svg><use href="#close"/></svg></button></div>
  <div class="dialogBody">
  <h3>LKL · Lang, kort, lang</h3><p>De speelbal gaat vanuit Start (S) eerst naar West, dan naar Noord en Oost. Volg de Neus, Kop, Nek, Romp, het Kruis en de uitloop op het Been. De tafel draait mee met de schermvorm. De bandnamen blijven gelijk.</p>
+ <h3>VIJF · lijn voor lijn</h3><p>Begin bij de Neus. Met Volgende of een veeg naar links voeg je één lijn toe. Afspelen doorloopt de fasen met een korte pauze per aankomst. Kies Parallel of Waaier om meer sporen te zien.</p>
  <h3>Parallel (P) en Waaier (W)</h3><p>Bij P verschuift het vertrek van de Neus evenwijdig aan die van het basisspoor. Bij W blijft de speelbal op het benedenacquit en draait de Neus. Kies <b>Vergelijk P en W</b> om beide reeksen te zien. Vergelijk bijvoorbeeld VIJF+1 met ZES. Beide mikken op West 60.</p>
  <h3>Aankomst op de stiplijn</h3><p>Verleng de lijn tot aan de turquoise markering op het hout. Daar lees je A af. V is het vertrek op de stiplijn en R is het raakpunt op de band. Een witte stip op het laken geeft het middelpunt van de bandbal aan. Kies een lijn bij Aankomsten om die uit te lichten.</p>
  <h3>Afspelen en pauzeren</h3><p>Afspelen herhaalt de gekozen reeks. Bij P doorloop je de standen van één basisspoor. Bij W zie je VIER tot en met ACHT. Je kunt NEGEN en de halve sporen ook apart kiezen. De schuif verplaatst de bal. Veeg over de tafel of gebruik de pijltjestoetsen voor een ander spoor. De spatiebalk pauzeert of hervat de demonstratie.</p>

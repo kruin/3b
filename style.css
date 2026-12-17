@@ -293,3 +293,41 @@ body.focus .player{width:min(100%,930px);margin:auto}
 @media(min-width:881px) and (max-height:795px) and (min-height:581px) and (orientation:landscape){
  main.wrap{padding-top:16px;padding-bottom:16px}
 }
+
+#modes button svg{display:none}
+#modes button{padding-inline:2px;min-width:0;flex:auto}
+#modes button:first-child{flex:0 0 21%}
+#phaseCount,.phased .base,.phased .compare{display:none}
+.phased #phaseCount{display:flex;grid-area:base;align-items:center;justify-content:space-between;color:var(--amber);font-weight:650;gap:5px}
+.phased #offsets{grid-template-columns:repeat(3,1fr)}
+.phased #offsets button.past{background:#133c34;border-color:#37856f;color:#9cf2c9}
+.phased .row[data-future]{color:#a5adba}
+.phased .row[data-future]:before{border-color:#76808e;background:none}
+.phased .row.past:before{background:#6ce7b3;border-color:#6ce7b3}
+.phased .row[aria-pressed=true] b{color:var(--amber)}
+.phased .description{min-height:0}
+@media(max-width:880px),(orientation:portrait) and (max-width:1100px){
+ .phased #phaseCount{justify-content:center;font-size:.88rem}
+ .phased #phaseCount b,.phased .description{display:none}
+ .phased #offsets{grid-template-columns:repeat(var(--n),1fr);gap:4px}
+ .phased #offsets button{font-size:clamp(.74rem,3.3vw,.95rem)}
+ #modes button{font-size:clamp(.76rem,3.5vw,.91rem)}
+ .phased .stage{height:clamp(280px,calc(100dvh - 335px),700px)}
+}
+@media(max-width:520px){
+ #modes button{font-size:.78rem}
+ .title .badge{display:none}
+ .title{gap:0}.title h1{font-size:1.1rem}
+ .title .kaartID{font-size:12px!important}
+}
+@media(max-height:580px) and (orientation:landscape){
+ .phased #phaseCount{font-size:.84rem}
+ .phased #offsets{grid-template-columns:repeat(var(--n),1fr);gap:2px}
+ .phased #offsets button{font-size:.69rem;padding:0}
+ .phased #offsets button span{display:none}
+ .phased .stage{height:100%}
+}
+body.phased.focus .stage{height:100%}
+
+@media(max-width:420px){#modes button{font-size:.74rem;padding-inline:1px}.phased .title h1{font-size:1.02rem}.phased .title{flex-wrap:wrap}}
+@media(max-width:369px){#modes button{font-size:.68rem}.phased #offsets button span{display:none}}

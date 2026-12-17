@@ -17,7 +17,7 @@ function mark(parent,code,path,parts={},before=false){
   e.stopPropagation();e.preventDefault();
   const u=new URL(path||'./',location.href);
   u.search=new URLSearchParams({...parts,kaart:code});u.hash='';
-  const message='3B v208-r213 · '+code+(path?'\n'+u.href:'');
+  const message='3B v208-r214 · '+code+(path?'\n'+u.href:'');
   try{await navigator.clipboard.writeText(message)}catch{window.prompt('Kopieer deze kaartverwijzing',message);return}
   const box=b.closest('dialog[open]')||document.fullscreenElement||document.body;
   box.querySelector('.kaartMelding')?.remove();

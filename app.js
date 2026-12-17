@@ -22,13 +22,47 @@ const visiblePart=(t,k)=>t.parts.find(p=>p.key===k);
 const currentTarget=()=>track().points.neus.a.value;
 const pointIn=(p,g)=>p&&p.x>=-g.d-.01&&p.x<=g.w+g.d+.01&&p.y>=-g.d-.01&&p.y<=g.h+g.d+.01;
 
+let phased=true,phase=0;
+function advancePhase(i){
+ const count=track().parts.length;
+ phase=(i+count)%count;
+ refresh();
+}
+function showPhase(t){
+ phase=Math.min(phase,t.parts.length-1);
+ const part=t.parts[phase],k=part.key,point=t.points[k],a=point.a;
+ const code='V5-'+(size==='klein'?'K':'G')+(phase+1);
+ Kaart3B.mark(document.querySelector('.title'),code,'3b-demo.html',{maat:size,fase:k});
+ const end=k==='been'?'Uitloop '+fmt(part.fraction*100)+'%':bands[a.band]+' '+fmt(a.value);
+ const start=k==='neus'?'S · Benedenacquit':'V · '+(point.v?bands[point.v.band]+' '+fmt(point.v.value):'—');
+ $('description').textContent='Volgende voegt één lijn toe. Afspelen doorloopt VIJF automatisch.';
+ $('phaseCount').innerHTML='<b>'+titles[k]+'</b>Fase '+(phase+1)+' / '+t.parts.length;
+ const offsets=$('offsets'),hasFocus=offsets.contains(document.activeElement);
+ offsets.style.setProperty('--n',t.parts.length);
+ offsets.classList.remove('words');offsets.setAttribute('aria-label','Fasen van VIJF');
+ offsets.innerHTML=t.parts.map((p,i)=>'<button data-phase="'+i+'" class="'+(i<phase?'past':'')+'" aria-label="Fase '+(i+1)+' · '+titles[p.key]+'" aria-pressed="'+(i===phase)+'">'+titles[p.key].slice(0,3)+'<span>'+titles[p.key].slice(3)+'</span></button>').join('');
+ if(hasFocus)offsets.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+ $('refs').hidden=$('comparekey').hidden=true;
+ $('akey').hidden=!$('aMarks').checked;
+ $('lines').innerHTML=t.parts.map((p,i)=>{
+  const x=t.points[p.key].a,run=p.key==='been';
+  return '<button class="row '+(i<phase?'past':'')+'" '+(i>phase?'data-future':'')+' data-phase="'+i+'" aria-pressed="'+(i===phase)+'"><span>'+titles[p.key]+'</span><span class="band">'+(i>phase?'':run?'Uitloop':bands[x.band])+'</span><b>'+(i>phase?'…':run?fmt(100*p.fraction)+'%':fmt(x.value))+'</b></button>';
+ }).join('');
+ const stop=phase===t.parts.length-1&&k==='kruis'?' · Been ontbreekt op Groot.':'';
+ $('note').textContent=start+' · '+(k==='been'?'':'A · ')+end+stop;
+ $('mobileState').textContent=titles[k]+' · '+end+stop;
+ draw();
+}
 function refresh(reset=true){
  if(reset){progress=0;focused='';hold=0;lastTime=performance.now()}
  const t=track();
- $('track').textContent=label(key());Kaart3B.spoor(document.querySelector('.title'),'S',size,mode,key());
+ $('track').textContent=label(key());if(!phased)Kaart3B.spoor(document.querySelector('.title'),'S',size,mode,key());
  document.querySelector('.title').classList.toggle('long',key().length>6);
  $$('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size===size));
- $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===mode));
+ $$('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.mode===(phased?'V':mode)));
+ document.body.classList.toggle('phased',phased);$('next').title=phased?'Volgende fase':'Volgend spoor';$('prev').title=phased?'Vorige fase':'Vorig spoor';
+ if(phased){$('source').textContent='VIJF · '+model().profile+' · 3B '+DATA.version;return showPhase(t)}
+ $('offsets').setAttribute('aria-label','Stand');
  const P=mode==='P';
  $('description').textContent=P?'Het vertrekpunt verschuift. De richting van de Neus blijft gelijk.':'Het vertrekpunt blijft gelijk. De Neus draait om het benedenacquit.';
  $('baseLabel').textContent=P?'Basisspoor':'Waaierstand';
@@ -112,8 +146,9 @@ function showValues(){
 
 // Coordinates are stored in centimetres in the canonical 3B orientation.
 function draw(){
- const view=window.paint3B({$,model,track,key,mode,focused,parallel,series,mainKeys,titles,bands,label,fmt,distance,isEstimate,pointIn,visiblePart});
- if(view){({anim,pathLength}=view);section='';placeBall()}
+ const t=track(),part=t.parts[phase];
+ const view=window.paint3B({$:id=>phased&&['other','compare'].includes(id)?{checked:false}:$(id),model,track:phased?()=>({...t,parts:t.parts.slice(0,phase+1)}):track,key,mode,focused:phased?part.key:focused,parallel,series,mainKeys,titles,bands,label,fmt,distance,isEstimate,pointIn,visiblePart});
+ if(view){({anim,pathLength}=view);if(phased){anim=anim.slice(-1);pathLength=distance(anim[0].from,anim[0].to);$('board').setAttribute('aria-label','VIJF · '+titles[part.key]+' · '+size)}section='';placeBall()}
 }
 function placeBall(){
  if(!anim.length)return;
@@ -125,10 +160,10 @@ function placeBall(){
    $('cue').style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
    const curr=progress>0?p.key:'';
    if(section!==curr){
-    if(!focused&&curr){
+    if(!phased&&!focused&&curr){
      const aim=track().points[curr].a;
      $('mobileState').textContent=curr==='been'?'Uitloop · Been':titles[curr]+' A · '+bands[aim.band]+' '+fmt(aim.value);
-    }else if(!focused)$('mobileState').textContent=$('note').textContent;
+    }else if(!phased&&!focused)$('mobileState').textContent=$('note').textContent;
 
     section=curr;
     $$('[data-line]').forEach(b=>b.classList.toggle('now',!focused&&b.dataset.line===curr));
@@ -145,9 +180,9 @@ function tick(now){
  if(!playing)return;
  const dt=Math.max(0,Math.min(now-lastTime,350));lastTime=now;
  if(progress===1){
-  hold+=dt;if(hold>=1400)next(1);
+  hold+=dt;if(hold>=1400){if(phased)advancePhase(phase+1);else next(1)}
  }else{
-  progress=Math.min(1,progress+dt/(Number($('tempo').value)*1000));
+  progress=Math.min(1,progress+dt/(Number($('tempo').value)*(phased?360:1000)));
   placeBall();
  }
  frame=requestAnimationFrame(tick);
@@ -162,7 +197,7 @@ function playback(yes){
  $('start').querySelector('use').setAttribute('href',yes?'#pause':'#play');
  $('start').querySelector('span').textContent=yes?'Pauze':progress>0&&progress<1?'Hervatten':'Afspelen';
 }
-function step(delta){next(delta);playback(playing)}
+function step(delta){if(phased)advancePhase(phase+delta);else next(delta);playback(playing)}
 $('start').onclick=()=>playback(!playing);
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('progress').oninput=e=>{
@@ -173,10 +208,12 @@ $('sizes').onclick=e=>{
  const b=e.target.closest('[data-size]');if(!b||b.dataset.size===size)return;
  size=b.dataset.size;refresh();playback(playing);
 };
-$('modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(b){selectMode(b.dataset.mode);playback(playing)}};
+$('modes').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b)return;const v=b.dataset.mode;if(v==='V'){phased=true;mode='P';base=fan='VIJF';offset=phase=0;refresh()}else if(phased){phased=false;mode=v;refresh()}else selectMode(v);playback(playing)};
 $('base').onchange=e=>{if(mode==='P'){base=e.target.value;offset=0}else fan=e.target.value;refresh();playback(playing)};
-$('offsets').onclick=e=>{const b=e.target.closest('[data-key]');if(b){choose(b.dataset.key);playback(playing)}};
+$('offsets').onclick=e=>{if(phased)return jumpPhase(e);const b=e.target.closest('[data-key]');if(b){choose(b.dataset.key);playback(playing)}};
+function jumpPhase(e){const b=e.target.closest('[data-phase]');if(!b)return;advancePhase(+b.dataset.phase);playback(false);if(e.currentTarget===$('lines'))$('lines').querySelector('[aria-pressed=true]')?.focus({preventScroll:true})}
 $('lines').onclick=e=>{
+ if(phased)return jumpPhase(e);
  const b=e.target.closest('[data-line]');if(!b)return;
  playback(false);focused=focused===b.dataset.line?'':b.dataset.line;refresh(false);
  $('lines').querySelector('[data-line="'+b.dataset.line+'"]').focus({preventScroll:true});
@@ -226,7 +263,13 @@ $('stage').addEventListener('pointerup',e=>{
 document.addEventListener('visibilitychange',()=>{lastTime=performance.now()});
 new ResizeObserver(draw).observe($('stage'));
 const targetCard=Kaart3B.selection();
+const params5=new URLSearchParams(location.search);
+if(params5.has('fase')){
+ size=params5.get('maat')==='groot'?'groot':'klein';
+ phase=Math.max(0,track().parts.findIndex(p=>p.key===params5.get('fase')));
+}
 if(targetCard&&DATA[targetCard.size].tracks[targetCard.track]){
+ phased=false;
  const k=targetCard.track,root=k.replace(/[+-]\d+$/,'');
  if(targetCard.mode==='W'&&root===k){size=targetCard.size;mode='W';fan=k}
  else if(targetCard.mode==='P'&&baseKeys.includes(root)){size=targetCard.size;base=root;offset=Number(k.slice(root.length)||0)}
