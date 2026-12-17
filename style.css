@@ -363,3 +363,11 @@ body.phased.focus .stage{height:100%}
 @media(max-width:620px) and (orientation:portrait){
  body.phased:not(.focus) .stage{height:clamp(270px,calc(100dvh - 415px),700px);min-height:270px}
 }
+
+#zelf,#opdracht button{background:#184540;color:#c7fff2;border:1px solid #37856f;border-radius:10px;padding:9px 12px;margin:12px 0 0;font-size:.92rem;min-height:40px}
+#zelf[hidden],#opdracht[hidden]{display:none}
+#opdracht>div{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+#opdracht button{margin:0}
+#miniLes #vraag{display:block;color:white;margin:10px 0 6px}
+#miniLes #meerFasen{display:inline-flex;font-size:.81rem;padding:6px;margin:8px 0 0 4px;border:none}
+#miniLes:has(#zelf[aria-expanded=true]) #meerFasen{display:none}
