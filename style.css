@@ -331,3 +331,5 @@ body.phased.focus .stage{height:100%}
 
 @media(max-width:420px){#modes button{font-size:.74rem;padding-inline:1px}.phased .title h1{font-size:1.02rem}.phased .title{flex-wrap:wrap}}
 @media(max-width:369px){#modes button{font-size:.68rem}.phased #offsets button span{display:none}}
+
+.phased #offsets button{gap:0}
