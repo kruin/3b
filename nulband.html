@@ -95,8 +95,8 @@ function render(){
  panel.innerHTML=[
  '<h2>1 · Hier sta ik</h2><p>Ik kijk vanaf de korte band op Zuid naar de overkant. West is links, Oost rechts. Deze band heet bij vertrek <b>B0</b>.</p><p><b>V · 40 ← 0</b> &nbsp; Ik tel met de Neus mee, van rechts naar links. De blauwe cijfers staan binnen de stiplijn. De speelbal begint bij S.</p>',
  '<h2>2 · De Romp komt terug op Zuid</h2><p>Na West, Noord en Oost is Zuid de vierde band. Op <strong>B4</strong> tel ik met de bal mee, van rechts naar links. De oranje cijfers staan buiten de stiplijn.</p><p>Romp VIJF · <strong>A '+fmt(p.a.value)+'</strong> op de stiplijn. <em>R '+fmt(p.R.value)+'</em> is het berekende raakpunt op de bandneus.</p>',
- '<h2>3 · Eén stip, één nummer</h2><p>Kies een stip · <b>V binnen</b> · <strong>A buiten</strong></p><div id="ruler"></div><div id="same"></div><p>Bij VIJF tel ik op B0 en B4 van rechts naar links. Dezelfde stip houdt hetzelfde nummer.</p><button id="contra">Uitzondering · VIER op Klein</button>',
- '<h2>VIER · Contra op Klein</h2><p>De Romp gaat van Oost naar West en slaat Zuid over. West is nu B4. Het Kruis bereikt Zuid als B5.</p><p><strong>B5 · 0 → 40</strong> &nbsp; Ik tel nu van links naar rechts. De stip B0 · 10 heet hier B5 · 30.</p>'
+ '<h2>3 · Eén stip, één nummer</h2><p>Kies een stip · <b>V binnen</b> · <strong>A buiten</strong></p><div id="ruler"></div><div id="same"></div><p>Bij Regulier LKL (hier VIJF) tel ik op B0 en B4 van rechts naar links. Dezelfde stip houdt hetzelfde nummer.</p><button id="contra">Contra-LKL · VIER op Klein</button>',
+ '<h2>Contra-LKL · VIER op Klein</h2><p>De Romp gaat van Oost naar West en slaat Zuid over. West is nu B4. Het Kruis bereikt Zuid als B5.</p><p><strong>B5 · 0 → 40</strong> &nbsp; Ik tel nu van links naar rechts. De stip B0 · 10 heet hier B5 · 30.</p>'
  ][phase];
  if(phase===2){
   el('contra').onclick=()=>{previousSize=size.value;size.value='klein';phase=3;render()};
