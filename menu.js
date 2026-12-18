@@ -12,6 +12,7 @@ const pages=[
  ['kaarten','Demo met leskaarten','?demo=1'+suffix],
  ['uitleg','Documentatie','doc/index.html']
 ];
+if(frame)pages.splice(3,0,['correctie','Correctie','?h3=correctie'+course]);
 const selected=frame?(pages.find(p=>p[0]===new URLSearchParams(location.search).get('deel'))||pages[1]):pages[0];
 const href=k=>k==='demo'?'3b-demo.html'+suffix:'omgeving.html?deel='+k+suffix;
 const build=([id,title])=>{

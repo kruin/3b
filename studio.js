@@ -13,6 +13,12 @@ const rows=(node,sel,handler)=>node.querySelectorAll(sel).forEach(b=>b.onclick=(
 const tableSwitch='<div class="sPair"><button data-size="klein">Klein</button><button data-size="groot">Groot</button></div>';
 const selectSize=(node,t)=>node.querySelectorAll('[data-size]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.size===t));
 const controls='<div class="sPlayer"><button class="sPlay">Afspelen</button><input aria-label="Positie van de bal" type="range" min="0" max="1000" value="0"><select aria-label="Tempo"><option value="6">Zeer traag</option><option value="3.6" selected>Langzaam</option><option value="1.8">Normaal</option></select></div>';
+let directPhases=params.get('fasen')==='1';
+function openRequested(button){
+ if(!directPhases)return;
+ directPhases=false;
+ requestAnimationFrame(()=>{if(button.closest('dialog[open]')&&!document.querySelector('#personalAccount[open]'))button.click()});
+}
 let adapter,course,lessonHandle=0,auto=false,waiting=null;
 function convert(data){
  const g=data.geometry,points={};
@@ -51,9 +57,16 @@ function lesson(c){
  if(!board){
   board=el('div','sBoard',field);stage.append(board);
   tools=el('div','sTools','<div class="sTop"><strong></strong>'+tableSwitch+'</div><div class="sSteps"></div>'+controls+'<label class="sAuto"><input type="checkbox"> Lijnen automatisch doorlopen</label><div class="sRead"></div>');
+  tools.append(el('button','openPhases','Plan en resultaat'));
   info.append(tools);
   new ResizeObserver(()=>{if(course.active&&d.open)course.repaint?.()}).observe(board);
  }
+ const phases=q(tools,'.openPhases');
+ phases.onclick=()=>{
+  auto=false;stopCourse();if(c.state().running)c.toggle();
+  lesson(c);openPlan3B(data,p.key,'Cursus');
+ };
+ openRequested(phases);
  const t=convert(data);t.parts=t.parts.slice(0,index+1);
  q(tools,'strong').textContent='Lijn '+(index+1)+' van '+data.journey.length;
  selectSize(tools,data.table);rows(tools,'[data-size]',b=>{if(data.table!==b.dataset.size)c.change(b.dataset.size)});
@@ -90,7 +103,7 @@ function mount(){
  <section class="sRight"><div class="sPair"><button data-series="P">Parallel (P)</button><button data-series="W">Waaier (W)</button></div>
  <div class="sTop"><label for="sBase">Basisspoor</label><select id="sBase"></select></div><div class="sSteps"></div>
  <div class="sTop"><h2>Mijn metingen</h2><b class="sCount"></b></div>
- <div class="sMeasure"></div><p class="sHint"></p>
+ <button class="openPhases">Plan en resultaat</button><div class="sMeasure"></div><p class="sHint"></p>
  <button class="sEdit">Mijn spoor bewerken</button><button class="sNative">Volledige werktafel</button></section>`);
  document.body.append(root);root.setAttribute('aria-label','Eigen tafel · LKL');
  const back=el('button','sBack','Sporenoverzicht');document.body.append(back);
@@ -162,7 +175,7 @@ function mount(){
   if(document.querySelector('dialog[open]'))return;
   sel=adapter.courseSelection();size=sel.table;track=adapter.editorTracks().includes(sel.track)?sel.track:'VIJF';mode='P';cache.clear();ownView=true;
   if(destination&&adapter.editorTracks().includes(destination.track)&&(destination.mode==='P'||keys.includes(destination.track))){size=destination.size;mode=destination.mode;track=destination.track;base=family(track);ownView=false}destination=null;
-  root.showModal();refresh();
+  root.showModal();refresh();openRequested(get('.openPhases'));
  }
  function exit(edit){
   stop();root.close();adapter.selectEditorTable(size);adapter.selectEditorTrack(track);
@@ -171,6 +184,10 @@ function mount(){
  rows(root,'[data-size]',b=>{size=b.dataset.size;refresh()});
  rows(root,'[data-series]',b=>{if(mode===b.dataset.series)return;mode=b.dataset.series;const aim=ref.route.neus.to.value;track=series().find(k=>read(k).route.neus.to.value===aim)||(mode==='W'?'VIJF':base);refresh()});
  baseSelect.onchange=()=>{track=baseSelect.value;refresh()};
+ get('.openPhases').onclick=()=>{
+  stop();const personal=ownView&&own.complete?adapter.personalLessonData(track,size):null;
+  openPlan3B(personal?.journey.length?personal:ref,focus||part,'Eigen tafel');
+ };
  get('.sNext').onclick=()=>step(1);get('.sPrev').onclick=()=>step(-1);
  get('.sHalf').onchange=draw;play.onclick=run;
  slider.oninput=()=>{fraction=+slider.value/1000;delay=0;stop();update()};
