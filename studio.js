@@ -32,17 +32,17 @@ function convert(data){
   const p=parts[0],f=(p.from.y-g.heightCm+g.inset+.5)/(p.from.y-p.to.y);
   parts[0]={...p,from:{x:p.from.x+(p.to.x-p.from.x)*f,y:g.heightCm-g.inset-.5}};
  }
- return {points,parts};
+ return Zuid3B.display({points,parts});
 }
 function paint(node,data,t,options={}){
  const geom=data.geometry,g={w:geom.widthCm,h:geom.heightCm,d:geom.dotOffsetCm,r:data.radiusCm,profile:data.tableLabel,tracks:options.refs||{}};
  const board=q(node,'svg'),cue=q(node,'.sCue'),settings={board,cue,stips:{checked:true},aMarks:{checked:true},names:{checked:true},other:{checked:!!options.refs},halves:{checked:!!options.half}};
- const view=window.paint3B({south:options.focus==="romp"?"B4":"B0",$:k=>settings[k]||{checked:false},track:()=>t,key:()=>data.track,model:()=>g,mode:options.mode||'P',series:()=>Object.keys(g.tracks),parallel:()=>[],mainKeys:[],titles,bands,label:k=>k,fmt,distance:dist,focused:options.focus||'',isEstimate:(r,k)=>[r.points[k]?.a,r.points[k]?.v].some(p=>p?.source==='estimate'),pointIn:p=>p&&p.x>=-g.d&&p.x<=g.w+g.d&&p.y>=-g.d&&p.y<=g.h+g.d,visiblePart:(r,k)=>r.parts.find(p=>p.key===k)});
+ const view=window.paint3B({south:Zuid3B.role(options.focus,t.points[options.focus]?.a?.band),$:k=>settings[k]||{checked:false},track:()=>t,key:()=>data.track,model:()=>g,mode:options.mode||'P',series:()=>Object.keys(g.tracks),parallel:()=>[],mainKeys:[],titles,bands,label:k=>k,fmt,distance:dist,focused:options.focus||'',isEstimate:(r,k)=>[r.points[k]?.a,r.points[k]?.v].some(p=>p?.source==='estimate'),pointIn:p=>p&&p.x>=-g.d&&p.x<=g.w+g.d&&p.y>=-g.d&&p.y<=g.h+g.d,visiblePart:(r,k)=>r.parts.find(p=>p.key===k)});
  if(!view)return;
  cue.hidden=!view.anim.length;
  return (part,f)=>{
   const current=options.focus||t.parts[part]?.key;
-  view.showSouth(t.points[current]?.a?.band==='zuid'?'B4':'B0');
+  view.showSouth(Zuid3B.role(current,t.points[current]?.a?.band));
   const p=view.anim[part];if(!p)return;
   cue.style.transform='translate3d('+(p.from.x+(p.to.x-p.from.x)*f)+'px,'+(p.from.y+(p.to.y-p.from.y)*f)+'px,0) translate(-50%,-50%)';
  };
@@ -165,7 +165,7 @@ function mount(){
   const refRoute=ref.route;
   get('.sMeasure').innerHTML='<div><span>Stiplijn</span><span>Kruin</span><span>Eigen</span></div>'+[['neus','to'],['kop','to'],['romp','from'],['romp','to']].map(([k,side])=>{
    const p=own.route[k]?.[side],manual=p&&ThreeBValueOrigin.kind(p)==='manual'&&(adapter.inputOwner()==='kruin'||p.inputOwner==='user'||p.editOwner==='user'||p.source==='user')&&Number.isFinite(p.value);
-   return '<button data-line="'+k+'"><span>'+titles[k]+(side==='from'?' V':' A')+'<small>'+(bands[refRoute[k]?.[side]?.band]||'')+'</small></span><b>'+val(refRoute[k]?.[side])+'</b><b>'+(manual?((p.band!==refRoute[k]?.[side]?.band?bands[p.band]+' ':'')+val(p)):'—')+'</b></button>';
+   return '<button data-line="'+k+'"><span>'+titles[k]+(side==='from'?' V':' A')+'<small>'+(bands[refRoute[k]?.[side]?.band]||'')+'</small></span><b>'+val(Zuid3B.read(refRoute[k]?.[side],k,side==='from'))+'</b><b>'+(manual?((p.band!==refRoute[k]?.[side]?.band?bands[p.band]+' ':'')+val(Zuid3B.read(p,k,side==='from'))):'—')+'</b></button>';
   }).join('')+(usable?'<button class="sSwap">'+(ownView?'Toon Kruins voorbeeld':'Toon mijn spoor')+'</button>':'');
   if(usable)get('.sSwap').onclick=()=>{ownView=!ownView;refresh()};
   rows(root,'[data-line]',b=>{stop();focus=focus===b.dataset.line?'':b.dataset.line;draw()});

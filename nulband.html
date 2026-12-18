@@ -33,68 +33,85 @@ figure{min-height:292px}header{display:grid;grid-template-columns:1fr;gap:4px}he
 }
 </style></head>
 <body><main>
-<header><div class="row"><small id="id">LKL · VIJF</small><select id="size" aria-label="Tafel"><option value="klein">Klein</option><option value="groot">Groot</option></select></div>
+<header><div class="row"><small id="id">LKL</small><select id="size" aria-label="Tafel"><option value="klein">Klein</option><option value="groot">Groot</option></select></div>
 <h1>B0 · De nulband</h1>
 <div class="buttons" id="steps"><button>B0</button><button>B4</button><button>Vergelijk</button></div></header>
 <figure><svg id="board" role="img"></svg></figure>
 <section><div id="detail" aria-live="polite"></div></section>
 <nav class="buttons"><button id="back">Vorige</button><button id="next">Volgende</button></nav>
 </main>
-<script src="sporen.js"></script><script src="board.js?v=r214-b0"></script><script src="kaart-id.js?v=r214"></script>
+<script src="sporen.js"></script><script src="board.js?v=r214-b0gelijk"></script><script src="kaart-id.js?v=r214"></script>
 <script>
 const el=id=>document.getElementById(id),board=el('board'),size=el('size'),steps=Array.from(el('steps').children);
 const params=new URLSearchParams(location.search);
 size.value=params.get('maat')==='groot'?'groot':'klein';
-let phase=Math.max(0,['b0','b4','vergelijk'].indexOf(params.get('stap'))),stip=10;
+let phase=Math.max(0,['b0','b4','vergelijk','contra'].indexOf(params.get('stap'))),stip=10;
+let previousSize=size.value;
+if(phase===3)size.value='klein';
 const fmt=n=>n.toLocaleString('nl-NL',{maximumFractionDigits:2});
 function draw(){
- const g=DATA[size.value],t=g.tracks.VIJF,dom={board,cue:{style:{}},stips:{checked:true}};
- const view=paint3B({south:['B0','B4','both'][phase],playerView:true,$:id=>dom[id]||{checked:false},model:()=>g,track:()=>({parts:[],points:{}}),key:()=>'VIJF',mode:'P',focused:'',mainKeys:[],titles:{},bands:{west:'West',noord:'Noord',oost:'Oost',zuid:'Zuid'},label:k=>k});
+ const g=DATA[size.value],t=phase===3?g.tracks.VIER:g.tracks.VIJF,dom={board,cue:{style:{}},stips:{checked:true}};
+ const view=paint3B({south:['B0','B4','both','B5'][phase],playerView:true,$:id=>dom[id]||{checked:false},model:()=>g,track:()=>({parts:[],points:{}}),key:()=>'VIJF',mode:'P',focused:'',mainKeys:[],titles:{},bands:{west:'West',noord:'Noord',oost:'Oost',zuid:'Zuid'},label:k=>k});
  if(!view)return;
  const at=view.at,blue='#9cdcff',amber='#ffbf64',green='#76e5be';
  const dot=(p,c,r)=>'<circle cx="'+p.x+'" cy="'+p.y+'" r="'+r+'" fill="'+c+'" stroke="#0c2530" stroke-width="1.5"/>';
  const line=(p,q,c,w,dash='none')=>'<line x1="'+p.x+'" y1="'+p.y+'" x2="'+q.x+'" y2="'+q.y+'" stroke="'+c+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
  const L=at({x:0,y:g.h+g.d}),R=at({x:g.w,y:g.h+g.d});
  let h='';
- if(phase===1){
+ if(phase===3){
+  for(const p of t.parts.slice(0,5)){
+   const active=p.key==='kruis';
+   h+=line(at(p.from),at(p.to),active?amber:'#bbdcd5',active?3:1.8,active?'none':'4 4');
+   h+=dot(at(p.to),active?green:'#bbdcd5',3);
+  }
+ }else if(phase===1){
   const romp=t.parts.find(p=>p.key==='romp'),a=t.points.romp.a;
   for(const p of t.parts.slice(0,t.parts.indexOf(romp)))h+=line(at(p.from),at(p.to),'#bbdcd5',1.8,'4 4');
   const contact=at({x:romp.to.x,y:g.h}),aim=at(a.xy);
   h+=line(at(romp.from),at(romp.to),amber,3)+line(at(romp.to),aim,amber,1.8,'2 2')+dot(aim,amber,4)+dot(contact,green,3.8);
  }else{
-  const P=at({x:g.w*stip/40,y:g.h+g.d});
+  const P=at({x:g.w*(1-stip/40),y:g.h+g.d});
   h+=line(L,R,blue,1.8);
+  const nose=t.parts[0];
+  h+=line(at(nose.from),at(nose.to),blue,2.6)+dot(at(nose.from),'#fff',5);
+  if(phase===2){
+   for(const p of t.parts.slice(1,4))h+=line(at(p.from),at(p.to),p.key==='romp'?amber:'#bbdcd5',2);
+  }
   if(phase===2)h+=dot(P,blue,5.5)+dot(P,'#fff',3.3)+line({x:P.x,y:P.y-37},{x:P.x,y:P.y-21},blue,2,'3 2');
  }
- const dir=phase===1?-1:1,mid=(R.x+L.x)/2,y=L.y-36,span=Math.min(34,(R.x-L.x)*.22),color=phase===1?amber:blue;
+ const dir=phase===3?1:-1,mid=(R.x+L.x)/2,y=L.y-36,span=Math.min(34,(R.x-L.x)*.22),color=phase%2?amber:blue;
  if(phase!==2)h+=line({x:mid-dir*span,y},{x:mid+dir*span,y},color,2)+'<path d="M '+(mid+dir*span)+' '+y+' l '+(-dir*8)+' -5 v 10Z" fill="'+color+'"/>';
  board.insertAdjacentHTML('beforeend',h);
- board.setAttribute('aria-label',['B0 · vertrek van West naar Oost','B4 · aankomst Romp van Oost naar West','B0 en B4 op dezelfde Zuidband'][phase]);
+ board.setAttribute('aria-label',['B0 · vertrek van Oost naar West','B4 · aankomst Romp van Oost naar West','B0 en B4 op dezelfde Zuidband','VIER · Zuid op B5 van West naar Oost'][phase]);
 }
 function render(){
  const g=DATA[size.value],p=g.tracks.VIJF.points.romp;
- const step=['b0','b4','vergelijk'][phase];
+ const step=['b0','b4','vergelijk','contra'][phase];
+ el('id').firstChild.textContent=phase===3?'LKL · VIER':'LKL · VIJF';
  Kaart3B.mark(el('id'),'B0-'+(size.value==='klein'?'K':'G')+'0'+(phase+1),'nulband.html',{stap:step,maat:size.value});
- steps.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===phase)));
- el('back').disabled=phase===0;el('next').textContent=phase===2?'Opnieuw':'Volgende';
+ steps.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===Math.min(phase,2))));
+ el('back').disabled=phase===0;el('next').textContent=phase>=2?'Opnieuw':'Volgende';
  const panel=el('detail');
  panel.innerHTML=[
- '<h2>1 · Hier sta ik</h2><p>Ik kijk vanaf de korte band op Zuid naar de overkant. West is links, Oost rechts. Deze band heet bij vertrek <b>B0</b>.</p><p><b>V · 0 → 40</b> &nbsp; Lees de blauwe cijfers aan de lakenzijde van de stiplijn. B0 is een bandnummer. De speelbal begint bij S.</p>',
+ '<h2>1 · Hier sta ik</h2><p>Ik kijk vanaf de korte band op Zuid naar de overkant. West is links, Oost rechts. Deze band heet bij vertrek <b>B0</b>.</p><p><b>V · 40 ← 0</b> &nbsp; Ik tel met de Neus mee, van rechts naar links. De blauwe cijfers staan binnen de stiplijn. De speelbal begint bij S.</p>',
  '<h2>2 · De Romp komt terug op Zuid</h2><p>Na West, Noord en Oost is Zuid de vierde band. Op <strong>B4</strong> tel ik met de bal mee, van rechts naar links. De oranje cijfers staan buiten de stiplijn.</p><p>Romp VIJF · <strong>A '+fmt(p.a.value)+'</strong> op de stiplijn. <em>R '+fmt(p.R.value)+'</em> is het berekende raakpunt op de bandneus.</p>',
- '<h2>3 · Eén stip, twee nummers</h2><p>Kies een stip · <b>V binnen</b> · <strong>A buiten</strong></p><div id="ruler"></div><div id="same"></div><p>Op dezelfde plek tellen B0 en B4 op tot 40.</p>'
+ '<h2>3 · Eén stip, één nummer</h2><p>Kies een stip · <b>V binnen</b> · <strong>A buiten</strong></p><div id="ruler"></div><div id="same"></div><p>Bij VIJF tel ik op B0 en B4 van rechts naar links. Dezelfde stip houdt hetzelfde nummer.</p><button id="contra">Uitzondering · VIER op Klein</button>',
+ '<h2>VIER · Contra op Klein</h2><p>De Romp gaat van Oost naar West en slaat Zuid over. West is nu B4. Het Kruis bereikt Zuid als B5.</p><p><strong>B5 · 0 → 40</strong> &nbsp; Ik tel nu van links naar rechts. De stip B0 · 10 heet hier B5 · 30.</p>'
  ][phase];
  if(phase===2){
-  for(let n=0;n<=40;n+=10){
-   const b=document.createElement('button');b.innerHTML='<b>'+n+'</b><i></i><strong>'+(40-n)+'</strong>';b.setAttribute('aria-label','B0 '+n+' en B4 '+(40-n));b.onclick=()=>{stip=n;highlight()};el('ruler').append(b);
+  el('contra').onclick=()=>{previousSize=size.value;size.value='klein';phase=3;render()};
+  for(let n=40;n>=0;n-=10){
+   const b=document.createElement('button');b.innerHTML='<b>'+n+'</b><i></i><strong>'+n+'</strong>';b.setAttribute('aria-label','B0 '+n+' en B4 '+n);b.onclick=()=>{stip=n;highlight()};el('ruler').append(b);
   }highlight();
  }else draw();
 }
 function highlight(){
- Array.from(el('ruler').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(j*10===stip)));
- el('same').innerHTML='<b>B0 · '+stip+'</b> &nbsp; ↔ &nbsp; <strong>B4 · '+(40-stip)+'</strong>';draw();
+ Array.from(el('ruler').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(40-j*10===stip)));
+ el('same').innerHTML='<b>B0 · '+stip+'</b> &nbsp; = &nbsp; <strong>B4 · '+stip+'</strong>';draw();
 }
-el('next').onclick=()=>{phase=(phase+1)%3;render()};
-el('back').onclick=()=>{phase=Math.max(0,phase-1);render()};
-steps.forEach((b,j)=>b.onclick=()=>{phase=j;render()});
-size.onchange=render;render();new ResizeObserver(draw).observe(board);
+function go(i){if(phase===3)size.value=previousSize;phase=i;render()}
+el('next').onclick=()=>go(phase>=2?0:phase+1);
+el('back').onclick=()=>go(Math.max(0,phase-1));
+steps.forEach((b,j)=>b.onclick=()=>go(j));
+size.onchange=()=>{if(phase===3)phase=2;render()};render();new ResizeObserver(draw).observe(board);
 </script></body></html>

@@ -15,6 +15,24 @@ const styleDefs=`<defs>
  <filter id="ballShadow" x="-60%" y="-60%" width="240%" height="240%"><feGaussianBlur stdDeviation="2"/></filter>
 </defs>`;
 
+// Geometrie bewaart Zuid vanaf Oost. Alleen bij contra vanaf West lezen.
+window.Zuid3B={
+ role(k,band){return band==='zuid'&&k==='kruis'?'B5':band==='zuid'&&k==='romp'?'B4':'B0'},
+ number(n,role){return role==='B5'&&Number.isFinite(n)?40-n:n},
+ read(p,k,departure=false){
+  if(p?.band!=='zuid'||(departure?k!=='been':k!=='kruis'))return p;
+  return {...p,value:this.number(p.value,'B5')};
+ },
+ display(t){
+  if(t.points.kruis?.a?.band!=='zuid')return t;
+  const points={...t.points};
+  for(const k of ['kruis','been']){
+   const p=points[k];if(!p)continue;
+   points[k]={...p,v:this.read(p.v,k,true),a:this.read(p.a,k),R:this.read(p.R,k)};
+  }
+  return {...t,points};
+ }
+};
 window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys,titles,bands,label,fmt,distance,isEstimate,pointIn,visiblePart,south,playerView=false}){
  let anim,pathLength;
 
@@ -68,14 +86,14 @@ window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys
      const n={x:p.x+(q.x-p.x)*j/40,y:p.y+(q.y-p.y)*j/40};
      if(j%10){if($('halves').checked)h+=circle(n,fs*.116,'#f8e3bf');continue}
      h+=circle(n,fs*.235,'#fff2d8','stroke="#2c1d14" stroke-width=".7"');
-     for(const [role,sign,value,color] of [['B0',-1,40-j,blue],['B4',1,j,amber]]){
+     for(const [role,sign,value,color] of [['B0',-1,j,blue],['B4',1,j,amber],['B5',1,40-j,amber]]){
       const offset=sign*(fs*.68+4);
       h+=textAt({x:n.x+dx*offset,y:n.y+dy*offset},value,fs,color,'data-south="'+role+'" '+style);
      }
     }
    }
    const pos={x:mx+dx*(outer+labelSpace*.54),y:my+dy*(outer+labelSpace*.54)};
-   for(const [role,caption,color] of [['B0','B0 · ZUID',blue],['B4','B4 · ZUID',amber],['both','B0 / B4 · ZUID','#e5eff9']]){
+   for(const [role,caption,color] of [['B0','B0 · ZUID',blue],['B4','B4 · ZUID',amber],['B5','B5 · CONTRA',amber],['both','B0 / B4 · ZUID','#e5eff9']]){
     h+=textAt(pos,caption,Math.max(10,Math.min(fs,Math.hypot(p.x-q.x,p.y-q.y)/8)),color,'data-caption="'+role+'" transform="rotate('+(dx?90*dx:0)+' '+pos.x+' '+pos.y+')"');
    }
    continue;
@@ -109,7 +127,7 @@ window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys
  if(cmp)h+=compKeys.map(k=>reference(k,true)).join('');
  const segments=t.parts.map(p=>({...p,from:at(p.from),to:at(p.to)}));
  const obstacles=[],markers=[];
- const amber='#ffc35b',aqua='#6df5e3';
+ const amber='#ffc35b',aqua=south?'#ffbf64':'#6df5e3';
  for(const p of segments){
   const {from:F,to:T,key:k}=p,L=distance(F,T),on=!focused||focused===k;
   const vx=(T.x-F.x)/L,vy=(T.y-F.y)/L;
@@ -128,10 +146,10 @@ window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys
     h+=line(T,A,aqua,small?1.5:2,'stroke-dasharray="3 3"');
     markers.push({A,k});
    }
-   h+=circle(T,small?3.15:4.2,'#fffbea','stroke="#624c24" stroke-width="1.2"');
+   h+=circle(T,small?3.15:4.2,south?'#76e5be':'#fffbea','stroke="#624c24" stroke-width="1.2"');
   }else h+=circle(T,3.2,clr);
   if(focused===k&&t.points[k]?.v&&pointIn(t.points[k].v.xy,g)){
-   const V=at(t.points[k].v.xy);h+=line(V,F,'#fff6e7',2,'stroke-dasharray="4 3"')+circle(V,4,'#fff6e7');
+   const V=at(t.points[k].v.xy);h+=line(V,F,'#fff6e7',2,'stroke-dasharray="4 3"')+circle(V,4,south?'#9cdcff':'#fff6e7');
   }
   h+='</g>';
   obstacles.push([F.x,F.y,r,r],[T.x,T.y,6,6]);
@@ -175,7 +193,7 @@ window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys
  function showSouth(role){
   if(!south||role===current)return;
   current=role;
-  svg.querySelectorAll('[data-south]').forEach(n=>n.style.display=role==='both'||n.dataset.south===role?'':'none');
+  svg.querySelectorAll('[data-south]').forEach(n=>n.style.display=n.dataset.south===(role==='both'?'B0':role)?'':'none');
   svg.querySelectorAll('[data-caption]').forEach(n=>n.style.display=n.dataset.caption===role?'':'none');
  }
  showSouth(south);

@@ -11,8 +11,9 @@ const label=k=>k.replace('-','−').replace('HALF','HALF ');
 const keyOf=(base,n)=>base+(n?(n>0?'+':'')+n:'');
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 let size='klein',mode='P',base='VIJF',offset=0,fan='VIJF',playing=false,progress=0,focused='',frame=0,lastTime=0,section='',resumeDialog=false,hold=0;
+let showSouth;
 let anim=[],pathLength=0;
-const model=()=>DATA[size],key=()=>mode==='P'?keyOf(base,offset):fan,track=()=>model().tracks[key()];
+const model=()=>DATA[size],key=()=>mode==='P'?keyOf(base,offset):fan,track=()=>Zuid3B.display(model().tracks[key()]);
 const variants=()=>[-2,-1,0,1,2,3].filter(n=>model().tracks[keyOf(base,n)]);
 const parallel=()=>variants().map(n=>keyOf(base,n));
 const series=()=>mode==='P'?parallel():mainKeys;
@@ -164,8 +165,8 @@ function showValues(){
 // Coordinates are stored in centimetres in the canonical 3B orientation.
 function draw(){
  const t=track(),part=t.parts[phase];
- const view=window.paint3B({$:id=>phased&&['other','compare'].includes(id)?{checked:false}:$(id),model,track:phased?()=>({...t,parts:t.parts.slice(0,phase+1)}):track,key,mode,focused:phased?part.key:focused,parallel,series,mainKeys,titles,bands,label,fmt,distance,isEstimate,pointIn,visiblePart});
- if(view){({anim,pathLength}=view);if(phased){anim=anim.slice(-1);pathLength=distance(anim[0].from,anim[0].to);$('board').setAttribute('aria-label','VIJF · '+titles[part.key]+' · '+size)}section='';placeBall()}
+ const view=window.paint3B({south:'B0',$:id=>phased&&['other','compare'].includes(id)?{checked:false}:$(id),model,track:phased?()=>({...t,parts:t.parts.slice(0,phase+1)}):track,key,mode,focused:phased?part.key:focused,parallel,series,mainKeys,titles,bands,label,fmt,distance,isEstimate,pointIn,visiblePart});
+ if(view){showSouth=view.showSouth;({anim,pathLength}=view);if(phased){anim=anim.slice(-1);pathLength=distance(anim[0].from,anim[0].to);$('board').setAttribute('aria-label','VIJF · '+titles[part.key]+' · '+size)}section='';placeBall()}
 }
 function placeBall(){
  if(!anim.length)return;
@@ -176,6 +177,8 @@ function placeBall(){
    const q=Math.min(1,length/len),x=p.from.x+(p.to.x-p.from.x)*q,y=p.from.y+(p.to.y-p.from.y)*q;
    $('cue').style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)';
    const curr=progress>0?p.key:'';
+   const active=focused||(phased?p.key:curr);
+   if(section!==curr||!curr)showSouth(Zuid3B.role(active,track().points[active]?.a?.band));
    if(section!==curr){
     if(!phased&&!focused&&curr){
      const aim=track().points[curr].a;
@@ -239,7 +242,7 @@ $('compare').onchange=()=>refresh(false);
 $('prefs').onchange=()=>refresh(false);
 $$('[data-modal]').forEach(b=>b.onclick=()=>{
  resumeDialog=playing;playback(false);
- const d=$(b.dataset.modal);if(d.id==='nulLes')d.querySelector('iframe').src='nulband.html?maat='+size;
+ const d=$(b.dataset.modal);if(d.id==='nulLes')d.querySelector('iframe').src='nulband.html?v=b0gelijk&maat='+size;
  if(d.id==='values')showValues();d.showModal();
 });
 $$('dialog').forEach(d=>{

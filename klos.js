@@ -57,9 +57,9 @@ window.openKlos3B=({sources,reference,red,targets,kind,mode})=>{
  function update(){
   if(!model||!project)return;
   const offset=los?0:1;
-  const romp=source.journey.findIndex(p=>p.key==='romp'&&source.route.romp?.to?.band==='zuid');
-  const leg=romp>=0?model.one[romp+offset]:null;
-  southNow?.(leg&&time>=leg.t&&time<=leg.end?'B4':'B0');
+  const legIndex=model.one.findIndex(m=>time>=m.t&&time<=m.end)-offset;
+  const key=source.journey[legIndex]?.key;
+  southNow?.(Zuid3B.role(key,source.route[key]?.to?.band));
   const path=p=>[p[0].p,...p.filter(m=>m.end<time).map(m=>m.q),at(p,time)];
   q('.ktrail').innerHTML=line(path(model.one),'#fff9e6',2.4)+(!los&&q('#kshow').checked?line(path(model.two),'#ffbc32',2.6):'');
   const p=at(model.one,time),b=at(model.two,time);

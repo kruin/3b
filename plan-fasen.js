@@ -42,7 +42,10 @@ function open(data,initial,scope){
  sel.value=parts.some(p=>p.key===initial)?initial:parts[0].key;
  const vertical=()=>band==='west'||band==='oost';
  const rValue=p=>({west:(1-p.y/h)*80,oost:p.y/h*80,noord:p.x/w*40,zuid:(1-p.x/w)*40})[band];
+ const role=()=>Zuid3B.role(part.key,band);
+ const scale=n=>Zuid3B.number(n,role());
  function target(value,asR=false){
+  value=scale(value);
   const pt=asR?{band,value}:null;
   if(asR)value=SpoorGeometry.arrivalFromBall(part.from,pt,geo).value;
   if(!Number.isFinite(value)||value<0||value>limit)throw Error('A valt buiten de stiplijn.');
@@ -73,7 +76,7 @@ function open(data,initial,scope){
   if(!d.open)return;
   const {plan,measured}=state,out=measured||plan;
   const dom={board,cue:{style:{}},stips:{checked:true}};
-  const view=paint3B({south:band==="zuid"?"B4":"B0",$:id=>dom[id]||{checked:false},model:()=>({w,h,d:geo.dotOffsetCm,r:data.radiusCm,profile:name}),track:()=>({parts:[],points:{}}),key:()=>data.track,mode:'P',focused:'',mainKeys:[],titles,bands,label:k=>k});
+  const view=paint3B({south:role(),$:id=>dom[id]||{checked:false},model:()=>({w,h,d:geo.dotOffsetCm,r:data.radiusCm,profile:name}),track:()=>({parts:[],points:{}}),key:()=>data.track,mode:'P',focused:'',mainKeys:[],titles,bands,label:k=>k});
   if(!view)return;
   const at=view.at,F=at(part.from),blue='#8bcaff',green='#76f1bd';
   let html='';
@@ -106,14 +109,14 @@ function open(data,initial,scope){
  }
  function render(){
   const {plan,measured}=state,out=measured||plan,v=plan.v||data.route[part.key].from;
-  const start=part.key==='neus'?'S · Start':Number.isFinite(v?.value)&&bands[v.band]?'V · '+bands[v.band]+' '+fmt(v.value):'Vertrek op tafel';
-  const dest=o=>bands[band]+' '+fmt(o.value);
+  const start=part.key==='neus'?'S · Start':Number.isFinite(v?.value)&&bands[v.band]?'V · '+bands[v.band]+' '+fmt(Zuid3B.read(v,part.key,true).value):'Vertrek op tafel';
+  const dest=o=>bands[band]+' '+fmt(scale(o.value));
   const src=measured?(measured.kind==='R'?'R gemeten · A afgeleid':'A gemeten · R afgeleid'):'Berekend · geen meting';
   const lines=[
    [start,'A · '+dest(plan),plan===state.orig?(a.source==='estimate'?'Schatting uit het spoor':'Uitgangspunt van het gekozen spoor'):'Aangepast plan vanaf dezelfde balpositie'],
    ['Simulatie','Naar '+dest(plan),'De bal volgt het gekozen plan.'],
-   [src,'R '+fmt(out.r)+' · A '+dest(out),'Kies A of R en vul je meting in. De andere waarde volgt uit de vertrekpositie.'],
-   ['Plan A '+fmt(plan.value)+' · '+(measured?(measured.kind==='A'?'gemeten':'afgeleid'):'berekend')+' A '+fmt(out.value),measured?'Verschil '+delta(out.value-plan.value)+' stip':'Geen meting om te vergelijken','Blauw gestippeld is het plan. Groen is het '+(measured?'uit je meting afgeleide':'berekende')+' resultaat.'],
+   [src,'R '+fmt(scale(out.r))+' · A '+dest(out),'Kies A of R en vul je meting in. De andere waarde volgt uit de vertrekpositie.'],
+   ['Plan A '+fmt(scale(plan.value))+' · '+(measured?(measured.kind==='A'?'gemeten':'afgeleid'):'berekend')+' A '+fmt(scale(out.value)),measured?'Verschil '+delta(scale(out.value)-scale(plan.value))+' stip':'Geen meting om te vergelijken','Blauw gestippeld is het plan. Groen is het '+(measured?'uit je meting afgeleide':'berekende')+' resultaat.'],
   ][phase];
   q('.phRead').innerHTML='<small>'+lines[0]+'</small><b>'+lines[1]+'</b><p>'+lines[2]+'</p>';
   q('.phSteps').replaceChildren(...active().map(n=>{
@@ -122,7 +125,7 @@ function open(data,initial,scope){
    kind.hidden=phase!==2;
   form.hidden=phase===1||phase===3;
   q('form label span').textContent=(phase===2?'Gemeten '+kind.value:'Plan A')+' · '+bands[band];
-  input.value=phase===2?(measured?.kind===kind.value?fmt(kind.value==='R'?measured.r:measured.value):''):fmt(plan.value);
+  input.value=phase===2?(measured?.kind===kind.value?fmt(scale(kind.value==='R'?measured.r:measured.value)):''):fmt(scale(plan.value));
   input.placeholder='0–'+limit;
   q('form small').textContent='';
   q('#phNote').textContent=form.hidden?'':'Alleen voor deze sessie. De basiswaarden blijven behouden.';
