@@ -9,8 +9,14 @@
 <link rel="icon" href="mark.svg">
 <link rel="stylesheet" href="style.css?v=r214-les2">
 <script defer src="sporen.js"></script>
-<script defer src="board.js"></script><script defer src="kaart-id.js?v=r214"></script><script defer src="app.js?v=r214-kijk"></script>
-<link rel="stylesheet" href="menu.css?v=r214-waaier"><script defer src="menu.js?v=r214"></script></head>
+<script defer src="board.js"></script><script defer src="kaart-id.js?v=r214"></script><script defer src="app.js?v=r214-b0info"></script>
+<link rel="stylesheet" href="menu.css?v=r214-waaier"><script defer src="menu.js?v=r214"></script><style>
+#nulInfo{position:absolute;bottom:0;left:0;z-index:2;background:#102635;color:#b9e6ff;border:1px solid #527891;border-radius:20px;font:bold 13px system-ui;padding:5px 8px;cursor:pointer;min-height:32px}
+#nulInfo:hover,#nulInfo:focus-visible{background:#225273;color:white}
+#nulLes{max-width:min(900px,96vw);max-height:96dvh}
+#nulLes iframe{display:block;width:100%;height:min(78dvh,780px);border:0}
+#nulLes .dialogHead{height:50px;padding:0 12px}
+</style></head>
 <body>
 <svg hidden xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <defs>
@@ -47,6 +53,7 @@
  </div>
  <div class="stage" id="stage">
   <svg id="board" role="img" xmlns="http://www.w3.org/2000/svg" aria-label="Driebandentafel met LKL-spoor"></svg>
+  <button id="nulInfo" data-modal="nulLes" aria-label="Uitleg B0 · Nulband" aria-haspopup="dialog">ⓘ B0</button>
   <span id="cue" aria-hidden="true"></span>
  </div>
  <div class="legend" id="legend">
@@ -84,6 +91,7 @@
   </section>
  </aside>
 </main>
+<dialog id="nulLes" aria-labelledby="nulTitel"><div class="dialogHead"><h2 id="nulTitel">LKL · VIJF</h2><button class="dismiss" autofocus>Terug naar demo</button></div><iframe title="B0 · De nulband"></iframe></dialog>
 <dialog id="guide" aria-labelledby="guideTitle"><div class="dialogHead"><h2 id="guideTitle">Zo lees je het spoor</h2><button class="icon dismiss" aria-label="Sluiten"><svg><use href="#close"/></svg></button></div>
  <div class="dialogBody">
  <h3>LKL · Lang, kort, lang</h3><p>De speelbal gaat vanuit Start (S) eerst naar West, dan naar Noord en Oost. Volg de Neus, Kop, Nek, Romp, het Kruis en de uitloop op het Been. De tafel draait mee met de schermvorm. De bandnamen blijven gelijk.</p>

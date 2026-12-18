@@ -239,7 +239,8 @@ $('compare').onchange=()=>refresh(false);
 $('prefs').onchange=()=>refresh(false);
 $$('[data-modal]').forEach(b=>b.onclick=()=>{
  resumeDialog=playing;playback(false);
- const d=$(b.dataset.modal);if(d.id==='values')showValues();d.showModal();
+ const d=$(b.dataset.modal);if(d.id==='nulLes')d.querySelector('iframe').src='nulband.html?maat='+size;
+ if(d.id==='values')showValues();d.showModal();
 });
 $$('dialog').forEach(d=>{
  d.querySelector('.dismiss').onclick=()=>d.close();
@@ -267,7 +268,7 @@ document.addEventListener('keydown',e=>{
 });
 let startTouch=null;
 $('stage').addEventListener('pointerdown',e=>{
- if(!e.isPrimary||e.button!==0)return;
+ if(!e.isPrimary||e.button!==0||e.target.closest('button'))return;
  startTouch={id:e.pointerId,x:e.clientX,y:e.clientY};$('stage').setPointerCapture(e.pointerId);
 });
 $('stage').addEventListener('pointercancel',()=>startTouch=null);
