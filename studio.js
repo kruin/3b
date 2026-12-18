@@ -37,10 +37,12 @@ function convert(data){
 function paint(node,data,t,options={}){
  const geom=data.geometry,g={w:geom.widthCm,h:geom.heightCm,d:geom.dotOffsetCm,r:data.radiusCm,profile:data.tableLabel,tracks:options.refs||{}};
  const board=q(node,'svg'),cue=q(node,'.sCue'),settings={board,cue,stips:{checked:true},aMarks:{checked:true},names:{checked:true},other:{checked:!!options.refs},halves:{checked:!!options.half}};
- const view=window.paint3B({$:k=>settings[k]||{checked:false},track:()=>t,key:()=>data.track,model:()=>g,mode:options.mode||'P',series:()=>Object.keys(g.tracks),parallel:()=>[],mainKeys:[],titles,bands,label:k=>k,fmt,distance:dist,focused:options.focus||'',isEstimate:(r,k)=>[r.points[k]?.a,r.points[k]?.v].some(p=>p?.source==='estimate'),pointIn:p=>p&&p.x>=-g.d&&p.x<=g.w+g.d&&p.y>=-g.d&&p.y<=g.h+g.d,visiblePart:(r,k)=>r.parts.find(p=>p.key===k)});
+ const view=window.paint3B({south:options.focus==="romp"?"B4":"B0",$:k=>settings[k]||{checked:false},track:()=>t,key:()=>data.track,model:()=>g,mode:options.mode||'P',series:()=>Object.keys(g.tracks),parallel:()=>[],mainKeys:[],titles,bands,label:k=>k,fmt,distance:dist,focused:options.focus||'',isEstimate:(r,k)=>[r.points[k]?.a,r.points[k]?.v].some(p=>p?.source==='estimate'),pointIn:p=>p&&p.x>=-g.d&&p.x<=g.w+g.d&&p.y>=-g.d&&p.y<=g.h+g.d,visiblePart:(r,k)=>r.parts.find(p=>p.key===k)});
  if(!view)return;
  cue.hidden=!view.anim.length;
  return (part,f)=>{
+  const current=options.focus||t.parts[part]?.key;
+  view.showSouth(t.points[current]?.a?.band==='zuid'?'B4':'B0');
   const p=view.anim[part];if(!p)return;
   cue.style.transform='translate3d('+(p.from.x+(p.to.x-p.from.x)*f)+'px,'+(p.from.y+(p.to.y-p.from.y)*f)+'px,0) translate(-50%,-50%)';
  };

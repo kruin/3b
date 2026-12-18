@@ -15,15 +15,15 @@ const styleDefs=`<defs>
  <filter id="ballShadow" x="-60%" y="-60%" width="240%" height="240%"><feGaussianBlur stdDeviation="2"/></filter>
 </defs>`;
 
-window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys,titles,bands,label,fmt,distance,isEstimate,pointIn,visiblePart}){
+window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys,titles,bands,label,fmt,distance,isEstimate,pointIn,visiblePart,south,playerView=false}){
  let anim,pathLength;
 
  const svg=$('board'),width=svg.clientWidth,height=svg.clientHeight;
  if(!width||!height)return;
- const g=model(),t=track(),landscape=width>=height;
+ const g=model(),t=track(),landscape=!south&&!playerView&&width>=height;
  const major=landscape?width:height,minor=landscape?height:width;
  const small=Math.min(major,minor*1.8)<580;
- const fs=Math.max(11,Math.min(15,major*.0185,minor*.037)),outer=small?20:27;
+ const fs=Math.max(south&&height<265?9:11,Math.min(15,major*.0185,minor*.037)),outer=small?20:27;
  const labelSpace=small?17:24;
  const s=Math.min((major-2*(labelSpace+outer))/(g.h+2*g.d),(minor-2*(labelSpace+outer))/(g.w+2*g.d));
  const X=width/2,Y=height/2,W=(landscape?g.h:g.w)*s,H=(landscape?g.w:g.h)*s;
@@ -59,6 +59,27 @@ window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys
  };
  for(const [name,[v,a,max]] of Object.entries(rails)){
   const p=at(v),q=at(a),mx=(p.x+q.x)/2,my=(p.y+q.y)/2,dx=Math.round((mx-X)/(W/2+d)),dy=Math.round((my-Y)/(H/2+d));
+  if(name==='zuid'&&south){
+   const blue='#9cdcff',amber='#ffbf64';
+   const style='stroke="#121c26" stroke-width="3" paint-order="stroke" stroke-linejoin="round"';
+   if($('stips').checked){
+    h+=line(p,q,'#f8eaca',1.25);
+    for(let j=0;j<=40;j+=5){
+     const n={x:p.x+(q.x-p.x)*j/40,y:p.y+(q.y-p.y)*j/40};
+     if(j%10){if($('halves').checked)h+=circle(n,fs*.116,'#f8e3bf');continue}
+     h+=circle(n,fs*.235,'#fff2d8','stroke="#2c1d14" stroke-width=".7"');
+     for(const [role,sign,value,color] of [['B0',-1,40-j,blue],['B4',1,j,amber]]){
+      const offset=sign*(fs*.68+4);
+      h+=textAt({x:n.x+dx*offset,y:n.y+dy*offset},value,fs,color,'data-south="'+role+'" '+style);
+     }
+    }
+   }
+   const pos={x:mx+dx*(outer+labelSpace*.54),y:my+dy*(outer+labelSpace*.54)};
+   for(const [role,caption,color] of [['B0','B0 · ZUID',blue],['B4','B4 · ZUID',amber],['both','B0 / B4 · ZUID','#e5eff9']]){
+    h+=textAt(pos,caption,Math.max(10,Math.min(fs,Math.hypot(p.x-q.x,p.y-q.y)/8)),color,'data-caption="'+role+'" transform="rotate('+(dx?90*dx:0)+' '+pos.x+' '+pos.y+')"');
+   }
+   continue;
+  }
   if($('stips').checked){
    h+=line(p,q,'#dec8ac',1,'opacity=".57"');
    for(let j=0;j<=max;j+=5){
@@ -150,6 +171,14 @@ window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys
  $('cue').style.width=$('cue').style.height=(2*r)+'px';
  svg.innerHTML=h;
  anim=segments.filter(p=>!p.separate);pathLength=anim.reduce((sum,p)=>sum+distance(p.from,p.to),0);
- return {anim,pathLength,at};
+ let current;
+ function showSouth(role){
+  if(!south||role===current)return;
+  current=role;
+  svg.querySelectorAll('[data-south]').forEach(n=>n.style.display=role==='both'||n.dataset.south===role?'':'none');
+  svg.querySelectorAll('[data-caption]').forEach(n=>n.style.display=n.dataset.caption===role?'':'none');
+ }
+ showSouth(south);
+ return {anim,pathLength,at,showSouth};
 }
 })();

@@ -43,6 +43,7 @@ window.openKlos3B=({sources,reference,red,targets,kind,mode})=>{
   const example=new URLSearchParams(location.search).get('b1');
   if(choices.some(s=>s.track===example))track.value=example;
  }
+ let southNow;
  let source,model,side=1,time=0,frame=0,last,project,radius,los=mode==='losbander',phase=0;
  const result=q('.kresult'),title=q('.kresult strong'),desc=q('.kresult div');
  const {run,at}=ThreeBKlos;
@@ -55,6 +56,10 @@ window.openKlos3B=({sources,reference,red,targets,kind,mode})=>{
  }
  function update(){
   if(!model||!project)return;
+  const offset=los?0:1;
+  const romp=source.journey.findIndex(p=>p.key==='romp'&&source.route.romp?.to?.band==='zuid');
+  const leg=romp>=0?model.one[romp+offset]:null;
+  southNow?.(leg&&time>=leg.t&&time<=leg.end?'B4':'B0');
   const path=p=>[p[0].p,...p.filter(m=>m.end<time).map(m=>m.q),at(p,time)];
   q('.ktrail').innerHTML=line(path(model.one),'#fff9e6',2.4)+(!los&&q('#kshow').checked?line(path(model.two),'#ffbc32',2.6):'');
   const p=at(model.one,time),b=at(model.two,time);
@@ -66,9 +71,9 @@ window.openKlos3B=({sources,reference,red,targets,kind,mode})=>{
  function draw(){
   if(!d.open)return;
   const geo=source.geometry,dom={board,cue:{style:{}},stips:{checked:true}};
-  const view=paint3B({$:id=>dom[id]||{checked:false},model:()=>({w:geo.widthCm,h:geo.heightCm,d:geo.dotOffsetCm,r:source.radiusCm,profile:source.tableLabel}),track:()=>({parts:[],points:{}}),key:()=>source.track,mode:'P',focused:'',mainKeys:[],titles:{},bands,label:k=>k});
+  const view=paint3B({south:"B0",$:id=>dom[id]||{checked:false},model:()=>({w:geo.widthCm,h:geo.heightCm,d:geo.dotOffsetCm,r:source.radiusCm,profile:source.tableLabel}),track:()=>({parts:[],points:{}}),key:()=>source.track,mode:'P',focused:'',mainKeys:[],titles:{},bands,label:k=>k});
   if(!view)return;
-  project=view.at;radius=parseFloat(dom.cue.style.width)/2;
+  southNow=view.showSouth;project=view.at;radius=parseFloat(dom.cue.style.width)/2;
   board.setAttribute('aria-label','Klosproef · '+source.track+' · '+q('.kresult strong').textContent);
   if(!model){board.insertAdjacentHTML('beforeend',circle(red,radius,'#ef4646'));return}
 
@@ -109,7 +114,7 @@ window.openKlos3B=({sources,reference,red,targets,kind,mode})=>{
     {klos:'B1 en B2 raken elkaar opnieuw.',doel:'Geen klos vóór dit contact.',rood:'De proef stopt bij dit balcontact.',stil:'Tot stilstand geen klos. B2 kan nog bewegen.',einde:'Tot hier geen klos. Het vervolg is onbekend.'}[event];
   result.dataset.event=n===3?event:'';
   title.textContent=n===3?endTitle+' · '+fmt(model.time)+' s':(n+1)+' / 4 · '+labels[n];
-  desc.textContent=[los?'B1 gaat naar de band. B2 ligt stil.':'Blauw toont het plan. B1 speelt eerst B2 aan.',los?'B1 bereikt de eerste band.':'Eerste contact. Wit en Geel gaan nu uiteen.',los?'Volg B1 na de eerste band.':'Volg B1 en B2 tegelijk.',endText][n];
+  desc.textContent=[los?'Je staat bij de nulband (B0). B1 gaat eerst naar de band.':'Je staat bij de nulband (B0). B1 speelt eerst B2 aan.',los?'B1 bereikt de eerste band.':'Eerste contact. Wit en Geel gaan nu uiteen.',los?'Volg B1 na de eerste band.':'Volg B1 en B2 tegelijk.',endText][n];
   q('#kend').textContent=n===3?'Naar begin':'Volgende';
   q('#ksteps').replaceChildren(...labels.map((text,j)=>{
    const b=document.createElement('button');b.textContent=text;b.disabled=early&&(j===1||j===2);b.setAttribute('aria-pressed',String(j===n));b.onclick=()=>jump(j);return b

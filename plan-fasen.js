@@ -73,7 +73,7 @@ function open(data,initial,scope){
   if(!d.open)return;
   const {plan,measured}=state,out=measured||plan;
   const dom={board,cue:{style:{}},stips:{checked:true}};
-  const view=paint3B({$:id=>dom[id]||{checked:false},model:()=>({w,h,d:geo.dotOffsetCm,r:data.radiusCm,profile:name}),track:()=>({parts:[],points:{}}),key:()=>data.track,mode:'P',focused:'',mainKeys:[],titles,bands,label:k=>k});
+  const view=paint3B({south:band==="zuid"?"B4":"B0",$:id=>dom[id]||{checked:false},model:()=>({w,h,d:geo.dotOffsetCm,r:data.radiusCm,profile:name}),track:()=>({parts:[],points:{}}),key:()=>data.track,mode:'P',focused:'',mainKeys:[],titles,bands,label:k=>k});
   if(!view)return;
   const at=view.at,F=at(part.from),blue='#8bcaff',green='#76f1bd';
   let html='';
