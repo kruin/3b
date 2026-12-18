@@ -3460,7 +3460,7 @@ window.installThreeBLklLesson=adapter=>{
   const targetDock=document.createElement('nav');targetDock.id='correctionTargetDock';targetDock.hidden=true;targetDock.setAttribute('aria-label','Doelspoor kiezen bij Rood');stage.append(targetDock);
   const targetSourceCache=new Map();
   const targetTrackName=track=>String(track).replace(/^HALF/,'HALF ').replace(/-(\d+)/,'−$1');
-  function correctionTargetSources(){const table=adapter.tableTextSettings?.().courseTable||'klein',g=data?.geometry,key=JSON.stringify([activeCourse,table,adapter.tableTextSettings?.().measurementTable,g?.widthCm,g?.heightCm,g?.dotOffsetCm,g?.inset,data?.radiusCm,data?.beenPart?.fraction]);if(!targetSourceCache.has(key)){const names=adapter.courseTrackKeys(true).filter(track=>new RegExp('^(?:HALF)?'+activeCourse+'(?:[+-]\\d+)?$').test(track)),sources=names.map(track=>correctionData(track)).filter(Boolean);targetSourceCache.set(key,sources);}return targetSourceCache.get(key);}
+  function correctionTargetSources(){const table=adapter.tableTextSettings?.().courseTable||'klein',g=data?.geometry,key=JSON.stringify([correctionChoice.pattern,table,adapter.tableTextSettings?.().measurementTable,g?.widthCm,g?.heightCm,g?.dotOffsetCm,g?.inset,data?.radiusCm,data?.beenPart?.fraction]);if(!targetSourceCache.has(key)){const names=adapter.courseTrackKeys(true).filter(track=>new RegExp('^(?:HALF)?'+correctionChoice.pattern+'(?:[+-]\\d+)?$').test(track)),sources=names.map(track=>correctionData(track)).filter(Boolean);targetSourceCache.set(key,sources);}return targetSourceCache.get(key);}
   function correctionTargetOptions(red,r,white=null){
     const sources=correctionTargetSources().filter(source=>correctionGridState().step<10||!source.track.startsWith('HALF')),records=[];
     for(const source of sources)for(const key of ['romp','kruis','been']){const part=source[key+'Part'];if(!part||!source.neusPart)continue;const dx=part.to.x-part.from.x,dy=part.to.y-part.from.y,length=Math.hypot(dx,dy);if(!length)continue;const t=((red.x-part.from.x)*dx+(red.y-part.from.y)*dy)/(length*length),signed=(dx*(red.y-part.from.y)-dy*(red.x-part.from.x))/length;records.push({track:source.track,key,part,source,A:Number(source.route.neus.to.value),t,signed,distance:distanceToPart(red,part),dx,dy});}
@@ -3514,6 +3514,7 @@ window.installThreeBLklLesson=adapter=>{
     data=candidate;if(bibuFocus==='neus'&&chosen)numberedBall(chosen.from,1,'white','lesson-ball');if(bibuFocus==='romp'&&base.rompPart)numberedBall(lerp(base.rompPart.from,base.rompPart.to,.55),3,'#f34d4d','lesson-target');
     d.dataset.chapter='2';d.dataset.correctionBase=example.base;d.dataset.correctionTrack=example.track;d.dataset.correctionTip='bibu';d.dataset.bibuWord=example.word;d.dataset.bibuLine=bibuFocus;delete d.dataset.noseLength;
   }
+  let initialKlos=new URLSearchParams(location.search).get('proef');
   function renderCorrectionLesson(){
     const fixture=correctionCase(),base=correctionData(fixture.base)||adapter.lesson1Data('VIJF'),configured=correctionData(fixture.track),candidate=configured||base;data=candidate;quietStep();field();renderCorrectionPatternNav(fixture.base);bibuLineNav.hidden=true;
     const g=candidate.geometry,r=candidate.radiusCm,zones=correctionNoseZones(candidate),redPlacement=correctionRedPlacement(base),previous=correctionLastPlaces;
@@ -3545,9 +3546,21 @@ window.installThreeBLklLesson=adapter=>{
       $('lklApproach').textContent=result.kind==='correctie'?'Kies het spoor met corr + of het spoor met corr −. De tekens betekenen bijsturen naar een hogere of lagere stipwaarde op West. De grootte kies je in kloktaal.':noCorrection?'Wit ligt op het gemeten vertrek en Rood binnen balbereik. Vanuit deze meetbasis is geen extra richtcorrectie nodig.':result.kind==='onvolledig'?'Geen tweede spoor aan de andere kant van Rood beschikbaar. Er wordt geen correctierichting verzonnen.':'Het doelspoor past bij Rood. Vanaf een andere positie van Wit kan nog een vertrekcorrectie nodig zijn; die is indicatief.';
     }else{$('lklExerciseTitle').textContent='Nog geen bekend doelspoor bij Rood';$('lklExerciseText').textContent='Verplaats Rood of verfijn het raster. Er worden geen ontbrekende lijnen bijgetekend.';$('lklApproach').textContent='Rood bepaalt het doelspoor; Wit blijft onafhankelijk verplaatsbaar.';}
     $('lklLessonProgress').textContent='Rood bepaalt het doelspoor';$('lklCourseSimulationNote').textContent='De contactzone telt de breedte van Wit én Rood. Corr +/− is een indicatieve richtkeuze, geen voorspelde aankomst. Been stopt bij de opgeslagen uitloop.';
-    if(correctionGridState().step<10){const missing=correctionTargetSources().filter(source=>source.track.startsWith('HALF')&&!source.rompPart).map(source=>targetTrackName(source.track));$('lklGeometryNotice').textContent='Halve sporen van '+activeCourse+'. '+(missing.length?'Geen geldige Romp beschikbaar voor '+missing.join(', ')+'.':'');}
+    if(correctionGridState().step<10){const missing=correctionTargetSources().filter(source=>source.track.startsWith('HALF')&&!source.rompPart).map(source=>targetTrackName(source.track));$('lklGeometryNotice').textContent='Halve sporen van '+correctionChoice.pattern+'. '+(missing.length?'Geen geldige Romp beschikbaar voor '+missing.join(', ')+'.':'');}
     if(!configured)$('lklGeometryNotice').textContent+=' Geen opgeslagen Neus voor voorbeeld '+fixture.track+'; Wit is niet naar een verzonnen spoor verplaatst.';
     if(d.dataset.targetUnreachable==='true')$('lklGeometryNotice').textContent+=' Vanaf Wit is de gekozen correctierichting naar West niet beschikbaar.';else if(d.dataset.targetFirstBand!=='west')$('lklGeometryNotice').textContent+=' Deze richting raakt '+(d.dataset.targetFirstBand==='noord'?'Noord':'Zuid')+' vóór West.';
+    const proef=document.createElement('button');
+    proef.type='button';proef.id='openKlos3B';proef.textContent='Klosproef · B1 en B2';
+    const startKlos=mode=>window.openKlos3B({mode,sources:correctionTargetSources().filter(s=>!s.track.startsWith('HALF')||correctionGridState().step<10),reference:chosen&&selected?selected.source:configured,red,targets:result.options,kind:result.kind});
+    proef.onclick=()=>startKlos('');
+    correctionPatternNav.prepend(proef);
+    if(['losbander','via-b2'].includes(initialKlos)){
+      const mode=initialKlos;
+      requestAnimationFrame(()=>{
+       if(!initialKlos||!proef.isConnected||!d.open||lesson!==5)return;
+       initialKlos=null;startKlos(mode);
+      });
+    }
     renderCorrectionGrid(white,red,g,r);
   }
   function renderKarkasLesson(){
