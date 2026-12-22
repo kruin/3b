@@ -30,3 +30,12 @@ De gebruiker heeft expliciet gevraagd de instructeursaanpak voor Kruin en gevord
 ## Verplichte publicatieregel: cache en versies
 
 Voor alle apps (3B inclusief cursus/demo, GraphLite, Drievoet, OpenGraph en toekomstige apps): genereer bij publicatie automatisch een unieke release-ID of inhoudshash voor gewijzigde browserresources, inclusief dynamische imports, CSS, configuratie en data. Zorg dat HTML en eventuele service-worker/update-manifesten revalideren; voorkom gemengde releases. Controleer in de publicatie-regressietest alle lokale resourceverwijzingen en blokkeer publicatie bij ontbrekende of verouderde identificaties. Test een upgrade met een eerder gevulde browsercache zonder Ctrl+F5. Bewaar bestaande gebruikersdata. Een gewone heropening of F5 na deployment moet volstaan. Rapporteer niet als geïmplementeerd voordat de publicatiepipeline en upgrade-test werkelijk zijn gecontroleerd.
+
+## Platformonafhankelijk hervatten
+
+Geldt voor ChatGPT, Codex, Copilot en alle bevoegde uitvoerders. Lees [Kruin START](https://github.com/kruin/projects/blob/main/START.md), [centrale AGENTS](https://github.com/kruin/projects/blob/main/AGENTS.md) en [checkpoint- en hervatcontract](https://github.com/kruin/projects/blob/main/OVERDRACHT.md#checkpoint-en-hervatcontract). Antwoord in het Nederlands met concrete deeplinks. Controleer vóór schrijven repository, branch, head, toegang en actuele taak; één schrijver per taak. Werk de bestaande projectwerkstand bij betekenisvolle checkpoints bij, commit/push op dezelfde branch en verifieer de nieuwe head. Bij conflict of ontbrekende toegang: niet overschrijven, meld het. Geen extra hosting, kosten, gegevens- of productiemutatie zonder bevoegde opdracht. Houd test, beoordeling, goedkeuring en publicatie gescheiden.
+
+## 3B (publieke code)
+Lees AGENTS.md, START-HIER.md, PROJECTAFSPRAKEN.md, HANDLEIDING-GEBRUIKER.md, WIJZIGINGEN-v208.md en doc/instructeursplan.html. Gebruik SPOOR; LKL is de gewone naam, Regulier LKL alleen tegenover Contra-LKL. Scheid Klein/Groot, officiële waarden, berekende en gebruikerswaarden. Geen metingen verzinnen of privédata inbouwen. Werk aan openbare code alleen volgens geautoriseerde projectopdracht, test- en publicatieprocedure; privaat beheer en actuele werkstand afzonderlijk raadplegen. H1: lees het actuele issue en toets parallelcorrectie zonder waarden te wijzigen.
+
+Gebruik de toepasselijke bestaande geautoriseerde werkstand; openbare status blijft geschoond. Een documentatiecheck is geen productieacceptatie.
