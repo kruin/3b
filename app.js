@@ -43,7 +43,7 @@ function showPhase(t){
  const start=k==='neus'?'S · Benedenacquit':'V · '+(point.v?bands[point.v.band]+' '+fmt(point.v.value):'—');
  $('lesTitel').textContent=titles[k];
  $('kijk').textContent={
- neus:'De Neus loopt vanaf het benedenacquit naar de lange band op West.',
+ neus:'Het benedenacquit (0) is altijd vlakbij. Van hier loopt de Neus naar de lange band op West.',
  kop:'Na de eerste band loopt de Kop naar de korte band op Noord.',
  nek:'De Nek gaat naar de lange band op Oost. Daarmee is het patroon lang–kort–lang (LKL) zichtbaar.',
  romp:'De Romp loopt van Oost naar Zuid. De aankomst (A) ligt op de stiplijn.',
@@ -82,7 +82,7 @@ function refresh(reset=true){
  if(phased){$('source').textContent='VIJF · '+model().profile+' · 3B '+DATA.version;return showPhase(t)}
  $('offsets').setAttribute('aria-label','Stand');
  const P=mode==='P';
- $('description').textContent=P?'Het vertrekpunt verschuift. De richting van de Neus blijft gelijk.':'Het vertrekpunt blijft gelijk. De Neus draait om het benedenacquit.';
+ $('description').textContent=P?'Het vertrekpunt verschuift, maar het benedenacquit (0) blijft je vaste referentie. De richting van de Neus blijft gelijk.':'Het benedenacquit (0) is altijd vlakbij. De Neus draait om dit vaste vertrekpunt.';
  $('baseLabel').textContent=P?'Basisspoor':'Waaierstand';
  $('base').setAttribute('aria-label',$('baseLabel').textContent);
  const opt=k=>'<option value="'+k+'">'+label(k)+'</option>';
@@ -165,8 +165,8 @@ function showValues(){
 // Coordinates are stored in centimetres in the canonical 3B orientation.
 function draw(){
  const t=track(),part=t.parts[phase];
- const view=window.paint3B({south:'B0',$:id=>phased&&['other','compare'].includes(id)?{checked:false}:$(id),model,track:phased?()=>({...t,parts:t.parts.slice(0,phase+1)}):track,key,mode,focused:phased?part.key:focused,parallel,series,mainKeys,titles,bands,label,fmt,distance,isEstimate,pointIn,visiblePart});
- if(view){showSouth=view.showSouth;({anim,pathLength}=view);if(phased){anim=anim.slice(-1);pathLength=distance(anim[0].from,anim[0].to);$('board').setAttribute('aria-label','VIJF · '+titles[part.key]+' · '+size)}section='';placeBall()}
+ const view=window.paint3B({south:'B0',showBenedenacquit:true,$:id=>phased&&['other','compare'].includes(id)?{checked:false}:$(id),model,track:phased?()=>({...t,parts:t.parts.slice(0,phase+1)}):track,key,mode,focused:phased?part.key:focused,parallel,series,mainKeys,titles,bands,label,fmt,distance,isEstimate,pointIn,visiblePart});
+ if(view){showSouth=view.showSouth;({anim,pathLength}=view);if(phased){anim=anim.slice(-1);pathLength=distance(anim[0].from,anim[0].to);$('board').setAttribute('aria-label','VIJF · '+titles[part.key]+' · '+size+' · Benedenacquit 0, altijd vlakbij')}section='';placeBall()}
 }
 function placeBall(){
  if(!anim.length)return;
