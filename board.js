@@ -33,7 +33,7 @@ window.Zuid3B={
   return {...t,points};
  }
 };
-window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys,titles,bands,label,fmt,distance,isEstimate,pointIn,visiblePart,south,playerView=false}){
+window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys,titles,bands,label,fmt,distance,isEstimate,pointIn,visiblePart,south,playerView=false,showBenedenacquit=false}){
  let anim,pathLength;
 
  const svg=$('board'),width=svg.clientWidth,height=svg.clientHeight;
@@ -48,7 +48,7 @@ window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys
  const origin={x:X-W/2,y:Y-H/2},x=origin.x,y=origin.y,r=g.r*s;
  const at=p=>landscape?{x:x+(g.h-p.y)*s,y:y+p.x*s}:{x:x+p.x*s,y:y+p.y*s};
  svg.setAttribute('viewBox','0 0 '+width+' '+height);
- svg.setAttribute('aria-label',g.profile+' · '+label(key())+' · '+(mode==='P'?'Parallel':'Waaier')+' · '+t.parts.map(p=>titles[p.key]).join(', '));
+ svg.setAttribute('aria-label',g.profile+' · '+label(key())+' · '+(mode==='P'?'Parallel':'Waaier')+' · '+t.parts.map(p=>titles[p.key]).join(', ')+(showBenedenacquit?' · Benedenacquit 0, altijd vlakbij':''));
  const d=g.d*s,b=d+outer,cr=Math.min(b*.42,17);
  const box=(gap,rad,paint,extra='')=>rect(x-gap,y-gap,W+gap*2,H+gap*2,rad,paint,extra);
  let h=styleDefs;
@@ -158,6 +158,16 @@ window.paint3B=function({$,model,track,key,mode,focused,parallel,series,mainKeys
   h+='<g opacity="'+(focused&&focused!==k?.37:1)+'"><title>'+titles[k]+' A · '+fmt(t.points[k].a.value)+'</title>'+circle(A,small?4.6:6,'#103e3e','stroke="'+aqua+'" stroke-width="2.3"')+circle(A,1.55,'#bcfff1')+'</g>';
  }
  if(focused&&!visiblePart(t,focused)&&pointIn(t.points[focused].a?.xy,g))h+=circle(at(t.points[focused].a.xy),6,'#103e3e','stroke="'+aqua+'" stroke-width="2.3"');
+ if(showBenedenacquit){
+  // Vast lakenpunt (0), onafhankelijk van het actieve vertrek en de speelbal.
+  const pos=at({x:g.w/2,y:g.h*.75}),ring=Math.max(r+4,9);
+  const font=Math.max(11,Math.min(14,fs)),caption={x:pos.x,y:pos.y+ring+font*.9+3};
+  h+='<g data-benedenacquit="0" pointer-events="none"><title>Benedenacquit 0 · altijd vlakbij</title>'+
+   circle(pos,ring,'none','stroke="#123840" stroke-width="5"')+
+   circle(pos,ring,'none','stroke="#a8e6ff" stroke-width="2.5"')+
+   textAt(caption,'Benedenacquit · 0',font,'#e1f7ff','stroke="#103e40" stroke-width="4" paint-order="stroke" stroke-linejoin="round"')+'</g>';
+  obstacles.push([pos.x,pos.y,ring+3,ring+3],[caption.x,caption.y,9*font,font]);
+ }
  if($('names').checked){
   const font=Math.min(16,Math.max(12,fs*1.07));
   for(const p of segments){
