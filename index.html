@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="nl"><head><script>
-(()=>{const p=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));if(window.self===window.top&&[...p.keys()].every(k=>k==='v')&&(!location.hash||/^#owner=(user|kruin)$/.test(location.hash)))location.replace('3b-demo.html'+location.search+location.hash);})();
+(()=>{const p=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));if(window.self===window.top&&[...p.keys()].every(k=>k==='v')&&(!location.hash||/^#owner=(user|kruin)$/.test(location.hash)))location.replace('omgeving.html?deel=demo'+(p.has('v')?'&v='+encodeURIComponent(p.get('v')):'')+location.hash);})();
 </script><script src="gebruik-loader-99d29a96bf37.js?v=99d29a96bf37" data-project="3b" data-usage-loader></script><style id="solid-drawings">svg :is(line,path,polyline,polygon,ellipse,circle,rect){stroke-dasharray:none!important}</style><style id="course-entry-style">
 #courseEntryStatus{display:none}
 html[data-course-entering] #courseEntryStatus{position:fixed;inset:0;z-index:2500;display:grid;place-items:center;margin:0;background:#faf8ef;color:#173b30;font:16px system-ui}
