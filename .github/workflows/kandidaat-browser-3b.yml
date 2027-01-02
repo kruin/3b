@@ -1,0 +1,23 @@
+name: Kandidaat browsercontrole 3B
+on:
+  push:
+    branches: [werk/u-tafelversies-20270102]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: 3b-u-tafelversies-browser
+  cancel-in-progress: true
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+      - run: node navigatie-demo-cursus-meten-controle.cjs
+      - run: node navigatie-browser-controle.cjs
