@@ -43,6 +43,13 @@ const server=http.createServer((req,res)=>{
    await page.waitForFunction(()=>document.querySelector('#work')?.getAttribute('src')?.includes('entry=table&studio=1'));
    await page.frameLocator('#work').locator('#svgMount').waitFor({state:'attached'});
    assert.equal(await page.getByRole('link',{name:'Meten',exact:true}).getAttribute('aria-current'),'page');
+   const desk=page.frameLocator('#work').locator('.sDesk[open]');
+   await desk.waitFor({state:'visible'});
+   assert.equal(await desk.evaluate(e=>getComputedStyle(e).backgroundColor),'rgb(250, 248, 239)');
+   await desk.locator('.sEdit').waitFor({state:'visible'});
+   await desk.locator('.sAccount').waitFor({state:'visible'});
+   await desk.locator('.sAccount').click();
+   await page.frameLocator('#work').locator('#personalAccount[open]').waitFor({state:'visible'});
    await page.getByRole('link',{name:'Demo',exact:true}).click();
    await page.frameLocator('#work').locator('#guidedDemo').waitFor({state:'visible'});
    await page.reload();
