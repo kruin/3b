@@ -2,7 +2,7 @@
 const fs=require('fs'),path=require('path'),http=require('http'),assert=require('assert/strict'),{chromium}=require('playwright');
 const project='https://kxeifjlsvzhseddfhucd.supabase.co';
 const server=http.createServer((req,res)=>{const file=path.join(__dirname,new URL(req.url,'http://local').pathname.replace(/\/$/,'/index.html'));fs.readFile(file,(error,body)=>{if(error)return res.writeHead(404).end();res.setHeader('Content-Type',file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':file.endsWith('.html')?'text/html':'application/octet-stream');res.end(body);});});
-(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=process.env.LIVE_URL||'http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});
+(async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=process.env.LIVE_URL||'http://127.0.0.1:'+server.address().port+'/',browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||chromium.executablePath(),args:['--no-sandbox']});
 try{for(const width of [390,1280]){
  const query=process.env.COURSE_NAMESPACE==='1'?'uCourse=1&':'';
  const context=await browser.newContext({viewport:{width,height:844},isMobile:width===390,hasTouch:width===390}),page=await context.newPage(),errors=[];page.setDefaultTimeout(12000);page.on('pageerror',e=>errors.push(e.message));
@@ -22,7 +22,7 @@ try{for(const width of [390,1280]){
   assert(await page.locator('#courseExplanation .card-swipe-hint').isVisible());
   const swipe=async(dx,dy)=>page.locator('#courseExplanationBody .course-approach-goal').evaluate((el,{dx,dy})=>{const b=el.getBoundingClientRect(),x=Math.min(innerWidth-50,b.left+180),y=b.top+12;el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,touches:[new Touch({identifier:1,target:el,clientX:x,clientY:y})]}));el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,touches:[],changedTouches:[new Touch({identifier:1,target:el,clientX:x+dx,clientY:y+dy})]}));},{dx,dy});
   await swipe(-10,90);assert(await page.locator('#courseExplanation').isVisible(),'vertical scrolling does not advance');
-  await page.screenshot({path:'/workspace/cursus-uitleg-390.png'});
+  await page.screenshot({path:require('node:path').join(require('node:os').tmpdir(),'cursus-uitleg-390.png')});
   const cdp=await context.newCDPSession(page),box=await page.locator('#courseExplanationBody .course-approach-goal').boundingBox();
   const x=box.x+Math.min(190,box.width-20),y=box.y+12;
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
@@ -30,7 +30,7 @@ try{for(const width of [390,1280]){
   await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x-100,y:y+4}]});
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await cdp.detach();
- }else{await page.screenshot({path:'/workspace/cursus-uitleg-1280.png'});await page.locator('#courseExplanationNext').focus();await page.keyboard.press('Enter');}
+ }else{await page.screenshot({path:require('node:path').join(require('node:os').tmpdir(),'cursus-uitleg-1280.png')});await page.locator('#courseExplanationNext').focus();await page.keyboard.press('Enter');}
  await page.waitForSelector('#lklLesson1[open]');assert.equal(await page.locator('#courseExplanation[open]').count(),0);
  const tableBefore=await page.evaluate(()=>localStorage.getItem('3b-canonical-west-v2'));
  const position=await page.evaluate(()=>window.ThreeBCoursePosition.get());
