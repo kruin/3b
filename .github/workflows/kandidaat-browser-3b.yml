@@ -21,3 +21,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node navigatie-demo-cursus-meten-controle.cjs
       - run: node navigatie-browser-controle.cjs
+      - run: node tafelversies-browser-controle.cjs
