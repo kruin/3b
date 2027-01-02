@@ -2,7 +2,7 @@
 'use strict';
 const params=new URLSearchParams(location.search);
 if(params.has('demo')||params.has('online'))return;
-const css=document.createElement('link');css.rel='stylesheet';css.href='studio.css';document.head.append(css);
+const css=document.createElement('link');css.rel='stylesheet';css.href='studio.css?v=aca403cb77dd';document.head.append(css);
 const el=(tag,cls,html='')=>{const e=document.createElement(tag);e.className=cls;e.innerHTML=html;return e};
 const titles={neus:'Neus',kop:'Kop',nek:'Nek',romp:'Romp',kruis:'Kruis',been:'Been'};
 const bands={west:'West',noord:'Noord',oost:'Oost',zuid:'Zuid'};
@@ -105,8 +105,8 @@ function mount(){
  <section class="sRight"><div class="sPair"><button data-series="P">Parallel (P)</button><button data-series="W">Waaier (W)</button></div>
  <div class="sTop"><label for="sBase">Basisspoor</label><select id="sBase"></select></div><div class="sSteps"></div>
  <div class="sTop"><h2>Mijn metingen</h2><b class="sCount"></b></div>
- <button class="openPhases">Plan en resultaat</button><div class="sMeasure"></div><p class="sHint"></p>
- <button class="sEdit">Mijn spoor bewerken</button><button class="sNative">Volledige werktafel</button></section>`);
+ <button class="sEdit">Mijn spoor bewerken</button><div class="sMeasure"></div><p class="sHint"></p><button class="sAccount">Mijn tafels · bewaren en versies</button>
+ <details class="sSecondary"><summary>Meer</summary><button class="openPhases">Plan en resultaat</button><button class="sNative">Volledige werktafel</button></details></section>`);
  document.body.append(root);root.setAttribute('aria-label','Eigen tafel · LKL');
  const back=el('button','sBack','Sporenoverzicht');document.body.append(back);
  const get=s=>q(root,s),board=get('.sBoard'),slider=get('input[type=range]'),play=get('.sPlay'),cycle=get('.sCycle'),baseSelect=get('#sBase');
@@ -177,7 +177,7 @@ function mount(){
   if(document.querySelector('dialog[open]'))return;
   sel=adapter.courseSelection();size=sel.table;track=adapter.editorTracks().includes(sel.track)?sel.track:'VIJF';mode='P';cache.clear();ownView=true;
   if(destination&&adapter.editorTracks().includes(destination.track)&&(destination.mode==='P'||keys.includes(destination.track))){size=destination.size;mode=destination.mode;track=destination.track;base=family(track);ownView=false}destination=null;
-  root.showModal();refresh();openRequested(get('.openPhases'));
+  root.showModal();refresh();if(directPhases)get('.sSecondary').open=true;openRequested(get('.openPhases'));
  }
  function exit(edit){
   stop();root.close();adapter.selectEditorTable(size);adapter.selectEditorTrack(track);
@@ -193,7 +193,7 @@ function mount(){
  get('.sNext').onclick=()=>step(1);get('.sPrev').onclick=()=>step(-1);
  get('.sHalf').onchange=draw;play.onclick=run;
  slider.oninput=()=>{fraction=+slider.value/1000;delay=0;stop();update()};
- get('.sEdit').onclick=()=>exit(true);get('.sNative').onclick=()=>exit(false);
+ get('.sEdit').onclick=()=>exit(true);get('.sNative').onclick=()=>exit(false);const account=get('.sAccount');account.hidden=adapter.inputOwner()==='kruin'||!window.openThreeBPersonalAccount;account.onclick=()=>{exit(false);window.openThreeBPersonalAccount?.()};
  root.oncancel=e=>{e.preventDefault();exit(false)};
  back.onclick=show;
  root.onkeydown=e=>{if(e.target.matches('input,select'))return;if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}};
