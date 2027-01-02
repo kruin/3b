@@ -23,7 +23,16 @@ const server=http.createServer((req,res)=>{
    await frame.locator('#guidedDemo').waitFor({state:'visible'});
    assert.equal(await frame.locator('#demoHeading').textContent(),'0 · het benedenacquit');
    for(const label of ['Demo','Cursus','Meten'])assert.ok(await page.getByRole('link',{name:label,exact:true}).isVisible(),label);
-   await frame.locator('#demoNext').click();
+   if(width===390){
+    const box=await frame.locator('#demoFigure').boundingBox();
+    assert.ok(box&&box.width>120,'Swipe zone is visible');
+    const cdp=await context.newCDPSession(page),x=Math.min(width-35,box.x+box.width*.8),y=Math.round(box.y+box.height*.5);
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y,id:1}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:Math.max(30,x-100),y,id:1}]});
+    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await cdp.detach();
+   }else await frame.locator('#demoNext').click();
+   await frame.locator('#demoHeading').filter({hasText:'Waaier'}).waitFor({state:'visible'});
    assert.match(await frame.locator('#demoHeading').textContent(),/Waaier/);
    await frame.locator('#demoExit').click();
    await page.waitForURL('**/omgeving.html?deel=cursus&van=demo#owner=user');
