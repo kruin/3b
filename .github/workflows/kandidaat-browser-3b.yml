@@ -1,24 +1,53 @@
-name: Kandidaat browsercontrole 3B
+name: 3B kandidaatcontrole
 on:
   push:
     branches: [werk/u-tafelversies-20270102]
+    paths: ['**/*.js', '**/*.cjs', '**/*.html', '**/*.css', 'package*.json', '.github/workflows/kandidaat-browser-3b.yml']
   workflow_dispatch:
+    inputs:
+      profiel:
+        description: 'Gerichte controle, of brede diagnose indien nodig'
+        required: true
+        default: gericht
+        type: choice
+        options: [gericht, breed]
 permissions:
   contents: read
 concurrency:
   group: 3b-u-tafelversies-browser
   cancel-in-progress: true
 jobs:
-  browser:
+  controle:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm ci --ignore-scripts
+      - name: Snelle model- en JSON-controle
+        run: |
+          node modelcontext-controle-v208.cjs
+          node geometriecontrole-v208.js
+          node parallel-kopcontrole-v208.js
+          node tafelbestandcontrole-v208.js
+          node navigatie-demo-cursus-meten-controle.cjs
       - run: npx playwright install --with-deps chromium
-      - run: node navigatie-demo-cursus-meten-controle.cjs
       - run: node navigatie-browser-controle.cjs
       - run: node tafelversies-browser-controle.cjs
+      - name: Brede openbare diagnose (alleen bewust gekozen)
+        if: github.event_name == 'workflow_dispatch' && inputs.profiel == 'breed'
+        shell: bash
+        run: |
+          export CHROMIUM_PATH="$(node -p "require('playwright').chromium.executablePath()")"
+          if [ ! -e /usr/bin/chromium ]; then sudo ln -s "$CHROMIUM_PATH" /usr/bin/chromium; fi
+          THREEB_TEST_TIMEOUT_MS=45000 THREEB_TEST_REPORT="$RUNNER_TEMP/3b-regressie.json" node controleer-alles-v208.js --diagnose
+      - uses: actions/upload-artifact@v4
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.profiel == 'breed'
+        with:
+          name: 3b-public-regression-report
+          path: ${{ runner.temp }}/3b-regressie.json
+          retention-days: 3
