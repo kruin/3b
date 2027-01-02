@@ -11,6 +11,8 @@
         !/^sb_publishable_[A-Za-z0-9_-]+$/.test(settings.publishableKey || '')) {
       throw Error('De publieke accountkoppeling is niet geldig.');
     }
+    const testScope=settings.testScope===true;
+    const tables=testScope?'waaier_test_tables':'waaier_tables', versions=testScope?'waaier_test_table_versions':'waaier_table_versions', saveRpc=testScope?'save_waaier_test_table':'save_waaier_table';
     const base=url.origin,suffix=base+':'+location.pathname.replace(/index\.html$/,''),key='3b-account-session-v2:'+suffix,
       oldKey='3b-account-session-v1:'+suffix,oldAlias='3b-account-session-v1:'+base+':'+location.pathname,marker='3b-account-storage-v2:'+suffix;
     const stores=fixedStorage?{tab:fixedStorage,device:fixedStorage}:(window.THREEB_ACCOUNT_STORAGE||{tab:sessionStorage,device:localStorage});
@@ -120,7 +122,7 @@
       catch (error) { if (error.status === 401) ready=false;throw error; }
     }
     return {
-      async sendCode(email) { await request('/auth/v1/otp', {method:'POST',body:{email,create_user:true}}); },
+      async sendCode(email) { await request('/auth/v1/otp', {method:'POST',body:{email,create_user:!testScope}}); },
       async verifyCode(email,token,options={}){remember(await request('/auth/v1/verify',
         {method:'POST',body:{email,token,type:'email'}}),options.remember===false?'tab':'device');return {...session.user};},
       isPersistent:()=>!fixedStorage&&mode==='device'&&!!session,
@@ -137,21 +139,21 @@
       proposalRead:id=>db('rpc/read_waaier_proposal',{method:'POST',body:{p_id:id}}),
       proposalSubmit:p=>db('rpc/submit_waaier_proposal',{method:'POST',body:p}),
       proposalReview:p=>db('rpc/review_waaier_proposal',{method:'POST',body:p}),
-      list: () => db('waaier_tables?select=id,name,revision,updated_at&order=updated_at.desc'),
+      list: () => db(tables+'?select=id,name,revision,updated_at&order=updated_at.desc'),
       async read(id) {
-        const rows = await db('waaier_tables?select=*&id=eq.' + encodeURIComponent(id));
+        const rows = await db(tables+'?select=*&id=eq.' + encodeURIComponent(id));
         if (rows?.length !== 1) throw Error('Deze tafel is niet beschikbaar voor jouw account.');
         return rows[0];
       },
-      history: id => db('waaier_table_versions?select=revision,name,saved_at&table_id=eq.' + encodeURIComponent(id) + '&order=revision.desc'),
+      history: (id,offset=0) => db(versions+'?select=revision,name,saved_at&table_id=eq.'+encodeURIComponent(id)+'&order=revision.desc&limit=25&offset='+encodeURIComponent(offset)),
       async version(id, revision) {
-        const rows = await db('waaier_table_versions?select=*&table_id=eq.' + encodeURIComponent(id) + '&revision=eq.' + encodeURIComponent(revision));
+        const rows = await db(versions+'?select=*&table_id=eq.' + encodeURIComponent(id) + '&revision=eq.' + encodeURIComponent(revision));
         if (rows?.length !== 1) throw Error('Deze reservekopie is niet beschikbaar.');
         return rows[0];
       },
       async save(id, revision, payload) {
         if (bytes(payload) > MAX_BYTES) throw Error('Tafelbestand is groter dan 5 MB. Download het als JSON.');
-        return db('rpc/save_waaier_table', {method:'POST',body:{p_id:id,p_expected_revision:revision,p_payload:payload}});
+        return db('rpc/'+saveRpc, {method:'POST',body:{p_id:id,p_expected_revision:revision,p_payload:payload}});
       }
     };
   }
@@ -159,7 +161,7 @@
     if (window.THREEB_DESKTOP_MOBILE_PREVIEW || window.THREEB_DEMO) return;
     const owner = new URLSearchParams(location.hash.slice(1)).get('owner') === 'kruin';
     // Test belongs to Kruin. Public personal accounts are offered only on production.
-    if (owner || window.THREEB_TEST_ENVIRONMENT || !config().enabled) return;
+    if (owner || Boolean(window.THREEB_TEST_ENVIRONMENT)!==(config().testScope===true) || !config().enabled) return;
     const host = document.querySelector('.table-file-tools');if (!host) return;
     let client;
     try { client = createClient(config()); } catch (_) { return; }
@@ -179,8 +181,8 @@
       '<div data-signed-in hidden><p data-identity></p><section data-space-entry hidden><a data-space-link>Mijn persoonlijke ingang openen</a><button type="button" data-space-qr>QR · mijn ingang</button><p data-space-description></p></section><div data-remember-choice hidden><p>Je aanmelding geldt nu alleen voor dit tabblad.</p><button type="button" data-migrate-remember>Blijf aangemeld op dit apparaat</button><button type="button" data-keep-tab>Alleen dit tabblad</button></div><div data-home>' +
       '<button type="button" data-last><span>Verder met laatste tafel</span><strong data-last-name>Nog geen online tafel</strong></button>' +
       '<div class="account-choices"><button type="button" data-refresh>Tafel kiezen</button><button type="button" data-create>Nieuwe tafel</button></div>' +
-      '<div data-tables hidden></div><section data-current><h3>Nu op tafel</h3><p data-binding></p>' +
-      '<button type="button" data-resume-work>Verder met mijn spoor</button><label>Tafelnaam<input data-table-name maxlength="120" required></label><button type="button" data-save>Bewaar online</button></section></div>' +
+      '<div data-tables hidden></div><section data-versions hidden></section><section data-current><h3>Nu op tafel</h3><p data-binding></p>' +
+      '<button type="button" data-resume-work>Verder met mijn spoor</button><label>Tafelnaam<input data-table-name maxlength="120" required></label><button type="button" data-save>Bewaar online · nieuwe versie</button></section></div>' +
       '<form data-create-form hidden><h3>Nieuwe tafel</h3><label>Naam<input data-new-name maxlength="120" required></label>' +
       '<label>Begin met<select data-new-source><option value="kruin">Kruins tafel</option><option value="browser">Huidige tafel · browserkopie</option></select></label>' +
       '<label data-new-size-label>Grootte<select data-new-size><option value="klein">Klein</option><option value="groot">Groot</option></select></label>' +
@@ -243,7 +245,7 @@
       $('[data-login]').hidden=!!user;$('[data-signed-in]').hidden=!user;
       $('[data-identity]').textContent=user?'Aangemeld: '+user.email:'';
       $('[data-online-location]').textContent=user?'Online bij De Waaier · privé onder '+user.email+'. Hier staan je online bewaarde tafelbestanden (JSON).':'Online bij De Waaier · privé bij je account. Meld je aan om je online tafels te openen.';
-      userId=user?.id||null;ownedRows=[];$('[data-tables]').replaceChildren();$('[data-tables]').hidden=true;
+      userId=user?.id||null;ownedRows=[];$('[data-tables]').replaceChildren();$('[data-tables]').hidden=true;$('[data-versions]').replaceChildren();$('[data-versions]').hidden=true;
       $('[data-home]').hidden=false;$('[data-create-form]').hidden=true;$('[data-more]').open=false;
       if(!user)binding=null;
       else{
@@ -255,7 +257,7 @@
       }
       $('[data-persist]').hidden=!user||client.isPersistent();$('[data-remember-choice]').hidden=!user||!client.needsRememberChoice();showBinding();showLast();return true;
     }
-    function renderSaveState(){const el=$('[data-save-state]');if(!el)return;el.textContent=savedHere&&binding?'Online bewaard · '+binding.name+'. Bewaar opnieuw na wijzigingen.':navigator.onLine===false?'Offline. Bewaar nieuwe metingen als JSON. Online bewaren kan weer met verbinding; wijzigingen worden niet automatisch verzonden.':window.ThreeBStoragePressure?.active?'Browseropslag vol. Bewaar je tafel online of download JSON vóór je dit tabblad sluit.':'Je werkt op dit apparaat. Kies Bewaar online voor een eigen online kopie; opnieuw na wijzigingen.';}
+    function renderSaveState(){const el=$('[data-save-state]');if(!el)return;el.textContent=savedHere&&binding?'Online bewaard · '+binding.name+' · versie '+binding.revision+'. Bewaar opnieuw na wijzigingen.':navigator.onLine===false?'Offline. Bewaar nieuwe metingen als JSON. Online bewaren kan weer met verbinding; wijzigingen worden niet automatisch verzonden.':window.ThreeBStoragePressure?.active?'Browseropslag vol. Bewaar je tafel online of download JSON vóór je dit tabblad sluit.':'Je werkt op dit apparaat. Kies Bewaar online voor een eigen online kopie; opnieuw na wijzigingen.';}
     function showBinding(){
       renderSaveState();
       $('[data-binding]').textContent=binding?binding.name:
@@ -294,7 +296,7 @@
       const result = await client.save(target?.id || null,target?.revision || 0,payload);
       bind({id:result.id,revision:result.revision,name:result.name});
       window.ThreeBWorkingCopy?.markOnline(payload.state?.fileVersionData?.signature);savedHere=true;renderSaveState();
-      const savedMessage='Online bewaard · '+result.name+'.';
+      const savedMessage='Online bewaard · '+result.name+' · versie '+result.revision+'.';
       status(savedMessage);try{await list();}catch(_){status(savedMessage+' De lijst kon nog niet worden vernieuwd.');}
     }
     async function openTable(row){
@@ -304,16 +306,62 @@
       });
     }
     async function list(){
-      ownedRows=await client.list();const target=$('[data-tables]');target.replaceChildren();showLast();
+      ownedRows=await client.list();$('[data-versions]').hidden=true;$('[data-versions]').replaceChildren();const target=$('[data-tables]');target.replaceChildren();showLast();
       if(!ownedRows.length)target.textContent='Nog geen online tafels. Kies Nieuwe tafel of bewaar de huidige.';
       for(const row of ownedRows){
         const section=document.createElement('section'),text=document.createElement('p');
         section.dataset.tableId=row.id;
-        text.textContent=row.name+' · '+new Date(row.updated_at).toLocaleString('nl-NL',{timeZone:'Europe/Amsterdam'})+' (NL)';section.append(text);
+        text.textContent=row.name+' · versie '+row.revision+' · '+new Date(row.updated_at).toLocaleString('nl-NL',{timeZone:'Europe/Amsterdam'})+' (NL)';section.append(text);
         const button=(label,action)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>run(action);section.append(b);};
         button('Open deze tafel',()=>openTable(row));
+        button('Versies',()=>showVersions(row));
         target.append(section);
       }
+    }
+    // Historical snapshots are immutable. Restore opens an older snapshot as a browser
+    // draft linked to the latest revision; an explicit save always appends a revision.
+    function countChanges(a,b){
+      if(a===b)return 0;
+      if(a&&b&&typeof a==='object'&&typeof b==='object'&&Array.isArray(a)===Array.isArray(b)){
+        return [...new Set([...Object.keys(a),...Object.keys(b)])].reduce((n,k)=>n+countChanges(a[k],b[k]),0);
+      }
+      return 1;
+    }
+    async function compareVersion(row,v,box){
+      const current=await client.read(row.id), prior=await client.version(row.id,v.revision);
+      const [a,b]=await Promise.all([decode(prior.payload),decode(current.payload)]);
+      const topics=['data','variantData','departurePositions','strokeLengthsCm','bandOverrides','klkRecords','measurementTableSelection'];
+      const changes=topics.reduce((n,key)=>n+countChanges(a.state[key],b.state[key]),0);
+      const check=window.ThreeBVersionSafety.assess(a,b);
+      box.textContent='Versie '+v.revision+' ↔ '+current.revision+': '+changes+' afwijkende meet-/configuratievelden. '+(a.basis.id===b.basis.id?'Dezelfde meetbasis.':'Andere meetbasis.')+(check.warnings.length?' '+check.warnings.join(' '):'');
+    }
+    async function restoreVersion(row,v){
+      unchanged();
+      const latest=await client.read(row.id), prior=await client.version(row.id,v.revision);
+      if(prior.table_id!==row.id||Number(prior.revision)!==Number(v.revision))throw Error('Versie niet beschikbaar.');
+      const payload=await decode(prior.payload);
+      const check=window.ThreeBVersionSafety.assess(payload,adapter.payload());
+      if(!confirm(['Open versie '+v.revision+' van '+row.name+' als werkkopie?', 'De huidige browsertafel krijgt eerst een reservekopie. Online versie '+latest.revision+' blijft behouden. Bewaar online maakt een nieuwe versie.',...check.warnings,'Doorgaan?'].join('\n')))return;
+      unchanged();
+      await adapter.restore(payload,'online versie '+v.revision+' van '+row.name,()=>bind({id:latest.id,revision:latest.revision,name:latest.name},true),{confirmed:true});
+    }
+    async function showVersions(row,offset=0){
+      const current=await client.read(row.id), rows=await client.history(row.id,offset), target=$('[data-versions]');
+      target.replaceChildren();target.hidden=false;
+      const h=document.createElement('h3');h.textContent='Versies · '+current.name;target.append(h);
+      const note=document.createElement('p');note.textContent='Oudere versies blijven online behouden. Open een versie als werkkopie; Bewaar online voegt een nieuwe versie toe.';target.append(note);
+      const button=(parent,label,action)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>run(action);parent.append(b);return b;};
+      button(target,'Terug naar tafels',async()=>{target.hidden=true;target.replaceChildren();});
+      if(!rows.length){const p=document.createElement('p');p.textContent='Geen versies beschikbaar.';target.append(p);}
+      for(const v of rows){
+        const line=document.createElement('section'),label=document.createElement('p'),result=document.createElement('p');
+        line.dataset.revision=String(v.revision);label.textContent='Versie '+v.revision+' · '+v.name+' · '+new Date(v.saved_at).toLocaleString('nl-NL',{timeZone:'Europe/Amsterdam'})+(Number(v.revision)===Number(current.revision)?' · Actueel':'');line.append(label);
+        button(line,'Open versie',()=>restoreVersion(current,v));
+        if(Number(v.revision)!==Number(current.revision))button(line,'Vergelijk met actueel',()=>compareVersion(current,v,result));
+        result.setAttribute('role','status');line.append(result);target.append(line);
+      }
+      if(offset>0)button(target,'Nieuwere versies',()=>showVersions(row,Math.max(0,offset-25)));
+      if(rows.length===25)button(target,'Oudere versies',()=>showVersions(row,offset+25));
     }
     async function createTable(){
       unchanged();const name=$('[data-new-name]').value.trim(),table=$('[data-new-size]').value;
@@ -364,7 +412,7 @@
     window.addEventListener('threeb-editor-task',workLabel);window.addEventListener('threeb-klk-context',workLabel);workLabel();
     $('[data-resume-work]').onclick=()=>{if(busy)return;dialog.close();if(window.ThreeBKLKCase?.context?.())window.ThreeBKLKCase.open();else window.ThreeBEditorTask?.resume();};
     $('[data-save]').onclick=()=>run(()=>save(false));$('[data-new]').onclick=()=>run(()=>save(true));
-    $('[data-refresh]').onclick=()=>run(async()=>{await list();$('[data-tables]').hidden=false;});
+    $('[data-refresh]').onclick=()=>run(async()=>{$('[data-versions]').hidden=true;$('[data-versions]').replaceChildren();await list();$('[data-tables]').hidden=false;});
     $('[data-last]').onclick=()=>run(async()=>{
       unchanged();const row=lastRow();if(!row)return;
       if(binding?.id===row.id){
